@@ -1,0 +1,27 @@
+@inherits VInputBase<int>
+
+<input @attributes="AdditionalAttributes" id="@InputId" name="@NameAttributeValue"
+       data-size="@Size" aria-invalid="@Invalid" aria-describedby="@DescribedBy" type="range" class="v-slider @CssClass"
+       min="@Min" max="@Max" step="@Step" @bind="CurrentValueAsString" @bind:event="oninput" />
+@if (Message is not null)
+{
+    <span id="@(InputId + "-error")" data-part="error" role="alert">@Message</span>
+}
+
+@code {
+    [Parameter] public int Min { get; set; }
+    [Parameter] public int Max { get; set; } = 100;
+    [Parameter] public int Step { get; set; } = 1;
+
+    protected override void OnParametersSet()
+    {
+        if (Max <= Min || Step <= 0) throw new InvalidOperationException("Slider requires Max > Min and Step > 0.");
+    }
+
+    protected override bool TryParseValueFromString(string? value, out int result,
+        [System.Diagnostics.CodeAnalysis.NotNullWhen(false)] out string? validationErrorMessage)
+    {
+        validationErrorMessage = int.TryParse(value, out result) ? null : "请输入整数。";
+        return validationErrorMessage is null;
+    }
+}

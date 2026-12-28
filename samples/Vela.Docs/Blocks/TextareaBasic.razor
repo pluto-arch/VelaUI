@@ -1,0 +1,4 @@
+<VField Label="任务说明" Hint="@($"{text?.Length ?? 0} / 120")">
+    <VTextarea Immediate @bind-Value="text" maxlength="120" placeholder="写下期望的结果…" />
+</VField>
+@code { string? text; }

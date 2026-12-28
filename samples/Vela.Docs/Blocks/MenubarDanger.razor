@@ -1,0 +1,6 @@
+<VMenubar Label="项目操作" Menus="@menus" OnSelect="v => result = v" />
+<span>@result</span>
+@code {
+    string? result;
+    VMenu[] menus = [new("项目", [new("重命名", "重命名"), new("移除", "移除", Danger: true)])];
+}

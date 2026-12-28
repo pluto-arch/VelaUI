@@ -1,0 +1,24 @@
+<span @attributes="Attributes" class="v-avatar @Class" role="img" aria-label="@Name" data-size="@Size">
+    <span aria-hidden="true">@(Fallback ?? Initial)</span>
+    @if (!string.IsNullOrWhiteSpace(Src) && failed != Src)
+    {
+        var source = Src;
+        <img @key="source" src="@source" alt="" @onerror="() => failed = source" />
+    }
+</span>
+
+@code {
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+    [Parameter] public string? Src { get; set; }
+    [Parameter] public string? Fallback { get; set; }
+    [Parameter] public VSize Size { get; set; } = VSize.Medium;
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    private string? failed;
+    private string Initial => string.IsNullOrEmpty(Name) ? "?" : System.Globalization.StringInfo.GetNextTextElement(Name);
+    protected override void OnParametersSet()
+    {
+        if (failed != Src) failed = null;
+    }
+}

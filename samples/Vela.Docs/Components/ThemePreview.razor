@@ -1,0 +1,27 @@
+<VCard data-vela-theme="@Mode" Class="theme-sample">
+    <div class="between">
+        <span class="sample-mode"><Icon Name="@(Mode == "light" ? "sun" : "moon")"/>@(Mode == "light" ? "浅色" : "深色")</span>
+        <VBadge Tone="VTone.Accent">@(enabled ? "运行中" : "已暂停")</VBadge>
+    </div>
+    <div class="ds-identity">
+        <span class="ds-symbol"><Icon Name="layers" Size="21"/></span>
+        <div><strong>Vela Studio</strong><small>团队工作区</small></div>
+    </div>
+    <VField Id="@($"sample-{Mode}")" Label="项目名称">
+        <VTextInput @bind-Value="name" maxlength="42" />
+    </VField>
+    <label class="between">启用预览<VSwitch @bind-Value="enabled" /></label>
+    <div class="wrap">
+        <VButton Disabled="@(string.IsNullOrWhiteSpace(name))" OnClick="Save">保存更改</VButton>
+        <VButton Variant="VVariant.Outline" OnClick="Reset">还原</VButton>
+    </div>
+    @if (saved) { <span role="status">已保存 @name</span> }
+</VCard>
+
+@code {
+    [Parameter, EditorRequired] public string Mode { get; set; } = "";
+    private string? name = "Design System";
+    private bool enabled = true, saved;
+    private async Task Save() { saved = true; await Task.Delay(1400); saved = false; }
+    private void Reset() { name = "Design System"; enabled = true; saved = false; }
+}

@@ -1,0 +1,10 @@
+<div class="wrap">
+    <VTooltip Text="仅保存在当前浏览器中">
+        <VButton Variant="VVariant.Outline" OnClick="() => saved = true">保存草稿</VButton>
+    </VTooltip>
+    @if (saved) { <VBadge Tone="VTone.Success">已保存（演示）</VBadge> }
+</div>
+
+@code {
+    private bool saved;
+}

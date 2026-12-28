@@ -1,0 +1,10 @@
+<div class="stack">
+    <VToggle @bind-Pressed="show">显示本地条目</VToggle>
+    <VSources Items="@(show ? files : Array.Empty<VSource>())" @bind-Open="open" Title="项目资料">
+        <EmptyContent>暂无来源</EmptyContent>
+    </VSources>
+</div>
+@code {
+    private bool show, open = true;
+    private readonly VSource[] files = [new("设计记录", "file:///notes.md", "仅供参考，无法在线打开")];
+}

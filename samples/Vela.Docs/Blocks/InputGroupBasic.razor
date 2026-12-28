@@ -1,0 +1,22 @@
+@using System.ComponentModel.DataAnnotations
+
+<EditForm Model="site" class="stack" OnValidSubmit="() => saved = site.Host" novalidate>
+    <DataAnnotationsValidator />
+    <VField Label="站点域名" Id="site-host">
+        <VInputGroup>
+            <Prefix>https://</Prefix>
+            <ChildContent><VTextInput @bind-Value="site.Host" placeholder="vela.example" /></ChildContent>
+        </VInputGroup>
+    </VField>
+    <VButton Type="VButtonType.Submit">保存域名</VButton>
+    @if (saved is not null) { <span role="status">已保存 https://@saved</span> }
+</EditForm>
+@code {
+    readonly Site site = new();
+    string? saved;
+    sealed class Site
+    {
+        [Required(ErrorMessage = "请输入域名")]
+        public string? Host { get; set; }
+    }
+}

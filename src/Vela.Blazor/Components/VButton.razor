@@ -1,0 +1,26 @@
+<button @attributes="Attributes" type="@Type.ToString().ToLowerInvariant()"
+        class="v-button @Class" data-variant="@Variant" data-size="@Size"
+        data-state="@(Loading ? "loading" : Disabled ? "disabled" : "idle")"
+        disabled="@(Loading || Disabled)" aria-busy="@(Loading ? "true" : null)"
+        @onclick="Click">
+    <span data-part="content">@ChildContent</span>
+    @if (Loading)
+    {
+        <span data-part="spinner" aria-hidden="true"></span>
+    }
+</button>
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public VButtonType Type { get; set; } = VButtonType.Button;
+    [Parameter] public VVariant Variant { get; set; } = VVariant.Primary;
+    [Parameter] public VSize Size { get; set; } = VSize.Medium;
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public bool Loading { get; set; }
+    [Parameter] public EventCallback<MouseEventArgs> OnClick { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    private Task Click(MouseEventArgs args) =>
+        Disabled || Loading ? Task.CompletedTask : OnClick.InvokeAsync(args);
+}

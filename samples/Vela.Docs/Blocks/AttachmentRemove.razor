@@ -1,0 +1,9 @@
+@if (attached)
+{
+    <VAttachment Name="brief.txt" Info="12 KB" OnRemove="() => attached = false" />
+}
+else
+{
+    <VButton OnClick="() => attached = true">重新附加</VButton>
+}
+@code { bool attached = true; }

@@ -1,0 +1,17 @@
+<div @attributes="Attributes" class="v-item @Class">
+    @if (Media is not null) { <div data-part="media">@Media</div> }
+    <div data-part="body">
+        <strong>@Title</strong>
+        @if (Description is not null) { <div>@Description</div> }
+    </div>
+    @if (ChildContent is not null) { <div data-part="actions">@ChildContent</div> }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public string? Description { get; set; }
+    [Parameter] public RenderFragment? Media { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+}

@@ -1,0 +1,31 @@
+@typeparam TValue
+@inherits VInputBase<TValue>
+@using System.Globalization
+
+<select @attributes="AdditionalAttributes" id="@InputId" name="@NameAttributeValue"
+        class="v-select @CssClass" data-size="@Size" aria-describedby="@DescribedBy"
+        aria-invalid="@Invalid" @bind="CurrentValueAsString">
+    @ChildContent
+</select>
+@if (Message is not null)
+{
+    <span id="@(InputId + "-error")" data-part="error" role="alert">@Message</span>
+}
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public string? ParsingErrorMessage { get; set; }
+
+    protected override bool TryParseValueFromString(string? value,
+        [System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out TValue result,
+        [System.Diagnostics.CodeAnalysis.NotNullWhen(false)] out string? validationErrorMessage)
+    {
+        if (BindConverter.TryConvertTo(value, CultureInfo.CurrentCulture, out result))
+        {
+            validationErrorMessage = null;
+            return true;
+        }
+        validationErrorMessage = ParsingErrorMessage ?? $"Invalid value for {DisplayName ?? Field?.Label ?? FieldIdentifier.FieldName}.";
+        return false;
+    }
+}

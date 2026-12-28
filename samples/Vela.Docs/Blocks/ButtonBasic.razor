@@ -1,0 +1,8 @@
+<div class="wrap">
+    <VButton OnClick="() => count++">加入清单 (@count)</VButton>
+    <VButton Variant="VVariant.Outline" Disabled="@(count == 0)" OnClick="() => count = 0">清空</VButton>
+</div>
+
+@code {
+    private int count;
+}

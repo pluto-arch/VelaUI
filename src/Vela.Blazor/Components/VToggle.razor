@@ -1,0 +1,13 @@
+<button @attributes="Attributes" class="v-button v-toggle @Class" data-variant="Ghost" data-size="@Size"
+        type="button" aria-pressed="@(Pressed ? "true" : "false")" disabled="@Disabled"
+        @onclick="() => PressedChanged.InvokeAsync(!Pressed)">@ChildContent</button>
+
+@code {
+    [Parameter] public bool Pressed { get; set; }
+    [Parameter] public EventCallback<bool> PressedChanged { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public VSize Size { get; set; } = VSize.Medium;
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+}

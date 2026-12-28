@@ -1,0 +1,10 @@
+<div class="stack">
+    <VMessage Role="VMessageRole.System" Author="系统">已切换到项目文档</VMessage>
+    <VMessage Role="VMessageRole.User" Author="我">怎样显示运行进度？</VMessage>
+    <VMessage Role="VMessageRole.Assistant" Author="文档助手">
+        <Avatar><VAvatar Name="文档助手" Fallback="AI" Size="VSize.Small" /></Avatar>
+        <ChildContent><VMarkdown Text="用 **VProgress** 表示进度，未知进度时可用 `VSpinner`。" /></ChildContent>
+        <Actions><VToggle Size="VSize.Small" @bind-Pressed="saved">@(saved ? "已收藏" : "收藏")</VToggle></Actions>
+    </VMessage>
+</div>
+@code { private bool saved; }

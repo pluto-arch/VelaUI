@@ -1,0 +1,40 @@
+@typeparam TItem
+
+<div @attributes="Attributes" class="v-table @Class" data-striped="@Striped.ToString().ToLowerInvariant()"
+     data-dense="@Dense.ToString().ToLowerInvariant()" tabindex="0" role="region" aria-label="@Caption">
+    <table>
+        <caption>@Caption</caption>
+        <thead><tr>@Header</tr></thead>
+        <tbody>
+            @{ var empty = true; }
+            @foreach (var item in Items)
+            {
+                empty = false;
+                <tr @key="RowKey?.Invoke(item)">@RowTemplate(item)</tr>
+            }
+            @if (empty)
+            {
+                <tr><td data-part="empty" colspan="@ColumnCount">
+                    @if (EmptyContent is null) { <span>暂无数据</span> }
+                    else { @EmptyContent }
+                </td></tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Caption { get; set; } = "";
+    [Parameter, EditorRequired] public IEnumerable<TItem> Items { get; set; } = [];
+    [Parameter, EditorRequired] public int ColumnCount { get; set; }
+    [Parameter, EditorRequired] public RenderFragment Header { get; set; } = default!;
+    [Parameter, EditorRequired] public RenderFragment<TItem> RowTemplate { get; set; } = default!;
+    [Parameter] public RenderFragment? EmptyContent { get; set; }
+    [Parameter] public Func<TItem, object>? RowKey { get; set; }
+    [Parameter] public bool Striped { get; set; }
+    [Parameter] public bool Dense { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    protected override void OnParametersSet() => ArgumentOutOfRangeException.ThrowIfLessThan(ColumnCount, 1);
+}

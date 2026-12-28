@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Version>0.1.0-preview.9</Version>
+    <Description>Minimal, themeable components for Blazor.</Description>
+    <Authors>Vela</Authors>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16" />
+    <PackageReference Include="Markdig" Version="1.8.0" />
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <None Update="skills/**/*" Pack="true" PackagePath="%(Identity)" />
+    <SkillExample Include="../../samples/Vela.Docs/Blocks/*.razor;../../samples/Vela.Docs/wwwroot/examples.css;../../samples/Vela.Docs/wwwroot/blocks.css" />
+  </ItemGroup>
+  <!-- Preserve the compiled sample text without exposing .razor files to consuming SDK globs. -->
+  <Target Name="PackSkillExamples" BeforeTargets="_GetPackageFiles">
+    <Copy SourceFiles="@(SkillExample)"
+          DestinationFiles="@(SkillExample->'$(IntermediateOutputPath)examples/%(Filename)%(Extension).txt')">
+      <Output TaskParameter="CopiedFiles" ItemName="SkillReference" />
+    </Copy>
+    <ItemGroup>
+      <None Include="@(SkillReference)" Pack="true" PackagePath="skills/vela-blazor/references/" />
+    </ItemGroup>
+  </Target>
+</Project>

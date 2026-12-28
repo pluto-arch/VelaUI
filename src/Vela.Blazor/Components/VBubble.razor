@@ -1,0 +1,8 @@
+<div @attributes="Attributes" class="v-bubble @Class" data-outgoing="@Outgoing.ToString()">@ChildContent</div>
+
+@code {
+    [Parameter] public bool Outgoing { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+}

@@ -1,0 +1,11 @@
+<div class="stack">
+    <VConversation Items="@items" @bind-Value="selected" />
+    <span role="status">当前会话 · @items.Single(x => x.Id == selected).Title</span>
+</div>
+@code {
+    private string selected = "week";
+    private readonly VConversationItem[] items = [
+        new("week", "生成项目周报", "今天"), new("mail", "起草邀请邮件", "今天"),
+        new("plan", "整理迭代计划", "昨天")
+    ];
+}

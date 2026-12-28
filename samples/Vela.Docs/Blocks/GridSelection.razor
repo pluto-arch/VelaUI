@@ -1,0 +1,26 @@
+<div class="stack">
+    <VDataGrid Caption="发布批次" Items="@builds" RowKey="x => x.Id" Columns="@columns"
+               @bind-SelectedKeys="selected" PageSize="2" Dense>
+        <CellTemplate Context="cell">
+            @if (cell.Column.Key == "status")
+            {
+                <VBadge Tone="@(cell.Item.Ready ? VTone.Success : VTone.Warning)">@cell.Value</VBadge>
+            }
+            else { @cell.Value }
+        </CellTemplate>
+        <EmptyContent>没有符合条件的批次。</EmptyContent>
+    </VDataGrid>
+    <div class="between">
+        <span role="status">已选 @selected.Length 项</span>
+        <VButton Size="VSize.Small" Variant="VVariant.Outline" Disabled="@(selected.Length == 0)"
+                 OnClick="() => selected = []">清空选择</VButton>
+    </div>
+</div>
+@code {
+    record Build(string Id, bool Ready);
+    string[] selected = [];
+    readonly Build[] builds = [new("V-105", true), new("V-104", false), new("V-103", true)];
+    readonly VGridColumn<Build>[] columns = [
+        new("id", "批次", b => b.Id), new("status", "状态", b => b.Ready ? "已就绪" : "检查中")
+    ];
+}

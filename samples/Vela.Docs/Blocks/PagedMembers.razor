@@ -1,0 +1,40 @@
+<div class="stack">
+    <VTable Items="Rows" Caption="团队成员" ColumnCount="3" RowKey="m => m.Name" Striped>
+        <Header>
+            <th scope="col" aria-sort="@(ascending ? "ascending" : "descending")">
+                <VButton Size="VSize.Small" Variant="VVariant.Ghost" OnClick="Sort">
+                    姓名 @(ascending ? "↑" : "↓")
+                </VButton>
+            </th>
+            <th scope="col">角色</th>
+            <th scope="col">提交数</th>
+        </Header>
+        <RowTemplate Context="member">
+            <th scope="row">@member.Name</th>
+            <td>@member.Role</td>
+            <td>@member.Commits</td>
+        </RowTemplate>
+    </VTable>
+    <VPagination TotalItems="@members.Length" PageSize="@size" @bind-Page="page" Label="成员分页" />
+</div>
+
+@code {
+    private sealed record Member(string Name, string Role, int Commits);
+    private readonly Member[] members = [
+        new("Alex", "管理", 36), new("Evan", "开发", 21), new("Ivy", "设计", 15),
+        new("Lin", "开发", 24), new("Noah", "测试", 12), new("Zoë", "设计", 16),
+        new("Maya", "开发", 9)
+    ];
+    private const int size = 3;
+    private bool ascending = true;
+    private int page = 1;
+    private IEnumerable<Member> Rows =>
+        (ascending ? members.OrderBy(m => m.Name) : members.OrderByDescending(m => m.Name))
+        .Skip((page - 1) * size).Take(size);
+
+    private void Sort()
+    {
+        ascending = !ascending;
+        page = 1;
+    }
+}

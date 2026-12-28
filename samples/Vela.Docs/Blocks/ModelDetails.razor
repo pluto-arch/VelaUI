@@ -1,0 +1,7 @@
+<VModelSelector Items="@models" @bind-Value="model" Label="选择写作模型">
+    <Details><div><VBadge Tone="VTone.Accent">@context.Capabilities</VBadge> · @context.Id</div></Details>
+</VModelSelector>
+@code {
+    private string? model;
+    private readonly VModelOption[] models = [new("draft", "草稿助手", "写作"), new("review", "审校助手", "校对")];
+}

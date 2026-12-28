@@ -1,0 +1,12 @@
+<div class="stack">
+    <VDropdownMenu Label="排序方式" Items="orders" OnSelect="Reorder"
+                   Placement="VPlacement.Top" Variant="VVariant.Secondary" />
+    <span>@string.Join(" · ", names)</span>
+</div>
+
+@code {
+    private readonly VMenuItem[] orders = [new("asc", "名称升序"), new("desc", "名称降序")];
+    private string[] names = ["Vela", "Blazor", "Razor"];
+    private void Reorder(string order) =>
+        names = (order == "asc" ? names.Order() : names.OrderDescending()).ToArray();
+}

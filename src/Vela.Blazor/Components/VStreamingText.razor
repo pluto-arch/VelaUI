@@ -1,0 +1,83 @@
+@implements IDisposable
+@using System.Text
+
+<div @attributes="Attributes" class="v-stream @Class" aria-busy="@(Active ? "true" : "false")">
+    @if (Markdown) { <VMarkdown Text="@Content" WrapCode="@WrapCode" /> }
+    else { <span data-part="text">@Content</span> }
+    @if (Active) { <span aria-hidden="true" data-part="cursor"></span> }
+    @if (failed) { <span role="alert">@ErrorText</span> }
+</div>
+
+@code {
+    [Parameter] public string Text { get; set; } = "";
+    [Parameter] public bool Streaming { get; set; }
+    [Parameter] public bool Markdown { get; set; }
+    [Parameter] public bool WrapCode { get; set; }
+    [Parameter] public IAsyncEnumerable<string>? Stream { get; set; }
+    [Parameter] public EventCallback<string> OnCompleted { get; set; }
+    [Parameter] public EventCallback<Exception> OnError { get; set; }
+    [Parameter] public string ErrorText { get; set; } = "回答中断，请重试。";
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    private IAsyncEnumerable<string>? source;
+    private CancellationTokenSource? current;
+    private bool start, failed;
+    private string buffer = "";
+    private string Content => Stream is null ? Text : buffer;
+    private bool Active => Stream is null ? Streaming : current is not null;
+
+    protected override void OnParametersSet()
+    {
+        if (ReferenceEquals(source, Stream)) return;
+        Cancel();
+        source = Stream;
+        buffer = "";
+        failed = false;
+        start = source is not null;
+        if (start) current = new();
+    }
+
+    // Start after hydration so prerendering never consumes a request.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!start || source is null || current is not { } request) return;
+        start = false;
+        var text = new StringBuilder();
+        Exception? error = null;
+        var last = Environment.TickCount64;
+        try
+        {
+            await foreach (var chunk in source.WithCancellation(request.Token))
+            {
+                if (request != current) return;
+                text.Append(chunk);
+                if (buffer.Length == 0 || Environment.TickCount64 - last >= 40)
+                {
+                    buffer = text.ToString();
+                    StateHasChanged();
+                    last = Environment.TickCount64;
+                }
+            }
+        }
+        catch (Exception ex) { error = ex; }
+        finally { request.Dispose(); }
+        if (request != current) return;
+        current = null;
+        buffer = text.ToString();
+        failed = error is not null;
+        StateHasChanged();
+        if (error is null) await OnCompleted.InvokeAsync(buffer);
+        else await OnError.InvokeAsync(error);
+    }
+
+    private void Cancel()
+    {
+        var previous = current;
+        current = null;
+        previous?.Cancel();
+        if (start) previous?.Dispose();
+    }
+
+    public void Dispose() => Cancel();
+}

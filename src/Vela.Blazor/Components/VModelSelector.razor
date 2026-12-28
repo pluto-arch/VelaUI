@@ -1,0 +1,33 @@
+<div @attributes="Attributes" class="v-model @Class">
+    <select class="v-select" aria-label="@Label" value="@(Selected?.Id ?? "")" disabled="@(Disabled || !Items.Any(x => !x.Disabled))" @onchange="Select">
+        @if (Selected is null) { <option value="" selected disabled>@Placeholder</option> }
+        @foreach (var model in Items)
+        {
+            <option @key="model.Id" value="@model.Id" disabled="@model.Disabled">@model.Name</option>
+        }
+    </select>
+    @if (Selected is { } selected)
+    {
+        @if (Details is not null) { @Details(selected) }
+        else if (selected.Capabilities is not null) { <small>@selected.Capabilities</small> }
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<VModelOption> Items { get; set; } = [];
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+    [Parameter] public string Label { get; set; } = "选择模型";
+    [Parameter] public string Placeholder { get; set; } = "请选择模型";
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public RenderFragment<VModelOption>? Details { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    private VModelOption? Selected => Items.FirstOrDefault(x => x.Id == Value && !x.Disabled);
+    protected override void OnParametersSet() => AgentItems.Validate(Items.Select(x => x.Id));
+
+    private Task Select(ChangeEventArgs args) =>
+        !Disabled && args.Value is string id && Items.Any(x => x.Id == id && !x.Disabled)
+            ? ValueChanged.InvokeAsync(id) : Task.CompletedTask;
+}

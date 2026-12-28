@@ -1,0 +1,22 @@
+<details @attributes="Attributes" class="v-thinking @Class" data-state="@State" open="@Open">
+    <summary data-part="trigger" @onclick="Toggle" @onclick:preventDefault="OpenChanged.HasDelegate">
+        @if (State == VRunState.Running) { <VSpinner Size="VSize.Small" /> }
+        <span>@Title</span>
+        <span data-part="state">@State.Label()</span>
+        @if (Duration is { } duration) { <span>@duration.TotalSeconds.ToString("0.#") 秒</span> }
+    </summary>
+    <div data-part="content">@ChildContent</div>
+</details>
+
+@code {
+    [Parameter] public string Title { get; set; } = "思考";
+    [Parameter] public VRunState State { get; set; } = VRunState.Running;
+    [Parameter] public TimeSpan? Duration { get; set; }
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    private Task Toggle() => OpenChanged.HasDelegate ? OpenChanged.InvokeAsync(!Open) : Task.CompletedTask;
+}

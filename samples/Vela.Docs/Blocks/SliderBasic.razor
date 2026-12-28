@@ -1,0 +1,4 @@
+<VField Label="@($"不透明度 · {opacity}%")">
+    <VSlider @bind-Value="opacity" Step="5" />
+</VField>
+@code { int opacity = 65; }

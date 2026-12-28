@@ -1,0 +1,8 @@
+<div class="wrap">
+    <VToggleGroup Label="按类型筛选" AllowEmpty Options="@kinds" @bind-Value="kind" />
+    <small>@(kind ?? "全部")</small>
+</div>
+@code {
+    string? kind = "PDF";
+    VOption[] kinds = [new("PDF", "PDF"), new("TXT", "TXT"), new("ZIP", "ZIP", true)];
+}

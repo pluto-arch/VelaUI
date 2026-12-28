@@ -1,0 +1,30 @@
+<div @attributes="Attributes" class="v-message @Class" data-role="@Role" data-outgoing="@IsOutgoing.ToString()">
+    @if (Avatar is not null) { <span data-part="avatar">@Avatar</span> }
+    else if (Role != VMessageRole.System) { <VAvatar Name="@Author" Size="VSize.Small" /> }
+    <div>
+        <div><strong>@Author</strong> <small>@Time</small></div>
+        @if (Role is VMessageRole.Assistant or VMessageRole.System)
+        {
+            <div data-part="body">@ChildContent</div>
+        }
+        else
+        {
+            <VBubble Outgoing="@IsOutgoing">@ChildContent</VBubble>
+        }
+        @Actions
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Author { get; set; } = "";
+    [Parameter] public string? Time { get; set; }
+    [Parameter] public VMessageRole Role { get; set; }
+    [Parameter] public RenderFragment? Avatar { get; set; }
+    [Parameter] public bool Outgoing { get; set; }
+    [Parameter] public RenderFragment? Actions { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    private bool IsOutgoing => Role == VMessageRole.User || (Role == VMessageRole.Default && Outgoing);
+}

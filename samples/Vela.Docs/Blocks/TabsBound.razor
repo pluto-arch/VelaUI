@@ -1,0 +1,25 @@
+<div class="stack">
+    <VTabs Label="工作区设置" Items="options" @bind-Value="selected" Context="tab">
+        @switch (tab.Value)
+        {
+            case "general":
+                <VField Label="工作区名称">
+                    <VTextInput @bind-Value="name" />
+                </VField>
+                break;
+            case "members":
+                <span>@name 目前有 3 名成员。</span>
+                break;
+        }
+    </VTabs>
+    <VButton Variant="VVariant.Outline" OnClick="Reset">返回常规设置</VButton>
+</div>
+
+@code {
+    private readonly VTab[] options = [
+        new("general", "常规"), new("billing", "账单", Disabled: true), new("members", "成员")
+    ];
+    private string selected = "members";
+    private string? name = "Vela";
+    private void Reset() => selected = "general";
+}

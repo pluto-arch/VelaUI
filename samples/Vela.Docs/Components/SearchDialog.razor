@@ -1,0 +1,66 @@
+<VDialog Title="搜索组件" @bind-Open="open" Class="doc-search">
+    <input class="v-input" type="search" aria-label="组件名称" placeholder="搜索组件、参数、示例和模板"
+           autocomplete="off" @bind="term" @bind:event="oninput" autofocus />
+    <div class="segmented">
+        @foreach (var name in Categories)
+        {
+            <button aria-pressed="@(category == name ? "true" : "false")" @onclick="() => category = name">@name</button>
+        }
+    </div>
+    @{ var results = Results().ToArray(); }
+    <div class="results" @key="(term, category)">
+        @foreach (var item in results)
+        {
+            <a href="@item.Url" @onclick="Close"><b>@item.Name</b> <span>@item.Section · @item.Title</span></a>
+        }
+        @if (results.Length == 0) { <p>没有匹配的结果，请更换关键词或分类。</p> }
+    </div>
+    <div class="search-info"><small role="status">@results.Length 个结果</small><small>↑ ↓ 选择　Enter 打开　Esc 关闭</small></div>
+</VDialog>
+
+@code {
+    private static readonly string[] Categories = ["全部", "组件", "示例", "模板", "指南"];
+    private bool open;
+    private string term = "", category = Categories[0];
+
+    public void Show()
+    {
+        term = "";
+        category = Categories[0];
+        open = true;
+        StateHasChanged();
+    }
+
+    private void Close() => open = false;
+
+    private record Entry(string Name, string Title, string Section, string Url, string Extra)
+    {
+        public string Key { get; } = Normalize(Name + " " + Title + " " + Extra);
+    }
+
+    internal static string Normalize(string text) =>
+        string.Concat(text.Where(char.IsLetterOrDigit)).ToLowerInvariant();
+
+    private static readonly Entry[] Index = [
+        new("快速开始", "安装与接入", "指南", "start", "NuGet Install dotnet Blazor SSR"),
+        new("设计系统", "定制主题", "指南", "design", "theme tokens 配色 圆角 CSS"),
+        new("Playground", "在线试验", "指南", "playground", "编辑 预览 代码 在线演练"),
+        .. Library.All.Select(x => new Entry(x.Name, x.Title, "组件", x.Url,
+            $"{x.Group} {x.Aliases} {x.Intro} {string.Join(" ", x.Parameters.Select(p => p.Name))}")),
+        .. Library.Templates.Select(t => new Entry(t.Key, t.Title, "模板", t.Url, t.Intro)),
+        .. Library.All.SelectMany(g => g.Examples.Select(d => new Entry(d.Title, g.Name, "示例",
+            $"{g.Url}#{d.Type.Name}", $"{d.File} {d.Hint}")))
+    ];
+
+    private IEnumerable<Entry> Results()
+    {
+        var key = Normalize(term);
+        var items = Index.Where(x => category == "全部" || category == x.Section);
+        if (key.Length == 0) return items;
+        var words = term.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(Normalize).ToArray();
+        return items.Where(x => x.Key.Contains(key) || words.All(w => x.Key.Contains(w)))
+            .OrderBy(x => Normalize(x.Name) == key || Normalize(x.Title) == key ? 0 :
+                x.Section == "组件" && Normalize(x.Name[1..]) == key ? 1 :
+                Normalize(x.Name).Contains(key) || Normalize(x.Title).Contains(key) ? 2 : 3);
+    }
+}

@@ -1,0 +1,14 @@
+<VFileUpload MaxBytes="65536" Upload="Upload" OnRemove="id => attempts.Remove(id)" />
+@code {
+    private readonly HashSet<string> attempts = [];
+    private async Task Upload(VUploadRequest request)
+    {
+        await request.Content.CopyToAsync(Stream.Null, request.CancellationToken);
+        for (var i = 1; i <= 4; i++)
+        {
+            request.Progress.Report(i * 25);
+            await Task.Delay(240, request.CancellationToken);
+        }
+        if (attempts.Add(request.Id)) throw new IOException("模拟中断");
+    }
+}

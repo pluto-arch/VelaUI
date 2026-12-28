@@ -1,0 +1,26 @@
+@using System.ComponentModel.DataAnnotations
+
+<EditForm Model="request" OnValidSubmit="Assign" class="stack">
+    <DataAnnotationsValidator />
+    <VField Label="负责人">
+        <VCombobox Items="people" @bind-Value="request.Owner" name="owner" Placeholder="按姓名搜索"
+                   EmptyText="没有找到这位成员" />
+    </VField>
+    <VButton Type="VButtonType.Submit">分配任务</VButton>
+    @if (assigned is not null)
+    {
+        <VAlert Tone="VTone.Success">已分配给 @assigned</VAlert>
+    }
+</EditForm>
+
+@code {
+    private sealed class Assignment
+    {
+        [Required(ErrorMessage = "请从列表选择一位成员")]
+        public string? Owner { get; set; }
+    }
+    private readonly Assignment request = new();
+    private readonly VOption[] people = [new("a1", "Alex Morgan"), new("l2", "Lin Chen"), new("n3", "Noah Kim")];
+    private string? assigned;
+    private void Assign() => assigned = people.Single(p => p.Value == request.Owner).Label;
+}

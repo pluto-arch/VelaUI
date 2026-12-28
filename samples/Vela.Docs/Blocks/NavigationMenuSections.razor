@@ -1,0 +1,4 @@
+<VNavigationMenu Label="本文目录" Items="@sections" Vertical />
+@code {
+    VLink[] sections = [new("参数", "components?name=VNavigationMenu#api"), new("交互", "components?name=VNavigationMenu#usage"), new("引用", "components?name=VNavigationMenu#imports")];
+}

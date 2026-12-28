@@ -1,0 +1,85 @@
+@using System.ComponentModel.DataAnnotations
+
+<div class="stack">
+    @foreach (var member in members)
+    {
+        <div class="person" @key="member.Email">
+            <span aria-hidden="true" class="portrait"></span>
+            <div><strong>@member.Name</strong><small>@member.Email</small></div>
+            <VBadge>@member.Role</VBadge>
+        </div>
+    }
+    <VButton Variant="VVariant.Outline" OnClick="Start">
+        <svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" fill="none" aria-hidden="true">
+            <path d="M14 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM3 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2m2-15v7m-3.5-3.5h7"/>
+        </svg>
+        邀请成员
+    </VButton>
+    @if (added is not null)
+    {
+        <VAlert Tone="VTone.Success">已添加 @added（本地演示）</VAlert>
+    }
+</div>
+<VDialog Title="邀请成员" @bind-Open="open" Busy="sending">
+    <EditForm Model="invite" OnValidSubmit="Invite" class="stack" novalidate>
+        <DataAnnotationsValidator />
+        <span class="muted">仅预览邀请流程，不会发送邮件。</span>
+        <VField Id="invite-email" Label="邮箱地址">
+            <VTextInput @bind-Value="invite.Email" type="email" placeholder="alex@example.com" autofocus disabled="@sending" />
+        </VField>
+        <VField Id="invite-role" Label="项目角色">
+            <VSelect @bind-Value="invite.Role" disabled="@sending">
+                <option>编辑者</option>
+                <option>查看者</option>
+            </VSelect>
+        </VField>
+        @if (failed)
+        {
+            <VAlert Tone="VTone.Danger">该成员已在团队中，请更换邮箱。</VAlert>
+        }
+        <div class="actions">
+            <VButton Variant="VVariant.Outline" Disabled="sending" OnClick="() => open = false">取消</VButton>
+            <VButton Type="VButtonType.Submit" Loading="sending">发送邀请</VButton>
+        </div>
+    </EditForm>
+</VDialog>
+
+@code {
+    private readonly List<(string Name, string Email, string Role)> members = [
+        ("Alex Morgan", "alex@example.com", "所有者"),
+        ("Lin Chen", "lin@example.com", "编辑者"),
+        ("Noah Kim", "noah@example.com", "查看者")
+    ];
+    private bool open, sending, failed;
+    private string? added;
+    private Invitation invite = new();
+
+    private void Start()
+    {
+        invite = new();
+        added = null;
+        failed = false;
+        open = true;
+    }
+
+    private async Task Invite()
+    {
+        if (sending) return;
+        sending = true;
+        var email = invite.Email!.Trim();
+        await Task.Delay(650);
+        sending = false;
+        failed = members.Any(m => string.Equals(m.Email, email, StringComparison.OrdinalIgnoreCase));
+        if (failed) return;
+        added = email;
+        members.Add((email.Split('@')[0], email, invite.Role));
+        open = false;
+    }
+
+    private sealed class Invitation
+    {
+        [Required(ErrorMessage = "请输入邮箱地址"), EmailAddress(ErrorMessage = "请输入有效的邮箱地址")]
+        public string? Email { get; set; }
+        public string Role { get; set; } = "编辑者";
+    }
+}

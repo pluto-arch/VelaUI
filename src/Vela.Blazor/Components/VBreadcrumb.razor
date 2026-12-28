@@ -1,0 +1,21 @@
+<nav @attributes="Attributes" class="v-breadcrumb @Class" aria-label="@Label">
+    <ol>
+        @for (var i = 0; i < Items.Count; i++)
+        {
+            var item = Items[i];
+            <li>
+                @if (i > 0) { <span aria-hidden="true">@Separator</span> }
+                @if (i == Items.Count - 1) { <span aria-current="page">@item.Label</span> }
+                else { <a href="@item.Href">@item.Label</a> }
+            </li>
+        }
+    </ol>
+</nav>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<VLink> Items { get; set; } = [];
+    [Parameter] public string Label { get; set; } = "面包屑";
+    [Parameter] public string Separator { get; set; } = "/";
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+}

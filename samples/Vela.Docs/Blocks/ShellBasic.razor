@@ -1,0 +1,11 @@
+<VAppShell Title="项目中心">
+    <Brand><strong>Northwind</strong></Brand>
+    <Navigation>
+        <VNavigationMenu Vertical Label="文档入口" Items="@pages" Current="components" />
+    </Navigation>
+    <Actions><VAvatar Name="林夏" Size="VSize.Small" /></Actions>
+    <ChildContent><VCard>欢迎进入项目中心。</VCard></ChildContent>
+</VAppShell>
+@code {
+    VLink[] pages = [new("概览", "./"), new("组件", "components"), new("页面模板", "blocks")];
+}

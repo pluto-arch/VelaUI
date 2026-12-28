@@ -1,0 +1,149 @@
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+
+<div class="page-title">
+    <div><h1>Playground</h1><p>运行组件示例，或编辑静态片段并实时预览。</p></div>
+    @ChildContent
+</div>
+<div class="play-nav">
+    <div class="segmented">
+        <button aria-pressed="@Pressed(!editing)" @onclick="() => editing = false"><Icon Name="grid"/>示例库</button>
+        <button aria-pressed="@Pressed(editing)" @onclick="() => editing = true"><Icon Name="code"/>编辑片段</button>
+    </div>
+    <div class="wrap">
+        <button class="plain-tool" aria-pressed="@Pressed(narrow)" @onclick="() => narrow = !narrow">窄屏</button>
+        <button class="plain-tool" @onclick="Reset"><Icon Name="reset"/>重置</button>
+        <a class="text-link" href="@(editing ? "components?name=" + starter : Current.Url + "#" + demo.Type.Name)">组件文档 <Icon Name="arrow"/></a>
+    </div>
+</div>
+<div class="play-select">
+    @if (editing)
+    {
+        <label>起始片段
+            <select class="v-select" value="@starter" @onchange="e => Load(e.Value!.ToString()!)">
+                @foreach (var tag in FragmentPreview.Tags.Keys)
+                {
+                    <option value="@tag">@tag</option>
+                }
+            </select>
+        </label>
+        <span>支持 @FragmentPreview.Tags.Count 个标签，属性值请使用引号。切换起始片段会替换编辑内容。</span>
+    }
+    else
+    {
+        <label>组件
+            <select class="v-select" value="@Current.Name" @onchange="SelectGuide">
+                @foreach (var group in Library.All.GroupBy(x => x.Group))
+                {
+                    <optgroup label="@group.Key">
+                        @foreach (var guide in group) { <option value="@guide.Name">@guide.Name · @guide.Title</option> }
+                    </optgroup>
+                }
+            </select>
+        </label>
+        <label>运行示例
+            <select class="v-select" value="@demo.Type.Name" @onchange="SelectExample">
+                @foreach (var item in Current.Examples) { <option value="@item.Type.Name">@item.Title</option> }
+            </select>
+        </label>
+        <button class="plain-tool" @onclick="Share"><Icon Name="copy"/>@shareLabel</button>
+    }
+</div>
+<div class="play-work" data-edit="@Pressed(editing)">
+    <div class="play-pane">
+        <div class="pane-label"><span><i></i> 实时预览</span><small>@(narrow ? "最大宽度 390 px" : "自适应")</small></div>
+        <div class="live">
+            <div class="play-canvas" data-narrow="@Pressed(narrow)">
+                @if (editing) { @preview }
+                else { <DynamicComponent @key="revision" Type="demo.Type" /> }
+            </div>
+        </div>
+        @if (!editing) { <p>@demo.Hint</p> }
+    </div>
+    <div class="play-pane">
+        @if (editing)
+        {
+            <div class="pane-label"><span>片段编辑器</span><button class="plain-tool" @onclick="Copy"><Icon Name="copy"/>@copyLabel</button></div>
+            <textarea aria-label="编辑组件片段" maxlength="6000" spellcheck="false" @bind="text" @bind:event="oninput" @bind:after="RenderPreview"></textarea>
+            @if (error is null) { <small role="status">预览已更新 · @text.Length / 6000</small> }
+            else { <div role="alert">@error 已保留上次有效预览。</div> }
+        }
+        else
+        {
+            <Code Language="@demo.File" Text="@demo.Source"/>
+        }
+    </div>
+</div>
+@if (editing)
+{
+    <details class="play-help">
+        <summary>支持的组件和参数</summary>
+        <p>使用成对标签或自闭合标签。仅支持常量，不能运行事件、表达式或任意 HTML。VCard 可使用示例布局类 stack 或 wrap。</p>
+        @foreach (var (name, spec) in FragmentPreview.Tags)
+        {
+            <div><a class="text-link" href="@("components?name=" + name)">@name</a>
+                <code>@string.Join(", ", spec.Attributes.Append(spec.Children ? "ChildContent" : "").Where(x => x.Length > 0))</code>
+            </div>
+        }
+    </details>
+}
+<details class="play-help">
+    <summary>接入项目所需的命名空间和示例样式</summary>
+    <Code Text="@GuidePage.Imports" />
+    <Code Language="CSS" Text="@Library.Layout" />
+</details>
+
+@code {
+    [Parameter, EditorRequired] public Guide Current { get; set; } = default!;
+    [Parameter] public string? Example { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    private Demo demo = default!;
+    private bool narrow, editing;
+    private int revision;
+    private string text = "", starter = "VCard", copyLabel = "复制片段", shareLabel = "复制示例链接";
+    private RenderFragment? preview;
+    private string? error;
+    private static string Pressed(bool value) => value ? "true" : "false";
+
+    protected override void OnInitialized()
+    {
+        demo = Current.Examples.FirstOrDefault(x => x.Type.Name == Example) ?? Current.Examples[0];
+        Load(FragmentPreview.Tags.ContainsKey(Current.Name) && Current.Name != "VButton" ? Current.Name : "VCard");
+    }
+
+    private void Load(string name)
+    {
+        starter = name;
+        text = FragmentPreview.Tags[name].Example;
+        RenderPreview();
+    }
+
+    private void RenderPreview()
+    {
+        copyLabel = "复制片段";
+        try { preview = FragmentPreview.Parse(text); error = null; }
+        catch (System.Xml.XmlException ex) { error = $"第 {ex.LineNumber} 行格式有误，请检查引号和闭合标签。"; }
+        catch (FormatException ex) { error = ex.Message; }
+    }
+
+    private void SelectGuide(ChangeEventArgs args) => Navigation.NavigateTo($"playground?name={args.Value}");
+    private void SelectExample(ChangeEventArgs args) => Navigation.NavigateTo($"playground?name={Current.Name}&example={args.Value}");
+    private void Reset()
+    {
+        if (editing) Load(starter);
+        else revision++;
+    }
+
+    private async Task Copy()
+    {
+        try { await JS.InvokeVoidAsync("velaDemo.copy", text); copyLabel = "已复制"; }
+        catch (JSException) { copyLabel = "请手动复制"; }
+    }
+
+    private async Task Share()
+    {
+        var url = Navigation.ToAbsoluteUri($"playground?name={Current.Name}&example={demo.Type.Name}");
+        try { await JS.InvokeVoidAsync("velaDemo.copy", url.AbsoluteUri); shareLabel = "链接已复制"; }
+        catch (JSException) { shareLabel = "请复制地址栏链接"; }
+    }
+}

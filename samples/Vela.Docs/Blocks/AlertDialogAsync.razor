@@ -1,0 +1,12 @@
+<VButton OnClick="() => open = true">发布预览</VButton>
+<VAlertDialog @bind-Open="open" Title="发布预览？" Description="团队成员将看到最新内容。"
+              ConfirmText="发布" OnConfirm="Publish" />
+@if (published) { <span role="status">已发布</span> }
+@code {
+    bool open, published;
+    async Task Publish()
+    {
+        await Task.Delay(800);
+        published = true;
+    }
+}

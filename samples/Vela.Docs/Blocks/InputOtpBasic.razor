@@ -1,0 +1,4 @@
+<VField Label="短信验证码" Hint="@($"{pin?.Length ?? 0} / 6 位")">
+    <VInputOtp @bind-Value="pin" required />
+</VField>
+@code { string? pin; }

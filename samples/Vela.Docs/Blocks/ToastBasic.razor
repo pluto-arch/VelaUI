@@ -1,0 +1,11 @@
+<div class="wrap">
+    <VButton OnClick="Save">保存更改</VButton>
+    <VButton Variant="VVariant.Outline" OnClick="Warn">模拟失败</VButton>
+</div>
+<VToast @ref="toast" Label="保存通知" Duration="3000" />
+
+@code {
+    private VToast? toast;
+    private Task Save() => toast!.ShowAsync("更改已保存", VTone.Success);
+    private Task Warn() => toast!.ShowAsync("网络中断，稍后重试", VTone.Danger);
+}

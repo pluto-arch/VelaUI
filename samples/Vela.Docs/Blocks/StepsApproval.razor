@@ -1,0 +1,12 @@
+<VAgentSteps Items="@steps" OnDecision="Decide" Title="生成草稿" />
+@code {
+    private readonly VAgentStep[] steps = [
+        new("read", "读取公开资料", VRunState.Completed),
+        new("save", "保存草稿", VRunState.Pending, "仅在本页模拟保存。", RequiresApproval: true)
+    ];
+    private void Decide(VAgentDecision choice)
+    {
+        if (choice.StepId != "save" || steps[1].State != VRunState.Pending) return;
+        steps[1] = steps[1] with { State = choice.Approved ? VRunState.Completed : VRunState.Cancelled, Detail = null };
+    }
+}

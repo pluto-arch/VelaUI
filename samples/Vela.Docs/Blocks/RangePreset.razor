@@ -1,0 +1,15 @@
+<div class="stack">
+    <div class="wrap">
+        @foreach (var days in new[] { 7, 30, 90 })
+        {
+            <VButton Variant="VVariant.Outline" Size="VSize.Small"
+                     OnClick="() => period = new(today.AddDays(1 - days), today)">近 @days 天</VButton>
+        }
+    </div>
+    <VDateRangePicker aria-label="报表周期" Title="报表周期" @bind-Value="period"
+                      Max="@today" Clearable="false" />
+</div>
+@code {
+    readonly DateOnly today = DateOnly.FromDateTime(DateTime.Today);
+    VDateRange? period;
+}

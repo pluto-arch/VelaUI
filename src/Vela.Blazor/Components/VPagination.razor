@@ -1,0 +1,67 @@
+<nav @attributes="Attributes" aria-label="@Label" class="v-pagination @Class">
+    <VButton Variant="VVariant.Outline" Size="@Size" Disabled="@(Disabled || Current <= 1)"
+             aria-label="@PreviousLabel" OnClick="() => Go(Current - 1)">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3 5 8l5 5"/></svg>
+    </VButton>
+    @foreach (var number in Numbers())
+    {
+        if (number == 0)
+        {
+            <span aria-hidden="true">…</span>
+        }
+        else
+        {
+            <VButton @key="number" Variant="@(number == Current ? VVariant.Primary : VVariant.Ghost)"
+                     Size="@Size" Disabled="@Disabled" aria-current="@(number == Current ? "page" : null)"
+                     OnClick="() => Go(number)">@number</VButton>
+        }
+    }
+    <span data-part="compact" aria-live="polite">@Current / @Pages</span>
+    <VButton Variant="VVariant.Outline" Size="@Size" Disabled="@(Disabled || Current >= Pages)"
+             aria-label="@NextLabel" OnClick="() => Go(Current + 1)">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m6 3 5 5-5 5"/></svg>
+    </VButton>
+</nav>
+
+@code {
+    [Parameter, EditorRequired] public int TotalItems { get; set; }
+    [Parameter] public int PageSize { get; set; } = 10;
+    [Parameter] public int Page { get; set; } = 1;
+    [Parameter] public EventCallback<int> PageChanged { get; set; }
+    [Parameter] public VSize Size { get; set; } = VSize.Medium;
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public string Label { get; set; } = "分页";
+    [Parameter] public string PreviousLabel { get; set; } = "上一页";
+    [Parameter] public string NextLabel { get; set; } = "下一页";
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    private int Pages => TotalItems == 0 ? 0 : 1 + (TotalItems - 1) / PageSize;
+    private int Current => Pages == 0 ? 0 : Math.Clamp(Page, 1, Pages);
+
+    protected override void OnParametersSet()
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(TotalItems);
+        ArgumentOutOfRangeException.ThrowIfLessThan(PageSize, 1);
+    }
+
+    private Task Go(int target) => Disabled || target == Current || target < 1 || target > Pages
+        ? Task.CompletedTask : PageChanged.InvokeAsync(target);
+
+    // Yield at most seven slots, even for very large result sets. Zero denotes an ellipsis.
+    private IEnumerable<int> Numbers()
+    {
+        if (Pages <= 7)
+        {
+            for (var i = 1; i <= Pages; i++) yield return i;
+            yield break;
+        }
+        yield return 1;
+        var start = Current <= 4 ? 2 : Current >= Pages - 3 ? Pages - 4 : Current - 1;
+        var end = Current <= 4 ? 5 : Current >= Pages - 3 ? Pages - 1 : Current + 1;
+        if (start > 2) yield return 0;
+        for (var i = start; i <= end; i++) yield return i;
+        if (end < Pages - 1) yield return 0;
+        yield return Pages;
+    }
+}

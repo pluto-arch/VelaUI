@@ -1,0 +1,96 @@
+.guide {
+  display:grid; grid-template-columns:224px minmax(0,1fr) 140px; gap:clamp(30px,4vw,66px);
+  align-items:start; padding:36px 0 70px;
+}
+.guide > aside { display:grid; align-content:start; gap:3px; position:sticky; top:20px; max-height:calc(100dvh - 40px); overflow-y:auto }
+.guide .directory { border-right:1px solid var(--vela-line); padding-right:12px; max-height:calc(100dvh - 125px); scrollbar-width:thin }
+.directory a,.neighbors a,.crumb,.guide-bar,.workbench > details > summary { display:flex; align-items:center }
+.directory a { padding:8px 10px; border-radius:7px; justify-content:space-between; font-weight:500 }
+.directory a small { color:var(--vela-muted); font-size:12px }
+.directory a:hover,.toc a:hover { color:var(--vela-accent); background:var(--vela-subtle) }
+.directory a[aria-current] { color:var(--vela-accent); background:color-mix(in srgb,var(--vela-accent) 9%,transparent); font-weight:650 }
+.directory a[aria-current] small { color:inherit }
+.guide > aside strong { font-size:13px; padding:7px 10px; font-weight:600 }
+.directory strong:not(:first-child) { margin-top:18px }
+.toc a { padding:6px 10px; font-size:13px; color:var(--vela-muted); border-radius:6px }
+.guide-bar { justify-content:space-between; flex-wrap:wrap; gap:10px }
+.crumb { gap:9px; color:var(--vela-muted); font-size:13px }
+.crumb span { color:var(--vela-edge) }
+.guide h1 { font-size:40px; margin:22px 0 12px; line-height:1.22; letter-spacing:-.035em }
+.guide h1 span { font-size:20px; letter-spacing:0; color:var(--vela-muted); font-weight:500; margin-left:5px }
+.guide h2 { font-size:20px; margin-bottom:7px }
+.guide .intro { font-size:16px; color:var(--vela-muted) }
+.guide article > section { margin-top:36px; scroll-margin:22px }
+.guide section > p { line-height:1.8; margin:6px 0 16px }
+.guide .launch { color:var(--vela-accent); text-decoration:underline; text-underline-offset:4px }
+.workbench { border:1px solid var(--vela-line); border-radius:12px; overflow:hidden }
+.live {
+  display:grid; place-items:center; padding:34px 20px; min-height:166px;
+  background-image:radial-gradient(color-mix(in srgb,var(--vela-edge) 19%,transparent) .7px,transparent .8px);
+  background-size:15px 15px; background-position:center;
+}
+.lesson:has(.v-table) .sample { width:min(530px, 100%) }
+.sample { width:min(390px,100%); min-width:0; overflow-wrap:anywhere }
+.sample > .wrap,.sample > .v-button { justify-content:center }
+.sample > .v-button { display:grid; margin-inline:auto }
+.sample p:not(.v-markdown p) { margin:10px 0 0 }
+.sample .v-dialog p { margin-bottom:18px }
+.workbench > details > summary {
+  padding:12px 16px; gap:9px; border-top:1px solid var(--vela-line); margin:0;
+  color:var(--vela-muted); list-style:none; font-size:13px; background:color-mix(in srgb,var(--vela-subtle) 58%,transparent);
+}
+.workbench > details > summary span { font:12px ui-monospace,monospace; overflow-wrap:anywhere }
+.workbench > details > summary:hover { color:var(--vela-accent) }
+.workbench > details > summary::-webkit-details-marker,.workbench > details:not([open]) summary i,.workbench > details[open] summary b { display:none }
+.workbench > details > summary :is(i,b) { margin-left:auto; white-space:nowrap; font-style:normal; font-weight:500 }
+.workbench > details > summary:focus-visible { outline-offset:-3px }
+.workbench .snippet { margin:0; border-radius:0 }
+.guide .snippet { line-height:1.7; max-width:100% }
+.props { width:100%; border-spacing:0; border-collapse:collapse; font-size:13px; text-align:left; margin-top:14px }
+.props th,.props td { border-bottom:1px solid var(--vela-line); padding:13px 10px; vertical-align:top; overflow-wrap:anywhere }
+.props th { font-weight:580 }
+.props thead { background:var(--vela-subtle) }
+.props th:first-child { width:25% }
+.props th:nth-child(2) { width:26% }
+.props th:nth-child(3) { width:12% }
+.props code { font-size:12px }
+.props td { color:var(--vela-muted) }
+.props tbody th { color:var(--vela-accent) }
+@media(min-width:561px) { .props tbody th { white-space:nowrap } }
+.neighbors { display:flex; border-top:1px solid var(--vela-line); margin-top:32px; padding-top:20px; gap:16px; flex-wrap:wrap }
+.neighbors a { gap:7px; font-weight:560 }
+.neighbors a:has(svg:last-child) { margin-left:auto }
+.neighbors a:hover { color:var(--vela-accent) }
+.jump { display:none }
+@media(max-width:1080px) {
+  .guide { grid-template-columns:218px minmax(0,1fr); gap:30px }
+  .guide .toc { display:none }
+}
+@media(max-width:800px) {
+  .guide { display:block; padding-top:20px }
+  .guide .directory,.crumb { display:none }
+  .jump { display:block; width:auto; flex:1; min-width:165px }
+  .guide h1 { font-size:32px }
+  .guide h1 span { font-size:17px }
+  .guide article > section { margin-top:28px }
+}
+@media(max-width:560px) {
+  .guide .palette { width:100%; justify-content:center }
+  .guide h1 { margin-top:16px }
+  .guide .intro { font-size:15px }
+  .live { padding:24px 14px }
+  .workbench > details > summary { padding:12px 10px; gap:5px }
+  .workbench > details > summary span { font-size:11px }
+  .props,.props tbody { display:block }
+  .props thead { position:absolute; clip-path:inset(50%); width:1px; overflow:hidden }
+  .props tbody tr { display:grid; gap:5px; grid-template-columns:1fr auto; border-top:1px solid var(--vela-line); padding:12px 0 }
+  .props tbody th:first-child,.props tbody td { padding:0; width:auto; border:0 }
+  .props td:nth-child(2),.props td:last-child { grid-column:1 / -1 }
+  .props td:nth-child(3) { grid-column:2; grid-row:1 }
+  .props td:nth-child(3)::before { content:'默认值 · ' }
+}
+.lesson:has(.v-grid) .sample { width:min(560px,100%) }
+.lesson:has(.release-layout) .sample { width:min(690px,100%) }
+.lesson:has(.v-shell) .sample { width:100%; border:1px solid var(--vela-line); border-radius:12px; overflow:hidden }
+.lesson .v-shell { --vela-sidebar-width:165px; --vela-shell-height:255px }
+.lesson:has(.v-chat,.v-prompt,.v-markdown,.v-tool) .sample { width:min(590px,100%) }

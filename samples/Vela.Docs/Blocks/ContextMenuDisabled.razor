@@ -1,0 +1,8 @@
+<VContextMenu Label="归档操作" Items="@items" OnSelect="v => status = v">
+    已归档项目
+</VContextMenu>
+<span>@status</span>
+@code {
+    string? status;
+    VMenuItem[] items = [new("rename", "重命名", true), new("已查看", "查看")];
+}

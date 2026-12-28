@@ -1,0 +1,29 @@
+<section @attributes="Attributes" class="v-chat @Class" aria-label="@Label">
+    @if (Header is not null)
+    {
+        <div data-part="header">@Header</div>
+    }
+    <VMessageScroller Label="@Label" MaxHeight="@MaxHeight" JumpText="@JumpText">
+        @if (Empty || ChildContent is null) { @EmptyContent }
+        else { @ChildContent }
+    </VMessageScroller>
+    <div role="status" data-part="status">@Status</div>
+    @if (Composer is not null)
+    {
+        <div data-part="composer">@Composer</div>
+    }
+</section>
+
+@code {
+    [Parameter] public string Label { get; set; } = "对话记录";
+    [Parameter] public int MaxHeight { get; set; } = 420;
+    [Parameter] public string JumpText { get; set; } = "回到最新";
+    [Parameter] public RenderFragment? Header { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public bool Empty { get; set; }
+    [Parameter] public RenderFragment? EmptyContent { get; set; }
+    [Parameter] public string? Status { get; set; }
+    [Parameter] public RenderFragment? Composer { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+}

@@ -1,0 +1,14 @@
+<VTabs Label="项目视图" Items="views" Context="tab">
+    @if (tab.Value == "overview")
+    {
+        <span>已完成 8 项任务，还有 2 项待处理。</span>
+    }
+    else
+    {
+        <span>林澈更新了项目说明。</span>
+    }
+</VTabs>
+
+@code {
+    private readonly VTab[] views = [new("overview", "概览"), new("activity", "动态")];
+}

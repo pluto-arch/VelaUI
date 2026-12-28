@@ -1,0 +1,15 @@
+<VFileUpload Label="选择图片" Accept="image/png,image/jpeg,image/webp" PreviewImages
+             MaxFiles="3" MaxBytes="1048576" Upload="Read" />
+@code {
+    private static async Task Read(VUploadRequest request)
+    {
+        var buffer = new byte[16384];
+        long total = 0;
+        int count;
+        while ((count = await request.Content.ReadAsync(buffer, request.CancellationToken)) > 0)
+        {
+            total += count;
+            request.Progress.Report((int)(100 * total / Math.Max(1, request.Size)));
+        }
+    }
+}

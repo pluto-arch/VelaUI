@@ -1,0 +1,38 @@
+.stack,.stack * { box-sizing:border-box }
+.actions,.between,.person,.wrap { display:flex; align-items:center }
+.actions { justify-content:flex-end; gap:10px }
+.between { justify-content:space-between }
+.muted { color:var(--vela-muted) }
+.stack { display:grid; gap:18px; min-width:0 }
+.stack .actions { margin-top:4px }
+.between { gap:14px; min-height:26px }
+label.between { cursor:pointer }
+.person { gap:12px }
+.person strong { font-weight:580 }
+.person div { min-width:0; overflow-wrap:anywhere }
+.person .v-badge { white-space:nowrap; margin-left:auto; font-weight:450 }
+.person small, .wrap + small { color:var(--vela-muted); display:block; font-size:13px }
+.portrait { flex:none; width:38px; height:38px; border-radius:50%; background:linear-gradient(150deg,transparent 53%,#315554 54%),linear-gradient(33deg,#528e7e 39%,transparent 40%),radial-gradient(circle at 42% 29%,#fffddb 12%,transparent 13%),linear-gradient(#8bc5c6,#fcf5d1 58%,#3f715d) }
+.person:nth-child(3n+2) .portrait { background:linear-gradient(25deg,#703944 25%,transparent 26%),linear-gradient(310deg,#bd6448 41%,transparent 42%),radial-gradient(circle at 54% 40%,#fff4bf 16%,transparent 17%),linear-gradient(#faab86,#ffe7be 50%,#df8e5e 51%) }
+.person:nth-child(3n+3) .portrait { background:linear-gradient(145deg,transparent 61%,#303d65 62%),linear-gradient(40deg,#5674a2 45%,transparent 46%),radial-gradient(circle at 62% 31%,#fff 11%,transparent 12%),linear-gradient(#a3bbe3,#eadffc 60%,#abc0d0) }
+.wrap { flex-wrap:wrap; gap:10px }
+.wrap + small { color:var(--vela-muted); margin-top:12px }
+.choice { display:flex; align-items:center; gap:10px; cursor:pointer }
+.choice:has(:disabled) { cursor:not-allowed; color:var(--vela-muted) }
+@media (pointer:coarse) { .choice { min-height:44px } }
+.landscape {
+  --sky:#97cdcd; --haze:#fff0cd; --ridge:#408883; --near:#1d5358;
+  width:100%; height:100%;
+  background:linear-gradient(155deg,transparent 69%,var(--near) 69.3%),
+    linear-gradient(27deg,var(--ridge) 32%,transparent 32.3%),
+    radial-gradient(circle at 64% 36%,#fff6cf 9%,transparent 9.5%),
+    linear-gradient(var(--sky),var(--haze) 62%,var(--ridge) 62%,var(--sky));
+}
+.landscape.dusk { --sky:#dc8c7a; --haze:#ffe1ba; --ridge:#ac5553; --near:#653847 }
+.landscape.night { --sky:#343b7c; --haze:#bbaed5; --ridge:#595a93; --near:#222941 }
+.release-filter { flex-wrap:wrap }
+.release-filter .v-range { width:auto; max-width:100% }
+.release-layout { display:grid; gap:16px; grid-template-columns:minmax(0,1fr); align-items:start }
+@media(min-width:720px) {
+  .release-layout { grid-template-columns:145px minmax(0,1fr) }
+}

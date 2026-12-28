@@ -1,0 +1,14 @@
+<VDataGrid Caption="项目概览" Items="@projects" Columns="@columns" RowKey="p => p.Name"
+           PageSize="4" SearchLabel="搜索项目或负责人" Dense />
+@code {
+    record Project(string Name, string Owner, int Tasks);
+    readonly Project[] projects = [
+        new("Atlas", "林夏", 28), new("Beacon", "沈川", 7),
+        new("Coast", "许言", 42), new("Drift", "林夏", 12),
+        new("Echo", "陆遥", 3), new("Fjord", "沈川", 16)
+    ];
+    readonly VGridColumn<Project>[] columns = [
+        new("project", "项目", p => p.Name), new("owner", "负责人", p => p.Owner),
+        new("tasks", "任务数", p => p.Tasks, Searchable: false)
+    ];
+}

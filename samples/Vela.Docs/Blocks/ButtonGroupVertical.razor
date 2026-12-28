@@ -1,0 +1,5 @@
+<VButtonGroup Vertical Label="顺序">
+    <VButton Variant="VVariant.Outline" Disabled>上移</VButton>
+    <VButton Variant="VVariant.Outline" OnClick="() => moved = true" Disabled="@moved">下移</VButton>
+</VButtonGroup>
+@code { bool moved; }

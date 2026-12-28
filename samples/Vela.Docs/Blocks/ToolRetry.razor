@@ -1,0 +1,11 @@
+<VToolCall Name="read_file" Input="README.md" State="@state" Open Error="读取超时" OnRetry="Retry"
+           Output="@(state == VRunState.Completed ? "已读取项目说明" : null)" />
+@code {
+    private VRunState state = VRunState.Failed;
+    private async Task Retry()
+    {
+        state = VRunState.Running;
+        await Task.Delay(650);
+        state = VRunState.Completed;
+    }
+}

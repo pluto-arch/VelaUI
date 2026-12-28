@@ -1,0 +1,80 @@
+@implements IAsyncDisposable
+@inject IServiceProvider Services
+@using Microsoft.Extensions.DependencyInjection
+
+<div @attributes="Attributes" class="v-tabs @Class">
+    <div @ref="list" role="tablist" aria-label="@Label" data-part="list">
+        @for (var i = 0; i < Items.Count; i++)
+        {
+            var item = Items[i];
+            var selected = item.Value == active;
+            <button @key="item.Value" type="button" role="tab" id="@($"{prefix}-tab-{i}")"
+                    data-part="tab" aria-controls="@($"{prefix}-panel-{i}")"
+                    aria-selected="@(selected ? "true" : "false")" tabindex="@(selected ? 0 : -1)"
+                    disabled="@item.Disabled" @onclick="() => Select(item)">@item.Label</button>
+        }
+    </div>
+    @for (var i = 0; i < Items.Count; i++)
+    {
+        var item = Items[i];
+        <div @key="item.Value" role="tabpanel" data-part="panel" id="@($"{prefix}-panel-{i}")"
+             aria-labelledby="@($"{prefix}-tab-{i}")" hidden="@(item.Value != active)" tabindex="0">
+            @ChildContent(item)
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyList<VTab> Items { get; set; } = [];
+    [Parameter, EditorRequired] public RenderFragment<VTab> ChildContent { get; set; } = default!;
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    private readonly string prefix = $"v-tabs-{Guid.NewGuid():N}";
+    private string? active;
+    private ElementReference list;
+    private IJSObjectReference? module;
+    private bool disposed;
+
+    protected override void OnParametersSet()
+    {
+        var values = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var item in Items)
+        {
+            if (string.IsNullOrWhiteSpace(item.Value) || !values.Add(item.Value) || string.IsNullOrWhiteSpace(item.Label))
+                throw new ArgumentException("Each VTab needs a unique, nonempty Value and a nonempty Label.", nameof(Items));
+        }
+
+        var requested = Value ?? (ValueChanged.HasDelegate ? null : active);
+        active = Items.FirstOrDefault(i => !i.Disabled && i.Value == requested)?.Value
+            ?? Items.FirstOrDefault(i => !i.Disabled)?.Value;
+    }
+
+    private async Task Select(VTab item)
+    {
+        if (item.Disabled || active == item.Value) return;
+        if (!ValueChanged.HasDelegate) active = item.Value;
+        await ValueChanged.InvokeAsync(item.Value);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        var js = Services.GetRequiredService<IJSRuntime>();
+        var loaded = await js.InvokeAsync<IJSObjectReference>("import", "./_content/Vela.Blazor/tabs.js");
+        if (disposed) { await loaded.DisposeAsync(); return; }
+        module = loaded;
+        await module.InvokeVoidAsync("attach", list);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        disposed = true;
+        if (module is null) return;
+        try { await module.DisposeAsync(); }
+        catch (JSDisconnectedException) { }
+    }
+}

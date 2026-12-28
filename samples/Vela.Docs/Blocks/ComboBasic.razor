@@ -1,0 +1,14 @@
+<div class="stack">
+    <VField Label="部署区域" Hint="@($"当前区域代码 · {region ?? "未选择"}")">
+        <VCombobox Items="regions" @bind-Value="region" Placeholder="搜索部署区域" />
+    </VField>
+    <VButton Variant="VVariant.Outline" OnClick="() => region = null">清除选择</VButton>
+</div>
+
+@code {
+    private string? region = "sh";
+    private readonly VOption[] regions = [
+        new("sh", "上海"), new("bj", "北京", Disabled: true),
+        new("gz", "广州"), new("hk", "香港"), new("sg", "新加坡")
+    ];
+}

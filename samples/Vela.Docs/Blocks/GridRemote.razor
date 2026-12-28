@@ -1,0 +1,33 @@
+<div class="stack">
+    <VDataGrid TItem="int" Caption="任务队列" Columns="@columns" RowKey="n => n.ToString()"
+               ItemsProvider="Load" PageSize="3" @ref="grid" SearchLabel="搜索任务编号" Dense />
+    <div><VButton Variant="VVariant.Outline" Size="VSize.Small" OnClick="FailOnce">模拟加载失败</VButton></div>
+</div>
+@code {
+    VDataGrid<int>? grid;
+    bool fail;
+    readonly VGridColumn<int>[] columns = [
+        new("number", "任务编号", n => n),
+        new("queue", "队列", n => n % 2 == 0 ? "构建" : "测试", Sortable: false, Searchable: false)
+    ];
+
+    async Task FailOnce()
+    {
+        fail = true;
+        await grid!.RefreshAsync();
+    }
+
+    async Task<VGridResult<int>> Load(VGridQuery q, CancellationToken cancellation)
+    {
+        await Task.Delay(250, cancellation);
+        if (fail)
+        {
+            fail = false;
+            throw new InvalidOperationException("模拟断线");
+        }
+        var matches = Enumerable.Range(1001, 120).Where(n => n.ToString().Contains(q.Search)).ToArray();
+        var ordered = q.SortKey == "number" && q.Descending ? matches.Reverse() : matches.AsEnumerable();
+        var rows = ordered.Skip((q.Page - 1) * q.PageSize).Take(q.PageSize).ToArray();
+        return new(rows, matches.Length);
+    }
+}

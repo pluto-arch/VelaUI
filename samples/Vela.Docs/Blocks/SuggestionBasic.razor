@@ -1,0 +1,10 @@
+<div class="stack">
+    <VSuggestion Items="@suggestions" OnSelect="text => draft = text" />
+    <VPromptInput @bind-Value="draft" OnSend="text => sent = text" />
+    @if (sent is not null) { <span role="status">已提交 · @sent</span> }
+</div>
+@code {
+    private string draft = "";
+    private string? sent;
+    private readonly VOption[] suggestions = [new("总结最近一周的进度", "生成周报"), new("提取会议中的待办事项", "整理待办")];
+}

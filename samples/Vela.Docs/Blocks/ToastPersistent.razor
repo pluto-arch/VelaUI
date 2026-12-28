@@ -1,0 +1,12 @@
+<div class="wrap">
+    <VButton OnClick="Add">添加提醒</VButton>
+    <VButton Variant="VVariant.Outline" OnClick="Clear">清空通知</VButton>
+</div>
+<VToast @ref="inbox" Label="任务提醒" Placement="VPlacement.Top" MaxVisible="2" Duration="0" />
+
+@code {
+    private VToast? inbox;
+    private int count;
+    private Task Add() => inbox!.ShowAsync($"任务 {++count} 等待确认", VTone.Warning);
+    private Task Clear() => inbox!.ClearAsync();
+}

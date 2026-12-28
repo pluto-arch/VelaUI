@@ -1,0 +1,15 @@
+<div @attributes="Attributes" class="v-ratio @Class" style="aspect-ratio:@Ratio.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+    <div>@ChildContent</div>
+</div>
+
+@code {
+    [Parameter] public double Ratio { get; set; } = 1;
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (Ratio <= 0 || !double.IsFinite(Ratio)) throw new ArgumentOutOfRangeException(nameof(Ratio));
+    }
+}

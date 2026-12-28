@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-vela-theme="system">
+<head>
+    <meta charset="utf-8"/>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Vela for Blazor 组件文档、设计系统、页面模板与交互示例。" />
+    <HeadOutlet @rendermode="InteractiveServer" />
+    <link rel="icon" href="sail.svg"/>
+    <link rel="stylesheet" href="@Assets["_content/Vela.Blazor/vela.css"]"/>
+    <link rel="stylesheet" href="@Assets["examples.css"]"/>
+    <link rel="stylesheet" href="@Assets["site.css"]"/>
+    <link rel="stylesheet" href="@Assets["guide.css"]"/>
+    <link rel="stylesheet" href="@Assets["blocks.css"]"/>
+    <link rel="stylesheet" href="@Assets["studio.css"]"/>
+    <script src="@Assets["site.js"]"></script>
+</head>
+<body>
+    <Routes @rendermode="InteractiveServer" />
+    <script src="_framework/blazor.web.js"></script>
+</body>
+</html>

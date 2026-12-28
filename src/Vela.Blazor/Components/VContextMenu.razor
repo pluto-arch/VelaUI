@@ -1,0 +1,33 @@
+@implements IAsyncDisposable
+@inject IServiceProvider Services
+
+<div @attributes="Attributes" @ref="root" class="v-anchor v-dropdown v-context @Class">
+    <button type="button" aria-label="@Label" popovertarget="@id" aria-controls="@id" aria-haspopup="menu"
+            disabled="@Items.All(i => i.Disabled)">@ChildContent</button>
+    <div id="@id" class="v-floating" data-part="panel" data-placement="Bottom" popover="auto"
+         role="menu" aria-label="@Label">
+        @foreach (var item in Items)
+        {
+            <button @key="item.Value" role="menuitem" type="button" tabindex="-1" disabled="@item.Disabled"
+                    data-danger="@(item.Danger ? "true" : null)" @onclick="() => OnSelect.InvokeAsync(item.Value)">@item.Label</button>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyList<VMenuItem> Items { get; set; } = [];
+    [Parameter] public EventCallback<string> OnSelect { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    private readonly string id = $"v-context-{Guid.NewGuid():N}";
+    private ElementReference root;
+    private readonly ElementBinding binding = new();
+
+    protected override Task OnAfterRenderAsync(bool firstRender) =>
+        firstRender ? binding.AttachAsync(Services, root, "context") : Task.CompletedTask;
+
+    public ValueTask DisposeAsync() => binding.DisposeAsync();
+}

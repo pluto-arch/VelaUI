@@ -1,0 +1,6 @@
+<div class="stack">
+    @if (busy) { <VSkeleton Height="70px" /> }
+    else { <VItem Title="工作区就绪" Description="已同步文件" /> }
+    <VToggle @bind-Pressed="busy">模拟加载</VToggle>
+</div>
+@code { bool busy = true; }

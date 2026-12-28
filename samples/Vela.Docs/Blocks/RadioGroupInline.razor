@@ -1,0 +1,5 @@
+<VRadioGroup Label="同步频率" Inline name="frequency" Options="@choices" @bind-Value="frequency" />
+@code {
+    string? frequency = "week";
+    VOption[] choices = [new("day", "每天"), new("week", "每周"), new("off", "关闭")];
+}

@@ -1,0 +1,182 @@
+@implements IDisposable
+
+<div @attributes="Attributes" class="v-upload @Class">
+    <label data-part="picker">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 10V2M5 5l3-3 3 3M2 10v3h12v-3"/>
+        </svg>
+        @Label
+        @if (RendererInfo.IsInteractive)
+        {
+            <InputFile @key="version" OnChange="Choose" accept="@Accept" multiple="@(MaxFiles > 1)" disabled="@(Disabled || busy)" aria-label="@Label" />
+        }
+    </label>
+    @if (notice is not null) { <span role="alert">@notice</span> }
+    @foreach (var row in rows)
+    {
+        <div @key="row.Id" data-part="file" data-state="@row.State">
+            @if (row.Image is not null) { <img src="@row.Image" alt="" width="40" height="40" /> }
+            <div>
+                <strong>@row.File.Name</strong>
+                <small role="status">@row.File.Size B · @(row.Error ?? row.State.Label())</small>
+                @if (row.State == VRunState.Running)
+                {
+                    <VProgress Label="@row.File.Name" Value="@row.Percent" />
+                }
+            </div>
+            @if (row.State == VRunState.Running)
+            {
+                <VButton Size="VSize.Small" Variant="VVariant.Ghost" OnClick="() => current?.Cancel()">取消</VButton>
+            }
+            else if (!busy)
+            {
+                @if (row.CanRetry)
+                {
+                    <VButton Size="VSize.Small" Disabled="@Disabled" Variant="VVariant.Outline" OnClick="() => Run([row])">重试</VButton>
+                }
+                <VButton Size="VSize.Small" Disabled="@Disabled" Variant="VVariant.Ghost" aria-label="@($"移除 {row.File.Name}")" OnClick="() => Remove(row)">×</VButton>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Func<VUploadRequest, Task> Upload { get; set; } = default!;
+    [Parameter] public string Label { get; set; } = "选择文件";
+    [Parameter] public string? Accept { get; set; }
+    [Parameter] public int MaxFiles { get; set; } = 1;
+    [Parameter] public long MaxBytes { get; set; } = 5 * 1024 * 1024;
+    [Parameter] public bool PreviewImages { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public EventCallback<bool> BusyChanged { get; set; }
+    [Parameter] public EventCallback<string> OnRemove { get; set; }
+    [Parameter] public EventCallback<Exception> OnError { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    private sealed class Entry(IBrowserFile file)
+    {
+        public IBrowserFile File { get; } = file;
+        public string Id { get; } = Guid.NewGuid().ToString("N");
+        public VRunState State { get; set; }
+        public string? Error { get; set; }
+        public string? Image { get; set; }
+        public int? Percent { get; set; }
+        public bool CanRetry { get; set; }
+    }
+
+    private readonly List<Entry> rows = [];
+    private CancellationTokenSource? current;
+    private bool busy, disposed;
+    private int version;
+    private string? notice;
+
+    protected override void OnParametersSet()
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(MaxFiles);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(MaxBytes);
+    }
+
+    private async Task Choose(InputFileChangeEventArgs args)
+    {
+        if (Disabled || busy || args.FileCount == 0) return;
+        // Blazor file references are valid only for the current input selection.
+        var previous = rows.ToArray();
+        rows.Clear();
+        notice = null;
+        if (args.FileCount > MaxFiles) notice = $"最多选择 {MaxFiles} 个文件";
+        else rows.AddRange(args.GetMultipleFiles(MaxFiles).Select(file => new Entry(file)));
+        await Run(rows, previous);
+    }
+
+    private async Task Run(IEnumerable<Entry> batch, Entry[]? previous = null)
+    {
+        if (busy || Disabled || disposed) return;
+        busy = true;
+        try
+        {
+            await BusyChanged.InvokeAsync(true);
+            if (previous is not null)
+                foreach (var entry in previous) await OnRemove.InvokeAsync(entry.Id);
+            foreach (var row in batch)
+            {
+                if (disposed) break;
+                var file = row.File;
+                if (file.Size > MaxBytes)
+                {
+                    row.Error = $"文件超过 {MaxBytes} B";
+                    row.State = VRunState.Failed;
+                    continue;
+                }
+                using var request = new CancellationTokenSource();
+                current = request;
+                row.State = VRunState.Running;
+                row.Percent = null;
+                row.Error = null;
+                StateHasChanged();
+                try
+                {
+                    if (PreviewImages && file.ContentType is "image/jpeg" or "image/png" or "image/webp")
+                        row.Image = await Thumbnail(file, request.Token);
+                    request.Token.ThrowIfCancellationRequested();
+                    await using var stream = file.OpenReadStream(MaxBytes, request.Token);
+                    var progress = new Progress<int>(percent =>
+                    {
+                        if (current != request || disposed || request.IsCancellationRequested) return;
+                        row.Percent = Math.Clamp(percent, 0, 100);
+                        StateHasChanged();
+                    });
+                    await Upload(new(row.Id, file.Name, file.Size, file.ContentType, stream, progress, request.Token));
+                    request.Token.ThrowIfCancellationRequested();
+                    row.State = VRunState.Completed;
+                    row.CanRetry = false;
+                }
+                catch (Exception) when (request.IsCancellationRequested)
+                {
+                    row.State = VRunState.Cancelled;
+                    row.CanRetry = true;
+                }
+                catch (Exception error)
+                {
+                    row.State = VRunState.Failed;
+                    row.Error = "上传失败";
+                    row.CanRetry = true;
+                    await OnError.InvokeAsync(error);
+                }
+                finally { current = null; }
+            }
+        }
+        finally
+        {
+            busy = false;
+            if (!disposed) await BusyChanged.InvokeAsync(false);
+        }
+    }
+
+    private static async Task<string?> Thumbnail(IBrowserFile file, CancellationToken token)
+    {
+        try
+        {
+            var image = await file.RequestImageFileAsync("image/png", 96, 96);
+            if (image.ContentType != "image/png" || image.Size > 65536) return null;
+            await using var stream = image.OpenReadStream(65536, token);
+            using var buffer = new MemoryStream();
+            await stream.CopyToAsync(buffer, token);
+            return "data:image/png;base64," + Convert.ToBase64String(buffer.ToArray());
+        }
+        catch (Exception ex) when (ex is JSException or IOException) { return null; }
+    }
+
+    private async Task Remove(Entry row)
+    {
+        if (Disabled || busy || !rows.Remove(row)) return;
+        if (rows.Count == 0) version++;
+        await OnRemove.InvokeAsync(row.Id);
+    }
+
+    public void Dispose()
+    {
+        disposed = true;
+        current?.Cancel();
+    }
+}

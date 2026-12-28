@@ -1,0 +1,9 @@
+<span @attributes="Attributes" class="v-separator @Class" data-vertical="@Vertical.ToString()"
+      role="@(Semantic ? "separator" : "none")" aria-orientation="@(Semantic ? Vertical ? "vertical" : "horizontal" : null)"></span>
+
+@code {
+    [Parameter] public bool Vertical { get; set; }
+    [Parameter] public bool Semantic { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+}

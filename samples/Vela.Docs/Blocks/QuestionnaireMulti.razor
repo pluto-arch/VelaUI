@@ -1,0 +1,11 @@
+<VQuestionnaire Steps="@questions" CanAdvance="@(search || theme)" FinishText="保存" OnFinish="() => saved = true">
+    <div class="stack">
+        <label class="choice"><VCheckbox @bind-Value="search" />搜索</label>
+        <label class="choice"><VCheckbox @bind-Value="theme" />主题</label>
+    </div>
+</VQuestionnaire>
+@if (saved) { <span role="status">已保存</span> }
+@code {
+    string[] questions = ["需要哪些功能？"];
+    bool search, theme, saved;
+}

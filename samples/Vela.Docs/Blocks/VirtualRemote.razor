@@ -1,0 +1,31 @@
+@using Microsoft.AspNetCore.Components.Web.Virtualization
+
+<div class="stack">
+    <VVirtualList TItem="string" Label="远程记录" @ref="list" Height="210" ItemSize="42"
+                  OverscanCount="4" ItemsProvider="Load">
+        <ChildContent Context="entry">@entry</ChildContent>
+        <Placeholder Context="index"><span class="muted">读取第 @(index + 1) 条…</span></Placeholder>
+    </VVirtualList>
+    <div><VButton Size="VSize.Small" Variant="VVariant.Outline" OnClick="Reload">刷新当前窗口</VButton></div>
+</div>
+
+@code {
+    VVirtualList<string>? list;
+    int revision = 1;
+
+    async Task Reload()
+    {
+        revision++;
+        await list!.RefreshAsync();
+    }
+
+    async ValueTask<ItemsProviderResult<string>> Load(ItemsProviderRequest request)
+    {
+        const int total = 100_000;
+        await Task.Delay(150, request.CancellationToken);
+        int count = Math.Clamp(total - request.StartIndex, 0, request.Count);
+        var records = Enumerable.Range(request.StartIndex + 1, count)
+            .Select(i => $"记录 {i:D6} · 版本 {revision}").ToArray();
+        return new(records, total);
+    }
+}

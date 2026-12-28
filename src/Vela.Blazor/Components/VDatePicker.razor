@@ -1,0 +1,28 @@
+@inherits VInputBase<DateOnly?>
+
+<input @attributes="AdditionalAttributes" id="@InputId" name="@NameAttributeValue"
+       data-size="@Size" aria-invalid="@Invalid" aria-describedby="@DescribedBy" type="date" class="v-input @CssClass"
+       min="@FormatValueAsString(Min)" max="@FormatValueAsString(Max)" value="@CurrentValueAsString"
+       @onchange="e => CurrentValueAsString = e.Value?.ToString()" />
+@if (Message is not null)
+{
+    <span id="@(InputId + "-error")" data-part="error" role="alert">@Message</span>
+}
+
+@code {
+    [Parameter] public DateOnly? Min { get; set; }
+    [Parameter] public DateOnly? Max { get; set; }
+
+    protected override string? FormatValueAsString(DateOnly? value) =>
+        value?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+
+    protected override bool TryParseValueFromString(string? value, out DateOnly? result,
+        [System.Diagnostics.CodeAnalysis.NotNullWhen(false)] out string? validationErrorMessage)
+    {
+        var valid = DateOnly.TryParseExact(value, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture,
+            System.Globalization.DateTimeStyles.None, out var date);
+        result = valid ? date : null;
+        validationErrorMessage = valid ? null : "请输入有效日期。";
+        return valid;
+    }
+}

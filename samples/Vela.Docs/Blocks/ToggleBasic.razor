@@ -1,0 +1,5 @@
+<div class="wrap">
+    <VToggle @bind-Pressed="saved">☆ 收藏</VToggle>
+    <small class="muted">@(saved ? "已加入收藏" : "尚未收藏")</small>
+</div>
+@code { bool saved; }

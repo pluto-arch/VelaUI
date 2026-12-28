@@ -1,0 +1,6 @@
+<div class="stack">
+    <div class="between"><strong>导入文件</strong><span>@done / 8</span></div>
+    <VProgress Label="导入文件" Value="@done" Max="8" />
+    <div><VButton Size="VSize.Small" Variant="VVariant.Outline" OnClick="() => done = (done + 1) % 9">@(done == 8 ? "重新开始" : "继续导入")</VButton></div>
+</div>
+@code { int done = 5; }

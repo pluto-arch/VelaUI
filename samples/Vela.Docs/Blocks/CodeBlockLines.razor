@@ -1,0 +1,8 @@
+<div class="stack">
+    <VCodeBlock Title="Program.cs" Language="csharp" LineNumbers Wrap="@wrap" Text="@snippet" />
+    <VToggle @bind-Pressed="wrap">自动换行</VToggle>
+</div>
+@code {
+    private bool wrap;
+    private const string snippet = "var builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddRazorComponents().AddInteractiveServerComponents();";
+}

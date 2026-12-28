@@ -1,0 +1,8 @@
+<div @attributes="Attributes" class="v-direction @Class" dir="@Dir">@ChildContent</div>
+
+@code {
+    [Parameter] public string Dir { get; set; } = "auto";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+}

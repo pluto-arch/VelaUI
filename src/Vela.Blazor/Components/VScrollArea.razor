@@ -1,0 +1,10 @@
+<div @attributes="Attributes" class="v-scroll @Class" tabindex="0" role="region" aria-label="@Label"
+     style="max-height:@(Math.Max(1, MaxHeight))px">@ChildContent</div>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter] public int MaxHeight { get; set; } = 240;
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+}

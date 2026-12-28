@@ -1,0 +1,14 @@
+<div @attributes="Attributes" class="v-accordion @Class">
+    @foreach (var item in Items)
+    {
+        <VDisclosure Summary="@item.Title" Name="@(Multiple ? null : groupName)">@item.Text</VDisclosure>
+    }
+</div>
+
+@code {
+    private readonly string groupName = $"v-accordion-{Guid.NewGuid():N}";
+    [Parameter, EditorRequired] public IReadOnlyList<VSection> Items { get; set; } = [];
+    [Parameter] public bool Multiple { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+}

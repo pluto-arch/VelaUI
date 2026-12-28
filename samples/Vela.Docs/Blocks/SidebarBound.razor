@@ -1,0 +1,7 @@
+<div class="stack">
+    <VButton Variant="VVariant.Outline" OnClick="() => open = !open">切换目录</VButton>
+    <VSidebar Title="资料" @bind-Open="open">
+        <VAttachment Name="手册.pdf" Info="PDF" />
+    </VSidebar>
+</div>
+@code { bool? open = false; }

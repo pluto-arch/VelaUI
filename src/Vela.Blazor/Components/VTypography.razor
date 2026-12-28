@@ -1,0 +1,8 @@
+<div @attributes="Attributes" class="v-prose @Class" data-compact="@Compact.ToString()">@ChildContent</div>
+
+@code {
+    [Parameter] public bool Compact { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+}

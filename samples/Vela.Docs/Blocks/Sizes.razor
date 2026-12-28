@@ -1,0 +1,26 @@
+<div class="stack">
+    <div class="wrap">
+        @foreach (var size in Enum.GetValues<VSize>())
+        {
+            <VButton Size="@size" Variant="@(size == chosen ? VVariant.Primary : VVariant.Outline)"
+                     aria-pressed="@(size == chosen ? "true" : "false")" OnClick="() => chosen = size">
+                @(size switch { VSize.Small => "小号", VSize.Medium => "默认", _ => "大号" })
+            </VButton>
+        }
+    </div>
+    <VButton Size="@chosen" Variant="VVariant.Secondary" OnClick="Load" Loading="loading">
+        试试加载状态
+    </VButton>
+</div>
+
+@code {
+    private VSize chosen = VSize.Medium;
+    private bool loading;
+
+    private async Task Load()
+    {
+        loading = true;
+        await Task.Delay(1200);
+        loading = false;
+    }
+}

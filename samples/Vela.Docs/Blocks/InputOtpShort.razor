@@ -1,0 +1,9 @@
+<div class="stack">
+    <VInputOtp aria-label="设备配对码" Length="4" @bind-Value="pin" />
+    <VButton Disabled="@(pin?.Length != 4)" OnClick="() => ready = true">下一步</VButton>
+    @if (ready) { <span>已准备配对</span> }
+</div>
+@code {
+    string? pin;
+    bool ready;
+}

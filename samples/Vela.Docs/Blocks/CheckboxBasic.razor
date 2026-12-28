@@ -1,0 +1,18 @@
+<div class="stack">
+    <label class="choice">
+        <VCheckbox @bind-Value="includeComments" />
+        包含评论
+    </label>
+    <label class="choice">
+        <VCheckbox @bind-Value="includeFiles" />
+        包含附件
+    </label>
+    <label class="choice">
+        <VCheckbox @bind-Value="includeTitle" disabled />
+        项目标题（必选）
+    </label>
+</div>
+
+@code {
+    private bool includeComments = true, includeFiles, includeTitle = true;
+}

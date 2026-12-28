@@ -1,0 +1,12 @@
+<label @attributes="Attributes" class="v-label @Class" for="@For">
+    @ChildContent
+    @if (Required) { <span aria-hidden="true">*</span> }
+</label>
+
+@code {
+    [Parameter, EditorRequired] public string For { get; set; } = "";
+    [Parameter] public bool Required { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+}

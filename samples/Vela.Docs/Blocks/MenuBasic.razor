@@ -1,0 +1,13 @@
+<div class="between">
+    <span role="status">@result</span>
+    <VDropdownMenu Label="更多操作" Items="actions" OnSelect="Run" />
+</div>
+
+@code {
+    private string result = "项目计划.md";
+    private readonly VMenuItem[] actions = [
+        new("copy", "创建副本"), new("move", "移动到", Disabled: true),
+        new("archive", "归档", Danger: true)
+    ];
+    private void Run(string value) => result = value == "copy" ? "已创建副本" : "已归档";
+}

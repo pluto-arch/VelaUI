@@ -1,0 +1,43 @@
+@implements IAsyncDisposable
+@inject IServiceProvider Services
+
+<div @ref="root" @attributes="Attributes" class="v-anchor v-dropdown @Class">
+    <VButton Variant="@Variant" Disabled="@(Disabled || Items.All(i => i.Disabled))" popovertarget="@id"
+             aria-controls="@id" aria-haspopup="menu" aria-expanded="false">
+        @Label
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16">
+            <path d="m3 6 5 5 5-5" stroke="currentColor" fill="none" stroke-width="1.6" />
+        </svg>
+    </VButton>
+    <div id="@id" class="v-floating" data-part="panel" data-placement="@Placement" popover="auto"
+         role="menu" aria-label="@Label">
+        @foreach (var item in Items)
+        {
+            <button @key="item.Value" role="menuitem" type="button" tabindex="-1" disabled="@item.Disabled"
+                    data-danger="@(item.Danger ? "true" : null)" @onclick="() => Choose(item)">@item.Label</button>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyList<VMenuItem> Items { get; set; } = [];
+    [Parameter] public EventCallback<string> OnSelect { get; set; }
+    [Parameter] public VPlacement Placement { get; set; }
+    [Parameter] public VVariant Variant { get; set; } = VVariant.Outline;
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    private readonly string id = $"v-menu-{Guid.NewGuid():N}";
+    private readonly ElementBinding layer = new();
+    private ElementReference root;
+
+    private Task Choose(VMenuItem item) =>
+        item.Disabled ? Task.CompletedTask : OnSelect.InvokeAsync(item.Value);
+
+    protected override Task OnAfterRenderAsync(bool firstRender) =>
+        firstRender ? layer.AttachAsync(Services, root, "menu") : Task.CompletedTask;
+
+    public ValueTask DisposeAsync() => layer.DisposeAsync();
+}

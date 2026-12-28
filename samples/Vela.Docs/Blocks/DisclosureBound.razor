@@ -1,0 +1,12 @@
+<div class="stack">
+    <VDisclosure Summary="部署详情" @bind-Open="expanded">
+        预览环境 · 3 个实例 · 最近一次部署成功
+    </VDisclosure>
+    <VButton Variant="VVariant.Outline" OnClick="() => expanded = !expanded">
+        @(expanded ? "收起详情" : "查看详情")
+    </VButton>
+</div>
+
+@code {
+    private bool expanded = true;
+}

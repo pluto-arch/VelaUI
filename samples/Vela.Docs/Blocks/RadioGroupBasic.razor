@@ -1,0 +1,6 @@
+<VRadioGroup Label="项目权限" Options="@roles" @bind-Value="role" />
+<small class="muted">角色代码 · @role</small>
+@code {
+    string? role = "read";
+    VOption[] roles = [new("read", "只读"), new("edit", "编辑"), new("admin", "管理员", true)];
+}

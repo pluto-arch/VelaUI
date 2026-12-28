@@ -1,0 +1,22 @@
+<div @attributes="Attributes" class="v-toggles @Class" role="group" aria-label="@Label">
+    @foreach (var item in Options)
+    {
+        <VToggle @key="item.Value" Pressed="@(Value == item.Value)" Disabled="@(Disabled || item.Disabled)"
+                 Size="@Size" PressedChanged="pressed => Select(item, pressed)">@item.Label</VToggle>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyList<VOption> Options { get; set; } = [];
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public EventCallback<string?> ValueChanged { get; set; }
+    [Parameter] public bool AllowEmpty { get; set; }
+    [Parameter] public VSize Size { get; set; } = VSize.Medium;
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    private Task Select(VOption item, bool pressed) => Disabled || item.Disabled || (!pressed && !AllowEmpty)
+        ? Task.CompletedTask : ValueChanged.InvokeAsync(pressed ? item.Value : null);
+}

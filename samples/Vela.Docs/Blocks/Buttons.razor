@@ -1,0 +1,22 @@
+<div class="wrap">
+    <VButton OnClick="() => Pick(VVariant.Primary)">主要按钮</VButton>
+    <VButton Variant="VVariant.Secondary" OnClick="() => Pick(VVariant.Secondary)">次要按钮</VButton>
+    <VButton Variant="VVariant.Outline" OnClick="() => Pick(VVariant.Outline)">描边按钮</VButton>
+    <VButton Variant="VVariant.Ghost" OnClick="() => Pick(VVariant.Ghost)">幽灵按钮</VButton>
+    <VButton Variant="VVariant.Danger" OnClick="() => Pick(VVariant.Danger)">
+        <svg width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true">
+            <path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>
+        </svg>
+        删除
+    </VButton>
+    <VButton Disabled>已禁用</VButton>
+</div>
+@if (selected is not null)
+{
+    <small role="status">已预览 @selected 样式</small>
+}
+
+@code {
+    private VVariant? selected;
+    private void Pick(VVariant variant) => selected = variant;
+}

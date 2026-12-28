@@ -1,0 +1,175 @@
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const fs = require('node:fs');
+
+module.exports = async function site({page, visit, audit}) {
+  const button = name => page.getByRole('button',{name,exact:true});
+  const click = name => button(name).click();
+  const capture = async name => {
+    if (process.env.VELA_SHOTS) await page.screenshot({
+      path:path.join(process.env.VELA_SHOTS,'docs-'+name+'.png'),animations:'disabled'
+    });
+  };
+  const size = width => page.setViewportSize({width,height:940});
+  const fit = async (name,width) => {
+    await size(width);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),name+' '+width);
+  };
+  const mockCopy = () => page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{
+    value:{writeText:async text=>window.copied=text},configurable:true
+  }));
+  await size(1360);
+  // Use actual links. Direct visits can't catch stale content after a path-only change.
+  await visit('/');
+  const origin = new URL(page.url()).origin;
+  const initialDocument = await page.evaluate(() => performance.timeOrigin);
+  const checkRoute = async (path, heading, title = heading) => {
+    await page.waitForURL(origin + path);
+    await page.locator('main h1').first().filter({hasText:heading}).waitFor();
+    await page.locator('#find[data-ready=true]').waitFor();
+    const active = page.locator('header nav [aria-current=page]');
+    assert.equal(new URL(await active.getAttribute('href'),origin).pathname, path.split('?')[0]);
+    assert.ok((await page.title()).startsWith(title), await page.title());
+    assert.equal(await page.evaluate(() => performance.timeOrigin), initialDocument);
+  };
+  const navigate = async (path, ...expected) => {
+    await page.locator(`header nav a[href="${path.slice(1) || '/'}"]`).click();
+    await checkRoute(path, ...expected);
+  };
+  await navigate('/start','快速开始');
+  await navigate('/components','VButton');
+  await navigate('/blocks','页面模板');
+  await navigate('/design','设计系统');
+  await navigate('/playground','Playground');
+  await navigate('/','Vela for Blazor','概览');
+  await page.goBack();
+  await checkRoute('/playground','Playground');
+  await page.goForward();
+  await checkRoute('/','Vela for Blazor','概览');
+  await page.locator('.hero a.browse').click();
+  await checkRoute('/components','VButton');
+  await page.locator('.directory a[href="components?name=VSwitch"]').click();
+  await checkRoute('/components?name=VSwitch','VSwitch');
+  await page.goBack();
+  await checkRoute('/components','VButton');
+  await navigate('/design','设计系统');
+  console.log('Header links, page content, active navigation, titles and browser history passed');
+  await click('恢复默认');
+  await page.locator('[data-vela-theme=system]').first().waitFor();
+  await capture('design');
+  await click('紫色');
+  await click('宽松');
+  await page.getByRole('slider',{name:'控件圆角'}).fill('13');
+  await page.getByRole('slider',{name:'正文字号'}).fill('15');
+  await page.getByRole('slider',{name:'焦点描边'}).fill('3');
+  await page.getByRole('switch',{name:'主按钮使用强调色'}).click();
+  const styled = () => page.waitForFunction(()=>{
+    const button = document.querySelector('.theme-sample .v-button, .demo-ProjectForm .v-button');
+    const css = getComputedStyle(button);
+    return css.backgroundColor==='rgb(118, 68, 205)' && css.fontSize==='15px' && css.minHeight==='42px' && css.borderRadius==='13px';
+  });
+  await styled();
+  const [download] = await Promise.all([page.waitForEvent('download'),page.getByRole('link',{name:'下载 CSS'}).click()]);
+  const css = fs.readFileSync(await download.path(),'utf8');
+  assert.equal(css,await page.locator('#export pre').textContent());
+  assert.ok(css.includes('--vela-focus-width: 3px') && css.includes('--vela-space: 5px'));
+  await click('排版');
+  await page.getByText('--vela-font-sm',{exact:true}).waitFor();
+  await click('尺寸与间距');
+  await page.getByText('--vela-panel-radius',{exact:true}).waitFor();
+  await page.getByRole('link',{name:'导出主题'}).click();
+  await page.waitForURL(origin + '/design#export');
+  await page.waitForFunction(() => {
+    const top = document.querySelector('#export')?.getBoundingClientRect().top;
+    return top >= -1 && top < innerHeight;
+  });
+  assert.equal(await page.locator('#export pre').textContent(),css);
+  await visit('/');
+  await styled();
+  await visit('/design');
+  await page.getByLabel('浅色强调色').fill('#ffffff');
+  await page.getByText(/对比度偏低/).waitFor();
+  await click('恢复默认');
+  await page.getByText(/对比度偏低/).waitFor({state:'hidden'});
+  await click('深色');
+  await page.locator('html[data-vela-theme=dark]').waitFor();
+  await capture('design-dark');
+  await audit('Design dark');
+  await click('浅色');
+  await page.locator('html[data-vela-theme=light]').waitFor();
+  await visit('/start');
+  await capture('start');
+  await audit('Getting started');
+  await click('本地 NuGet');
+  await page.locator('#install pre').filter({hasText:'--no-restore'}).waitFor();
+  await click('已点击 0 次');
+  await button('已点击 1 次').waitFor();
+  await click('静态 SSR');
+  await page.locator('#first .live .v-alert').waitFor();
+  await mockCopy();
+  await page.locator('#install .snippet').getByRole('button',{name:'复制',exact:true}).click();
+  await page.waitForFunction(()=>window.copied?.startsWith('dotnet pack'));
+  assert.equal(await page.evaluate(()=>window.copied),await page.locator('#install pre').textContent());
+  await page.keyboard.press('Control+k');
+  const term = page.getByLabel('组件名称');
+  await term.fill('VDataGrid');
+  await page.locator('.results a').first().filter({hasText:'VDataGrid'}).waitFor();
+  await capture('search');
+  await term.press('ArrowDown');
+  await page.locator('.results a:focus').waitFor();
+  await page.keyboard.press('Enter');
+  await page.locator('article h1').filter({hasText:'VDataGrid'}).waitFor();
+  await page.getByLabel('筛选组件目录').fill('虚拟列表');
+  await page.waitForFunction(()=>document.querySelectorAll('.directory a').length===1);
+  await page.getByLabel('筛选组件目录').fill('');
+  await page.locator('.directory a[aria-current=page]').waitFor();
+  await page.locator('.lesson-title a').first().click();
+  await page.locator('.play-canvas .v-grid').waitFor();
+  await page.getByLabel('运行示例').selectOption('GridRemote');
+  await page.locator('.code-bar').filter({hasText:'GridRemote.razor'}).waitFor();
+  await mockCopy();
+  await click('复制示例链接');
+  await page.waitForFunction(()=>window.copied?.includes('name=VDataGrid&example=GridRemote'));
+  await page.getByRole('combobox',{name:'组件',exact:true}).selectOption('VButton');
+  await page.locator('.play-canvas .v-button').first().waitFor();
+  await capture('playground');
+  await audit('Playground examples');
+  await click('窄屏');
+  await page.locator('.play-canvas[data-narrow=true]').waitFor();
+  await click('编辑片段');
+  const editor = page.getByLabel('编辑组件片段');
+  await editor.waitFor();
+  await capture('editor');
+  await audit('Fragment editor');
+  const tags = await page.locator('.play-select option').allTextContents();
+  assert.equal(tags.length,16);
+  for (const name of tags) {
+    await page.getByLabel('起始片段').selectOption(name);
+    await page.waitForFunction(name=>document.querySelector('.play-pane textarea').value.startsWith('<'+name),name);
+    assert.equal(await page.locator('.play-pane [role=alert]').count(),0);
+  }
+  await editor.fill('<VButton Variant="VVariant.Danger">撤销邀请</VButton>');
+  await page.locator('.play-canvas [data-variant=Danger]').filter({hasText:'撤销邀请'}).waitFor();
+  for (const invalid of ['<VButton>','<img src="x" />','<VButton OnClick="run">运行</VButton>','<VButton Variant="Oops" />','<VCard>@code</VCard>']) {
+    await editor.fill(invalid);
+    await page.locator('.play-pane [role=alert]').waitFor();
+    assert.equal(await page.locator('.play-canvas img').count(),0);
+    assert.equal(await page.locator('.play-canvas button').textContent(),'撤销邀请');
+  }
+  await click('重置');
+  await page.locator('.play-canvas .v-tool').waitFor();
+  await page.keyboard.press('Control+k');
+  await term.fill('无此条目');
+  await page.getByText(/没有匹配的结果/).waitFor();
+  await term.fill('AI 工作区');
+  await page.locator('.doc-search .segmented').getByRole('button',{name:'模板'}).click();
+  await page.locator('.results a').filter({hasText:'AIWorkspace'}).click();
+  await page.locator('.vb-agent').waitFor();
+  for (const name of ['start','design','playground','playground?name=VChat','playground?name=VDataGrid','components?name=VButton']) {
+    await visit('/'+name);
+    for (const width of [320,390,680,768,1024]) await fit(name,width);
+    if (name==='design') { await size(390); await capture('design-mobile'); }
+    await size(1360);
+  }
+  console.log('Themes, CSS export, quick start, search, code, playground, 16 editable components and responsive layouts passed');
+};

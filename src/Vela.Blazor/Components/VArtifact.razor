@@ -1,0 +1,31 @@
+<div @attributes="Attributes" class="v-artifact @Class">
+    <div data-part="header"><strong>@Title</strong>@Actions</div>
+    <VTabs Label="@Title" Items="views" Value="@View" ValueChanged="@ViewChanged">
+        @if (context.Value == "preview")
+        {
+            <div data-part="preview">
+                @if (Preview is not null) { @Preview(Source) }
+                else if (Language.Equals("markdown", StringComparison.OrdinalIgnoreCase) || Language.Equals("md", StringComparison.OrdinalIgnoreCase))
+                {
+                    <VMarkdown Text="@Source" WrapCode />
+                }
+                else { <pre>@Source</pre> }
+            </div>
+        }
+        else { <VCodeBlock Text="@Source" Language="@Language" LineNumbers Wrap /> }
+    </VTabs>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter, EditorRequired] public string Source { get; set; } = "";
+    [Parameter] public string Language { get; set; } = "markdown";
+    [Parameter] public string? View { get; set; }
+    [Parameter] public EventCallback<string> ViewChanged { get; set; }
+    [Parameter] public RenderFragment<string>? Preview { get; set; }
+    [Parameter] public RenderFragment? Actions { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    private static readonly VTab[] views = [new("preview", "预览"), new("source", "源码")];
+}

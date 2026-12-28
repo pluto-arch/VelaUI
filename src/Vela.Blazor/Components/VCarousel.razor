@@ -1,0 +1,41 @@
+@typeparam TItem
+
+<div @attributes="Attributes" class="v-carousel @Class" role="region" aria-label="@Label">
+    @if (Items.Count > 0)
+    {
+        <div @key="Position">@ChildContent(Items[Position])</div>
+        <div data-part="controls">
+            <VButton Variant="VVariant.Outline" Size="VSize.Small" Disabled="@(Items.Count < 2 || !Loop && Position == 0)"
+                     OnClick="() => Move(-1)" aria-label="@PreviousLabel">←</VButton>
+            <span role="status">@(Position + 1) / @Items.Count</span>
+            <VButton Variant="VVariant.Outline" Size="VSize.Small" Disabled="@(Items.Count < 2 || !Loop && Position == Items.Count - 1)"
+                     OnClick="() => Move(1)" aria-label="@NextLabel">→</VButton>
+        </div>
+    }
+    else { @EmptyContent }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyList<TItem> Items { get; set; } = [];
+    [Parameter, EditorRequired] public RenderFragment<TItem> ChildContent { get; set; } = default!;
+    [Parameter] public RenderFragment? EmptyContent { get; set; }
+    [Parameter] public int? Index { get; set; }
+    [Parameter] public EventCallback<int?> IndexChanged { get; set; }
+    [Parameter] public bool Loop { get; set; }
+    [Parameter] public string PreviousLabel { get; set; } = "上一项";
+    [Parameter] public string NextLabel { get; set; } = "下一项";
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    private int current;
+    private int Position => Math.Clamp(Index ?? current, 0, Math.Max(0, Items.Count - 1));
+
+    private Task Move(int delta)
+    {
+        if (Items.Count < 2) return Task.CompletedTask;
+        current = Loop ? (Position + delta + Items.Count) % Items.Count
+                       : Math.Clamp(Position + delta, 0, Items.Count - 1);
+        return IndexChanged.InvokeAsync(current);
+    }
+}

@@ -1,0 +1,38 @@
+@if (Items.Count > 0)
+{
+    <details @attributes="Attributes" class="v-sources @Class" open="@Open">
+        <summary data-part="trigger" @onclick="Toggle" @onclick:preventDefault="OpenChanged.HasDelegate">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
+                <circle cx="8" cy="8" r="6.5"/><ellipse cx="8" cy="8" rx="3" ry="6.5"/><path d="M2 8h12"/>
+            </svg>
+            @Title · @Items.Count
+        </summary>
+        <ol>
+            @foreach (var item in Items)
+            {
+                <li>
+                    @if (AiContent.WebLink(item.Url) is Uri link)
+                    {
+                        <a href="@link.AbsoluteUri" rel="noopener noreferrer nofollow" target="_blank">@item.Title <span aria-hidden="true">↗</span></a>
+                        <small>@link.Host</small>
+                    }
+                    else { <span>@item.Title</span> }
+                    @if (item.Description is not null) { <div>@item.Description</div> }
+                </li>
+            }
+        </ol>
+    </details>
+}
+else { @EmptyContent }
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<VSource> Items { get; set; } = [];
+    [Parameter] public string Title { get; set; } = "参考来源";
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+    [Parameter] public RenderFragment? EmptyContent { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    private Task Toggle() => OpenChanged.HasDelegate ? OpenChanged.InvokeAsync(!Open) : Task.CompletedTask;
+}

@@ -1,0 +1,8 @@
+<div class="stack">
+    <VPagination TotalItems="126" PageSize="10" @bind-Page="page" Label="搜索结果分页" />
+    <span role="status">第 @(page) 页，共 13 页</span>
+</div>
+
+@code {
+    private int page = 6;
+}

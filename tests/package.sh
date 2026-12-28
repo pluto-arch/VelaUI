@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+repo="$PWD"
+target=${1:-net10.0}
+case "$target" in net10.0|net11.0) ;; *) exit 2;; esac
+work=$(mktemp -d)
+echo "Consumer: $work"
+version=$(dotnet msbuild src/Vela.Blazor/Vela.Blazor.csproj -getProperty:Version)
+mkdir -p "$work/feed"
+if [[ -n "${VELA_PACKAGE:-}" ]]; then
+  cp "$VELA_PACKAGE" "$work/feed/"
+else
+  dotnet pack src/Vela.Blazor -c Release -o "$work/feed"
+fi
+cp tests/consumer/* "$work/"
+mkdir "$work/Examples"
+cp samples/Vela.Docs/Blocks/*.razor "$work/Examples/"
+cat > "$work/Examples/_Imports.razor" <<'RAZOR'
+@using Vela.Blazor
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.AspNetCore.Components.Web
+RAZOR
+cd "$work"
+export NUGET_PACKAGES="$work/packages"
+cat > Consumer.csproj <<XML
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFramework>$target</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Vela.Blazor" Version="[$version]" />
+  </ItemGroup>
+</Project>
+XML
+cat > NuGet.Config <<'XML'
+<configuration>
+  <packageSources>
+    <clear />
+    <add key="local" value="feed"/>
+    <add key="nuget" value="https://api.nuget.org/v3/index.json" />
+  </packageSources>
+  <packageSourceMapping>
+    <packageSource key="local"><package pattern="Vela.Blazor" /></packageSource>
+    <packageSource key="nuget"><package pattern="*" /></packageSource>
+  </packageSourceMapping>
+</configuration>
+XML
+dotnet restore --configfile NuGet.Config
+dotnet build --no-restore -warnaserror
+dotnet run --no-build
+root="$NUGET_PACKAGES/vela.blazor/$version"
+test -s "$root/staticwebassets/vela.css"
+test -s "$root/staticwebassets/dialog.js"
+test -s "$root/staticwebassets/tabs.js"
+test -s "$root/staticwebassets/floating.js"
+test -s "$root/staticwebassets/interactions.js"
+test -s "$root/skills/vela-blazor/SKILL.md"
+for example in "$repo"/samples/Vela.Docs/Blocks/*.razor "$repo/samples/Vela.Docs/wwwroot/examples.css" "$repo/samples/Vela.Docs/wwwroot/blocks.css"; do
+  cmp "$example" "$root/skills/vela-blazor/references/${example##*/}.txt"
+done
+grep -q 'skills/vela-blazor/SKILL.md' obj/project.assets.json
+if [[ -n "${VELA_SKILL_TOOL:-}" ]]; then
+  tool="$VELA_SKILL_TOOL"
+  args=(--global-packages "$NUGET_PACKAGES" --package "Vela.Blazor@$version")
+  "$tool" list --source Consumer.csproj --global-packages "$NUGET_PACKAGES" --destination .agents/check | grep -F "vela-blazor (Vela.Blazor $version)"
+  "$tool" install "${args[@]}" --dry-run
+  test ! -e .agents/skills/vela-blazor/SKILL.md
+  "$tool" install "${args[@]}"
+  diff -r "$root/skills/vela-blazor" .agents/skills/vela-blazor
+  dotnet build --no-restore -warnaserror
+  echo "Skill copied with all reference files"
+fi

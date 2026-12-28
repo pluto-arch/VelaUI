@@ -1,0 +1,14 @@
+<VField Label="每页显示" Hint="选择自动时，绑定值为 null。">
+    <VSelect TValue="int?" @bind-Value="limit">
+        <option value="">自动</option>
+        @foreach (var size in new[] { 10, 25, 50 })
+        {
+            <option value="@size">@size 条</option>
+        }
+    </VSelect>
+</VField>
+<p>当前设置 · @(limit?.ToString() ?? "自动")</p>
+
+@code {
+    private int? limit = 25;
+}

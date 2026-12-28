@@ -1,0 +1,8 @@
+<VField Id="workspace" Label="工作区标识" Hint="用于项目地址，至少 3 个字符。" Error="@error">
+    <VTextInput @bind-Value="slug" placeholder="my-team" />
+</VField>
+
+@code {
+    private string? slug = "ui";
+    private string? error => (slug?.Trim().Length ?? 0) < 3 ? "标识太短，请补充字符。" : null;
+}

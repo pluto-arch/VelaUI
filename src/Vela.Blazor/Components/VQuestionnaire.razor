@@ -1,0 +1,37 @@
+<div @attributes="Attributes" class="v-questionnaire @Class">
+    @if (Steps.Count > 0)
+    {
+        <VProgress Label="@ProgressLabel" Max="@Steps.Count" Value="@(Step + 1)" />
+        <strong aria-live="polite">@(Step + 1) / @Steps.Count · @Steps[Step]</strong>
+        <div @key="Step">@ChildContent(Step)</div>
+        <div data-part="controls">
+            <VButton Variant="VVariant.Outline" Disabled="@(busy || Step == 0)" OnClick="() => index = Step - 1">@BackText</VButton>
+            <VButton Loading="@busy" Disabled="@(!CanAdvance)" OnClick="Next">@(Step + 1 == Steps.Count ? FinishText : NextText)</VButton>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<string> Steps { get; set; } = [];
+    [Parameter, EditorRequired] public RenderFragment<int> ChildContent { get; set; } = default!;
+    [Parameter] public bool CanAdvance { get; set; } = true;
+    [Parameter] public EventCallback OnFinish { get; set; }
+    [Parameter] public string ProgressLabel { get; set; } = "问卷进度";
+    [Parameter] public string BackText { get; set; } = "上一步";
+    [Parameter] public string NextText { get; set; } = "下一步";
+    [Parameter] public string FinishText { get; set; } = "完成";
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    private int index;
+    private bool busy;
+    private int Step => Math.Min(index, Steps.Count - 1);
+    private async Task Next()
+    {
+        if (busy || !CanAdvance) return;
+        if (Step + 1 < Steps.Count) { index = Step + 1; return; }
+        busy = true;
+        try { await OnFinish.InvokeAsync(); }
+        finally { busy = false; }
+    }
+}

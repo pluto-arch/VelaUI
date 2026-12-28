@@ -1,0 +1,17 @@
+<div class="stack">
+    @if (failed)
+    {
+        <VAlert Tone="VTone.Danger" Title="同步失败">网络中断，本地更改已保留。</VAlert>
+    }
+    else
+    {
+        <VAlert Tone="VTone.Success">已重新同步。</VAlert>
+    }
+    <VButton Variant="VVariant.Outline" OnClick="() => failed = !failed">
+        @(failed ? "重试" : "模拟失败")
+    </VButton>
+</div>
+
+@code {
+    private bool failed = true;
+}

@@ -1,0 +1,114 @@
+@implements IDisposable
+
+<VChat Label="组件助手" Status="@status" MaxHeight="440" Empty="@(turns.Count == 0)">
+    <Header>
+        <div class="between">
+            <strong>Vela 助手</strong>
+            <VButton Variant="VVariant.Ghost" Size="VSize.Small" OnClick="Reset">新对话</VButton>
+        </div>
+    </Header>
+    <EmptyContent>
+        <div class="stack">
+            <strong>想了解哪个组件？</strong>
+            <div class="wrap">
+                <VButton Variant="VVariant.Outline" OnClick="@(() => Send("如何展示代码？"))">展示代码</VButton>
+                <VButton Variant="VVariant.Outline" OnClick="@(() => Send("如何提交消息？"))">提交消息</VButton>
+            </div>
+        </div>
+    </EmptyContent>
+    <ChildContent>
+        @foreach (var turn in turns)
+        {
+            <VMessage @key="turn.QuestionKey" Author="我" Role="VMessageRole.User">@turn.Question</VMessage>
+            <VMessage @key="turn" Author="Vela" Role="VMessageRole.Assistant">
+                <VThinking State="@turn.State" Title="检索组件文档">
+                    <VToolCall Name="search_docs" State="@turn.State" Input="@turn.Component"
+                               Output="@(turn.State == VRunState.Completed ? "找到 1 个示例" : null)" />
+                </VThinking>
+                @if (turn.Answer.Length > 0)
+                {
+                    <VStreamingText Text="@turn.Answer" Markdown WrapCode Streaming="@(turn == active)" />
+                }
+                @if (turn.State == VRunState.Cancelled)
+                {
+                    <span class="muted">已停止生成</span>
+                }
+                else if (turn != active)
+                {
+                    <VSources Items="@(new[] { new VSource("Blazor 组件", "https://learn.microsoft.com/aspnet/core/blazor/components/", "组件参数与事件") })" />
+                }
+            </VMessage>
+        }
+    </ChildContent>
+    <Composer>
+        <VPromptInput @bind-Value="draft" Busy="@(active is not null)" OnSend="Send" OnStop="Stop"
+                      Label="向助手提问" Placeholder="试试「如何展示代码？」">
+            <Tools>本地演示 · @turns.Count 轮</Tools>
+        </VPromptInput>
+    </Composer>
+</VChat>
+
+@code {
+    private sealed class Turn(string question, string component)
+    {
+        public object QuestionKey { get; } = new();
+        public string Question { get; } = question;
+        public string Component { get; } = component;
+        public string Answer { get; set; } = "";
+        public VRunState State { get; set; } = VRunState.Running;
+    }
+
+    private const string Code = "用 **VCodeBlock** 展示代码，保留缩进并提供复制按钮。\n\n```razor\n<VCodeBlock Language=\"sh\" Text=\"dotnet build\" />\n```";
+    private const string Prompt = "用 **VPromptInput** 接收提问。通过 `OnSend` 读取原文，生成时设置 `Busy`，再用 `OnStop` 取消请求。";
+    private readonly List<Turn> turns = [new("如何展示代码？", "VCodeBlock") { Answer = Code, State = VRunState.Completed }];
+    private Turn? active;
+    private CancellationTokenSource? request;
+    private string draft = "", status = "";
+
+    private async Task Send(string question)
+    {
+        if (active is not null) return;
+        var code = question.Contains("代码") || question.Contains("code", StringComparison.OrdinalIgnoreCase);
+        var turn = new Turn(question, code ? "VCodeBlock" : "VPromptInput");
+        turns.Add(turn);
+        active = turn;
+        status = "正在查找示例…";
+        using var run = new CancellationTokenSource();
+        request = run;
+        try
+        {
+            await Task.Delay(550, run.Token);
+            turn.State = VRunState.Completed;
+            status = "正在生成回答…";
+            var answer = code ? Code : Prompt;
+            for (var i = 0; i < answer.Length; i += 3)
+            {
+                await Task.Delay(65, run.Token);
+                run.Token.ThrowIfCancellationRequested();
+                turn.Answer = answer[..Math.Min(i + 3, answer.Length)];
+                await InvokeAsync(StateHasChanged);
+            }
+            status = "回答已完成";
+        }
+        catch (OperationCanceledException) when (run.IsCancellationRequested)
+        {
+            turn.State = VRunState.Cancelled;
+            if (request == run) status = "";
+        }
+        finally
+        {
+            if (request == run) { active = null; request = null; }
+        }
+    }
+
+    private void Stop() => request?.Cancel();
+    private void Reset()
+    {
+        Stop();
+        request = null;
+        active = null;
+        turns.Clear();
+        draft = status = "";
+    }
+    public void Dispose() => Stop();
+}

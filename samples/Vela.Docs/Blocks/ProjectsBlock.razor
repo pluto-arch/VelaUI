@@ -1,0 +1,162 @@
+@using System.ComponentModel.DataAnnotations
+
+<div class="vb-page vb-projects">
+    <div class="vb-row">
+        <div><h2>项目管理</h2><p>工作区共有 @projects.Count 个项目，其中 @projects.Count(p => !p.Archived) 个正在运行。</p></div>
+        <VButton OnClick="() => Edit(null)">＋ 新建项目</VButton>
+    </div>
+    <VCard Class="vb-stack">
+        <div class="vb-row">
+            <VToggleGroup Label="按状态筛选" Options="@filters" @bind-Value="filter" @bind-Value:after="Reset"
+                          Size="VSize.Small" />
+            <span role="status" class="vb-notice">@notice</span>
+        </div>
+        @if (selected.Length > 0)
+        {
+            <div class="vb-row vb-selection">
+                <span>已选 @selected.Length 项（含其他页）</span>
+                <div class="vb-inline">
+                    <VButton Size="VSize.Small" Variant="VVariant.Ghost" OnClick="Reset">清空</VButton>
+                    <VButton Size="VSize.Small" Variant="VVariant.Outline" OnClick="() => Archive(true)">归档</VButton>
+                    <VButton Size="VSize.Small" Variant="VVariant.Outline" OnClick="() => Archive(false)">恢复</VButton>
+                    <VButton Size="VSize.Small" Variant="VVariant.Danger" OnClick="() => AskDelete(selected)">批量删除</VButton>
+                </div>
+            </div>
+        }
+        <VDataGrid @key="gridVersion" Caption="项目清单" Columns="@columns" RowKey="p => p.Id" Items="@Rows"
+                   @bind-SelectedKeys="selected" PageSize="5" SearchLabel="搜索项目、编号或负责人">
+            <CellTemplate Context="cell">
+                @switch (cell.Column.Key)
+                {
+                    case "name":
+                        <div><strong>@cell.Item.Name</strong><p>@cell.Item.Id</p></div>
+                        break;
+                    case "status":
+                        <VBadge Tone="@(cell.Item.Archived ? VTone.Neutral : VTone.Success)">@cell.Value</VBadge>
+                        break;
+                    case "actions":
+                        <div class="vb-inline">
+                            <VButton Variant="VVariant.Outline" Size="VSize.Small" aria-label="@($"编辑 {cell.Item.Name}")"
+                                     OnClick="() => Edit(cell.Item)">编辑</VButton>
+                            <VButton Variant="VVariant.Ghost" Size="VSize.Small" aria-label="@($"删除 {cell.Item.Name}")"
+                                     OnClick="() => AskDelete([cell.Item.Id])">删除</VButton>
+                        </div>
+                        break;
+                    default:
+                        @cell.Value
+                        break;
+                }
+            </CellTemplate>
+            <EmptyContent>没有匹配的项目。试试其他关键词或新建项目。</EmptyContent>
+        </VDataGrid>
+    </VCard>
+    <VDialog Title="@(editing is null ? "新建项目" : "编辑项目")" @bind-Open="editor" Class="vb-project-editor">
+        <EditForm Model="@draft" OnValidSubmit="Save" class="vb-stack" novalidate>
+            <DataAnnotationsValidator />
+            <VField Label="项目名称" Error="@duplicate">
+                <VTextInput autofocus @bind-Value="draft.Name" @bind-Value:after="() => duplicate = null" maxlength="48" />
+            </VField>
+            <VField Label="负责人">
+                <VSelect @bind-Value="draft.Owner">
+                    @foreach (var person in owners) { <option>@person</option> }
+                </VSelect>
+            </VField>
+            <div class="vb-inline">
+                <VButton Variant="VVariant.Outline" OnClick="() => editor = false">取消</VButton>
+                <VButton Type="VButtonType.Submit">保存项目</VButton>
+            </div>
+        </EditForm>
+    </VDialog>
+    <VAlertDialog @bind-Open="confirm" Title="@($"删除 {deleting.Length} 个项目？")"
+                  Description="@($"将从演示列表移除 {DeleteNames}。")" Danger ConfirmText="确认删除" OnConfirm="Delete" />
+</div>
+
+@code {
+    record Project(string Id, string Name, string Owner, bool Archived = false);
+    sealed class Draft
+    {
+        [Required(ErrorMessage = "请输入项目名称")]
+        public string Name { get; set; } = "";
+        public string Owner { get; set; } = "林夏";
+    }
+
+    readonly string[] owners = ["林夏", "沈川", "许言", "陆遥"];
+    readonly List<Project> projects = [
+        new("P-108", "Atlas", "林夏"), new("P-107", "Beacon", "沈川"),
+        new("P-106", "Coast", "许言", true), new("P-105", "Drift", "林夏"),
+        new("P-104", "Echo", "陆遥"), new("P-103", "Fjord", "沈川"),
+        new("P-102", "Grove", "许言"), new("P-101", "Harbor", "陆遥", true)
+    ];
+    readonly VOption[] filters = [new("all", "全部"), new("active", "运行中"), new("archive", "已归档")];
+    readonly VGridColumn<Project>[] columns = [
+        new("name", "项目", p => $"{p.Name} {p.Id}"), new("owner", "负责人", p => p.Owner),
+        new("status", "状态", p => p.Archived ? "已归档" : "运行中"),
+        new("actions", "操作", _ => null, Sortable: false, Searchable: false)
+    ];
+
+    int nextId = 109, gridVersion;
+    string? filter = "all", notice, duplicate;
+    string[] selected = [], deleting = [];
+    Project? editing;
+    Draft draft = new();
+    bool editor, confirm;
+    Project[] Rows => projects.Where(p => filter == "all" || p.Archived == (filter == "archive")).ToArray();
+    string DeleteNames => string.Join("、", projects.Where(p => deleting.Contains(p.Id)).Select(p => p.Name));
+
+    void Reset()
+    {
+        selected = [];
+        notice = null;
+        gridVersion++;
+    }
+
+    void Edit(Project? project)
+    {
+        editing = project;
+        duplicate = null;
+        draft = project is null ? new() : new() { Name = project.Name, Owner = project.Owner };
+        editor = true;
+    }
+
+    void Save()
+    {
+        var name = draft.Name.Trim();
+        if (projects.Any(p => p.Id != editing?.Id && p.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
+        {
+            duplicate = "项目名称已存在";
+            return;
+        }
+
+        if (editing is null)
+        {
+            projects.Insert(0, new($"P-{nextId++}", name, draft.Owner));
+            filter = "all";
+        }
+        else projects[projects.IndexOf(editing)] = editing with { Name = name, Owner = draft.Owner };
+        editor = false;
+        Reset();
+        notice = $"已保存 {name}";
+    }
+
+    void Archive(bool archive)
+    {
+        int changed = 0;
+        for (int i = 0; i < projects.Count; i++)
+        {
+            if (!selected.Contains(projects[i].Id) || projects[i].Archived == archive) continue;
+            projects[i] = projects[i] with { Archived = archive };
+            changed++;
+        }
+        Reset();
+        notice = $"{(archive ? "已归档" : "已恢复")} {changed} 个项目";
+    }
+
+    void AskDelete(string[] ids) { deleting = [.. ids]; confirm = true; }
+
+    void Delete()
+    {
+        int count = projects.RemoveAll(p => deleting.Contains(p.Id));
+        selected = selected.Except(deleting).ToArray();
+        notice = $"已删除 {count} 个项目";
+    }
+}

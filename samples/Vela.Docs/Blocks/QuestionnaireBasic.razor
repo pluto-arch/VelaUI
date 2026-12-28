@@ -1,0 +1,20 @@
+@if (!done)
+{
+    <VQuestionnaire Steps="@questions" CanAdvance="@(choice != null)" OnFinish="() => done = true">
+        @if (context == 0)
+        {
+            <VRadioGroup Label="目标平台" Options="@platforms" @bind-Value="choice" />
+        }
+        else
+        {
+            <VTextarea aria-label="补充要求" @bind-Value="notes" />
+        }
+    </VQuestionnaire>
+}
+else { <p>已记录 · @choice @notes</p> }
+@code {
+    string[] questions = ["要构建什么？", "还有其他要求吗？"];
+    VOption[] platforms = [new("Web", "网站"), new("App", "移动应用")];
+    string? choice, notes;
+    bool done;
+}

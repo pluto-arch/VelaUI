@@ -1,0 +1,3 @@
+<VCalendar @bind-Value="date" />
+<small class="muted">已选 · @date?.ToString("yyyy-MM-dd")</small>
+@code { DateOnly? date = new(2027, 6, 12); }

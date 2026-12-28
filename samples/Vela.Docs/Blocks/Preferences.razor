@@ -1,0 +1,9 @@
+<div class="stack">
+    <label class="between">邮件通知 <VSwitch @bind-Value="email" /></label>
+    <label class="between">桌面推送 <VSwitch @bind-Value="desktop" /></label>
+    <label class="between">每周摘要 <VSwitch @bind-Value="weekly" /></label>
+</div>
+
+@code {
+    private bool email = true, desktop, weekly = true;
+}

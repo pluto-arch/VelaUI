@@ -1,0 +1,89 @@
+@implements IAsyncDisposable
+@inject IServiceProvider Services
+
+<div @attributes="Attributes" class="v-calendar @Class" role="group" aria-label="@Label" @ref="root">
+    <div data-part="controls">
+        <VButton Size="VSize.Small" Variant="VVariant.Outline" aria-label="上个月" Disabled="@(month <= Lower)"
+                 OnClick="() => ChangeMonth(-1)">‹</VButton>
+        <strong aria-live="polite">@month.ToString("yyyy 年 M 月", System.Globalization.CultureInfo.InvariantCulture)</strong>
+        <VButton Size="VSize.Small" Variant="VVariant.Outline" aria-label="下个月" Disabled="@(First(Upper) <= month)"
+                 OnClick="() => ChangeMonth(1)">›</VButton>
+    </div>
+    <div data-part="days">
+        @foreach (var day in "一二三四五六日") { <span aria-hidden="true">@day</span> }
+        @for (var i = 0; i < ((int)month.DayOfWeek + 6) % 7; i++) { <span></span> }
+        @for (var i = 0; i < DateTime.DaysInMonth(month.Year, month.Month); i++)
+        {
+            var date = month.AddDays(i);
+            <button type="button" disabled="@(date < Lower || date > Upper)" tabindex="@(date == cursor ? 0 : -1)"
+                    aria-label="@date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)"
+                    data-range="@RangePart(date)" aria-pressed="@(IsSelected(date) ? "true" : "false")" aria-current="@(date == Today ? "date" : null)"
+                    @onclick="() => Choose(date)" @onkeydown="e => Navigate(date, e.Key)">@date.Day</button>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Label { get; set; } = "日历";
+    [Parameter] public DateOnly? Value { get; set; }
+    [Parameter] public EventCallback<DateOnly?> ValueChanged { get; set; }
+    [Parameter] public DateOnly? Min { get; set; }
+    [Parameter] public DateOnly? Max { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    [CascadingParameter(Name = "VelaCalendarRange")] private VDateRange? Range { get; set; }
+
+    private bool IsSelected(DateOnly date) => Range is null ? date == Value : Range.Contains(date);
+    private string? RangePart(DateOnly date)
+    {
+        if (Range is null || !Range.Contains(date)) return null;
+        return date == Range.Start || date == Range.End ? "edge" : "inside";
+    }
+
+    private DateOnly Lower => Min ?? DateOnly.MinValue;
+    private DateOnly Upper => Max ?? DateOnly.MaxValue;
+    private static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);
+    private static DateOnly First(DateOnly d) => new(d.Year, d.Month, 1);
+    private DateOnly month => First(cursor);
+    private DateOnly cursor;
+    private DateOnly? previous;
+    private bool initialized, focus;
+    private ElementReference root;
+    private readonly ElementBinding binding = new();
+
+    private DateOnly Clamp(DateOnly date) => date < Lower ? Lower : date > Upper ? Upper : date;
+
+    protected override void OnParametersSet()
+    {
+        if (Lower > Upper) throw new InvalidOperationException("Min must not exceed Max.");
+        if (!initialized || previous != Value) cursor = Value ?? Today;
+        initialized = true;
+        previous = Value;
+        cursor = Clamp(cursor);
+    }
+
+    private void ChangeMonth(int delta) => cursor = Clamp(cursor.AddMonths(delta));
+
+    private Task Choose(DateOnly date)
+    {
+        cursor = date;
+        return ValueChanged.InvokeAsync(date);
+    }
+
+    private void Navigate(DateOnly date, string key)
+    {
+        var delta = key switch { "ArrowLeft" => -1, "ArrowRight" => 1, "ArrowUp" => -7, "ArrowDown" => 7, _ => 0 };
+        if (delta == 0) return;
+        cursor = DateOnly.FromDayNumber(Math.Clamp(date.DayNumber + delta, Lower.DayNumber, Upper.DayNumber));
+        focus = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) await binding.AttachAsync(Services, root, "calendar");
+        if (focus) { focus = false; await binding.FocusAsync(); }
+    }
+
+    public ValueTask DisposeAsync() => binding.DisposeAsync();
+}

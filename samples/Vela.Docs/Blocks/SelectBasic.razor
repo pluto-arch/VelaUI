@@ -1,0 +1,12 @@
+<VField Label="默认角色">
+    <VSelect @bind-Value="role">
+        <option value="read">查看者</option>
+        <option value="write">编辑者</option>
+        <option value="admin" disabled>管理员</option>
+    </VSelect>
+</VField>
+<p>@(role == "write" ? "可以修改项目内容。" : "只能查看项目内容。")</p>
+
+@code {
+    private string role = "read";
+}

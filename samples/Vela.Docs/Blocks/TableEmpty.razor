@@ -1,0 +1,13 @@
+<div class="stack">
+    <label class="between">仅看未完成任务 <VSwitch @bind-Value="pending" /></label>
+    <VTable Items="@(pending ? Array.Empty<string>() : completed)" Caption="任务进度" ColumnCount="2" Dense Striped>
+        <Header><th scope="col">任务</th><th scope="col">进度</th></Header>
+        <RowTemplate Context="name"><td>@name</td><td>100%</td></RowTemplate>
+        <EmptyContent>所有任务都已完成</EmptyContent>
+    </VTable>
+</div>
+
+@code {
+    private bool pending = true;
+    private readonly string[] completed = ["设计评审", "界面测试", "撰写文档"];
+}

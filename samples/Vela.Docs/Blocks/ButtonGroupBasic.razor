@@ -1,0 +1,6 @@
+<VButtonGroup Label="缩放控制">
+    <VButton Variant="VVariant.Outline" aria-label="缩小" Disabled="@(zoom <= 50)" OnClick="() => zoom -= 10">−</VButton>
+    <VButton Variant="VVariant.Outline" OnClick="() => zoom = 100">@zoom%</VButton>
+    <VButton Variant="VVariant.Outline" aria-label="放大" Disabled="@(zoom >= 200)" OnClick="() => zoom += 10">+</VButton>
+</VButtonGroup>
+@code { int zoom = 100; }

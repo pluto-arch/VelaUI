@@ -1,0 +1,7 @@
+<VField Label="预约日期" Hint="6 月 1 日至 7 日">
+    <VDatePicker @bind-Value="day" Min="@start" Max="@start.AddDays(6)" />
+</VField>
+@code {
+    DateOnly start = new(2027, 6, 1);
+    DateOnly? day = new(2027, 6, 3);
+}

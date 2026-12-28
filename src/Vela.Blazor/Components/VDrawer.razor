@@ -1,0 +1,15 @@
+<VDialog @attributes="Attributes" Title="@Title" Open="@Open" OpenChanged="@OpenChanged" Busy="@Busy"
+         CloseLabel="@CloseLabel" Class="@($"v-drawer {Class}")">
+    @ChildContent
+</VDialog>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public string CloseLabel { get; set; } = "关闭";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+}

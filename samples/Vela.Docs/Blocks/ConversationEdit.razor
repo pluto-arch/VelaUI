@@ -1,0 +1,11 @@
+<VConversation Items="@items" @bind-Value="selected" OnCreate="Create" OnRename="Rename" />
+@code {
+    private string selected = "report";
+    private readonly List<VConversationItem> items = [new("report", "每周总结")];
+    private void Create()
+    {
+        selected = Guid.NewGuid().ToString("N");
+        items.Insert(0, new(selected, "新会话"));
+    }
+    private void Rename(VConversationItem item) => items[items.FindIndex(x => x.Id == item.Id)] = item;
+}

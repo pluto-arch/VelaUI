@@ -1,0 +1,5 @@
+<VButton Variant="VVariant.Outline" OnClick="() => open = true">移除草稿</VButton>
+<VAlertDialog @bind-Open="open" Title="移除这份草稿？" Description="未保存的修改将丢失。"
+              Danger ConfirmText="移除" OnConfirm="() => removed = true" />
+@if (removed) { <span role="status">草稿已移除</span> }
+@code { bool open, removed; }

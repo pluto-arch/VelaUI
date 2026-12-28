@@ -1,0 +1,42 @@
+<div class="stack">
+    <div class="between release-filter">
+        <strong>发布记录</strong>
+        <VDateRangePicker aria-label="发布时间" Title="发布时间" Min="@start" Max="@start.AddDays(19)"
+                          @bind-Value="dates" @bind-Value:after="Reset" Placeholder="所有日期" />
+    </div>
+    <div class="release-layout">
+        <VTreeView Label="按项目筛选" Items="@projects" @bind-ExpandedKeys="expanded"
+                   @bind-Value="project" @bind-Value:after="Reset" />
+        <VDataGrid @key="(project, dates)" Caption="部署批次" Items="@Rows" Columns="@columns" Searchable="false"
+                   RowKey="r => r.Id" PageSize="4" @bind-SelectedKeys="selected" Dense />
+    </div>
+    <div class="between"><strong>部署日志</strong><small class="muted">已选 @selected.Length 个批次</small></div>
+    <VVirtualList @key="selected" Label="部署日志" Items="@Logs" Height="144" ItemSize="36">
+        <ChildContent Context="log"><code>@log</code></ChildContent>
+        <EmptyContent>勾选批次查看日志</EmptyContent>
+    </VVirtualList>
+</div>
+
+@code {
+    record Release(string Id, string Project, DateOnly Date);
+    static readonly DateOnly start = new(2027, 6, 1);
+    readonly Release[] releases = Enumerable.Range(0, 20)
+        .Select(i => new Release($"R-{120 - i}", i % 2 == 0 ? "Web" : "API", start.AddDays(19 - i))).ToArray();
+    readonly VTreeNode[] projects = [new("all", "全部项目", [new("web", "Web"), new("api", "API")])];
+    readonly VGridColumn<Release>[] columns = [
+        new("id", "批次", r => r.Id), new("project", "项目", r => r.Project),
+        new("date", "日期", r => r.Date.ToString("MM-dd"))
+    ];
+    string[] expanded = ["all"], selected = ["R-120"];
+    string? project = "all";
+    VDateRange? dates = new(start.AddDays(13), start.AddDays(19));
+
+    Release[] Rows => releases.Where(r =>
+        (project == "all" || r.Project.Equals(project, StringComparison.OrdinalIgnoreCase)) &&
+        (dates?.Contains(r.Date) ?? true)).ToArray();
+
+    string[] Logs => selected.SelectMany(id => Enumerable.Range(1, 80)
+        .Select(n => $"{id} · 节点 {n:D2} · 部署完成")).ToArray();
+
+    void Reset() => selected = [];
+}

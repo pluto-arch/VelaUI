@@ -1,0 +1,6 @@
+<VTrace Title="生成预览" Steps="@steps">
+    <VBadge Tone="VTone.Success">完成</VBadge>
+</VTrace>
+@code {
+    VSection[] steps = [new("读取项目", "识别到 Razor 组件库。"), new("运行构建", "构建成功，无警告。")];
+}

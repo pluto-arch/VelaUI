@@ -1,0 +1,15 @@
+<VArtifact Title="构建统计.csv" Source="@csv" Language="csv" @bind-View="view">
+    <Preview>
+        <VChart Title="构建次数" Items="@Parse(context)" />
+    </Preview>
+    <Actions><VBadge>@(view == "preview" ? "图表" : "文本")</VBadge></Actions>
+</VArtifact>
+@code {
+    private string view = "preview";
+    private const string csv = "主分支,12\n预览分支,7";
+    private static VDataPoint[] Parse(string data) => data.Split('\n').Select(line =>
+    {
+        var cells = line.Split(',');
+        return new VDataPoint(cells[0], int.Parse(cells[1]));
+    }).ToArray();
+}

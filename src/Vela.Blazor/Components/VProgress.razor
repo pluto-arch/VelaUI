@@ -1,0 +1,10 @@
+<progress @attributes="Attributes" class="v-progress @Class" aria-label="@Label" max="@Math.Max(1, Max)"
+          value="@(Value is int value ? Math.Clamp(value, 0, Math.Max(1, Max)) : (int?)null)"></progress>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter] public int? Value { get; set; }
+    [Parameter] public int Max { get; set; } = 100;
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+}

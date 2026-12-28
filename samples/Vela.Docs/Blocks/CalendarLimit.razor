@@ -1,0 +1,5 @@
+<VCalendar Label="预约日期" Min="@start" Max="@start.AddDays(6)" @bind-Value="booking" />
+@code {
+    DateOnly start = new(2028, 2, 26);
+    DateOnly? booking = new(2028, 2, 29);
+}

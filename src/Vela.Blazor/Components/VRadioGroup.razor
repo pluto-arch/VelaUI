@@ -1,0 +1,35 @@
+@inherits VInputBase<string?>
+
+<fieldset @attributes="AdditionalAttributes" class="v-radio @CssClass" data-size="@Size"
+          data-inline="@Inline.ToString()" aria-invalid="@Invalid" aria-describedby="@DescribedBy">
+    <legend>@Label</legend>
+    @foreach (var item in Options)
+    {
+        <label @key="item.Value">
+            <input type="radio" name="@(string.IsNullOrEmpty(NameAttributeValue) ? groupName : NameAttributeValue)"
+                   value="@item.Value" checked="@(CurrentValue == item.Value)" disabled="@item.Disabled"
+                   @onchange="() => CurrentValue = item.Value" />
+            @item.Label
+        </label>
+    }
+</fieldset>
+@if (Message is not null)
+{
+    <span id="@(InputId + "-error")" data-part="error" role="alert">@Message</span>
+}
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyList<VOption> Options { get; set; } = [];
+    [Parameter] public bool Inline { get; set; }
+
+    private readonly string groupName = $"v-radio-{Guid.NewGuid():N}";
+
+    protected override bool TryParseValueFromString(string? value, out string? result,
+        [System.Diagnostics.CodeAnalysis.NotNullWhen(false)] out string? validationErrorMessage)
+    {
+        result = value;
+        validationErrorMessage = null;
+        return true;
+    }
+}

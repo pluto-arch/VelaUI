@@ -1,0 +1,112 @@
+@using Markdig
+@using Markdig.Syntax
+@using Markdig.Syntax.Inlines
+@using Microsoft.AspNetCore.Components.Rendering
+
+<div @attributes="Attributes" class="v-markdown @Class">
+    @if (document is not null) { @Blocks(document) }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+    [Parameter] public int HeadingLevel { get; set; } = 3;
+    [Parameter] public bool WrapCode { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    private static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder().DisableHtml().Build();
+    private MarkdownDocument? document;
+    private string? previous;
+
+    protected override void OnParametersSet()
+    {
+        if (previous == Text) return;
+        document = Markdown.Parse(Text, Pipeline);
+        previous = Text;
+    }
+
+    // Render a closed set of elements. Model text never goes through MarkupString.
+    private RenderFragment Blocks(ContainerBlock parent) => builder =>
+    {
+        foreach (var block in parent)
+        {
+            if (block is CodeBlock code)
+            {
+                builder.OpenComponent<VCodeBlock>(0);
+                builder.AddAttribute(1, nameof(VCodeBlock.Language), (code as FencedCodeBlock)?.Info);
+                builder.AddAttribute(2, nameof(VCodeBlock.Text), code.Lines.ToString());
+                builder.AddAttribute(3, nameof(VCodeBlock.Wrap), WrapCode);
+                builder.CloseComponent();
+                continue;
+            }
+            var tag = block switch
+            {
+                HeadingBlock heading => "h" + Math.Min(6, Math.Clamp(HeadingLevel, 1, 6) + heading.Level - 1),
+                ParagraphBlock => "p",
+                QuoteBlock => "blockquote",
+                ListBlock list => list.IsOrdered ? "ol" : "ul",
+                ListItemBlock => "li",
+                ThematicBreakBlock => "hr",
+                _ => null
+            };
+            if (tag is null) continue;
+            builder.OpenElement(4, tag);
+            if (block is ListBlock { IsOrdered: true } ordered)
+                builder.AddAttribute(5, "start", ordered.OrderedStart);
+            if (block is ContainerBlock children) builder.AddContent(6, Blocks(children));
+            if (block is LeafBlock { Inline: { } inline }) builder.AddContent(7, Inlines(inline));
+            builder.CloseElement();
+        }
+    };
+
+    private static RenderFragment Inlines(ContainerInline parent) => builder =>
+    {
+        foreach (var node in parent)
+        {
+            switch (node)
+            {
+                case LiteralInline text:
+                    builder.AddContent(0, text.Content.ToString());
+                    break;
+                case HtmlEntityInline entity:
+                    builder.AddContent(1, entity.Transcoded.ToString());
+                    break;
+                case LineBreakInline:
+                    builder.OpenElement(2, "br");
+                    builder.CloseElement();
+                    break;
+                case CodeInline code:
+                    builder.OpenElement(3, "code");
+                    builder.AddContent(4, code.Content);
+                    builder.CloseElement();
+                    break;
+                case EmphasisInline emphasis:
+                    builder.OpenElement(5, emphasis.DelimiterCount == 2 ? "strong" : "em");
+                    builder.AddContent(6, Inlines(emphasis));
+                    builder.CloseElement();
+                    break;
+                case LinkInline { IsImage: false } link when AiContent.WebLink(link.Url) is Uri target:
+                    Link(builder, target, Inlines(link));
+                    break;
+                case AutolinkInline auto:
+                    if (AiContent.WebLink(auto.Url) is Uri url)
+                        Link(builder, url, b => b.AddContent(0, auto.Url));
+                    else builder.AddContent(8, auto.Url);
+                    break;
+                case ContainerInline children:
+                    builder.AddContent(9, Inlines(children));
+                    break;
+            }
+        }
+    };
+
+    private static void Link(RenderTreeBuilder builder, Uri target, RenderFragment label)
+    {
+        builder.OpenElement(10, "a");
+        builder.AddAttribute(11, "href", target.AbsoluteUri);
+        builder.AddAttribute(12, "target", "_blank");
+        builder.AddAttribute(13, "rel", "noopener noreferrer nofollow");
+        builder.AddContent(14, label);
+        builder.CloseElement();
+    }
+}

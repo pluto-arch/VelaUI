@@ -1,0 +1,15 @@
+<div class="stack">
+    <VField Label="联系邮箱">
+        <VTextInput Size="VSize.Large" type="email" @bind-Value="email" autocomplete="email" />
+    </VField>
+    <VField Label="用户编号" Hint="只读字段可以选中和复制。">
+        <VTextInput @bind-Value="number" readonly />
+    </VField>
+    <VField Label="所属组织">
+        <VTextInput @bind-Value="team" disabled />
+    </VField>
+</div>
+
+@code {
+    private string? email = "alex@example.com", number = "VELA-08", team = "Vela";
+}

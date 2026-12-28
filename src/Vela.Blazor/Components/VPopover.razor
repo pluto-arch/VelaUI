@@ -1,0 +1,32 @@
+@implements IAsyncDisposable
+@inject IServiceProvider Services
+
+<div @ref="root" @attributes="Attributes" class="v-anchor v-popover @Class">
+    <VButton Variant="@Variant" Disabled="@Disabled" popovertarget="@id" aria-controls="@id" aria-haspopup="dialog">
+        @Label
+    </VButton>
+    <div id="@id" class="v-floating" popover="auto" data-part="panel" data-placement="@Placement"
+         role="dialog" aria-label="@Label" tabindex="-1">
+        @ChildContent
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public VPlacement Placement { get; set; }
+    [Parameter] public VVariant Variant { get; set; } = VVariant.Outline;
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    private readonly string id = $"v-pop-{Guid.NewGuid():N}";
+    private readonly ElementBinding layer = new();
+    private ElementReference root;
+
+    protected override Task OnAfterRenderAsync(bool firstRender) =>
+        firstRender ? layer.AttachAsync(Services, root, "popover") : Task.CompletedTask;
+
+    public ValueTask CloseAsync() => layer.CloseAsync();
+    public ValueTask DisposeAsync() => layer.DisposeAsync();
+}

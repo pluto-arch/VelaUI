@@ -1,0 +1,15 @@
+<div class="between">
+    <span>视图 · @(dense ? "紧凑" : "舒适")</span>
+    <VPopover @ref="panel" Label="显示设置" Placement="VPlacement.Top" Variant="VVariant.Secondary">
+        <div class="stack">
+            <label class="between">紧凑布局 <VSwitch @bind-Value="dense" /></label>
+            <VButton OnClick="Done">完成</VButton>
+        </div>
+    </VPopover>
+</div>
+
+@code {
+    private VPopover? panel;
+    private bool dense;
+    private async Task Done() => await panel!.CloseAsync();
+}

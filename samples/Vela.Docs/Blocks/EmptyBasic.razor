@@ -1,0 +1,11 @@
+@if (filtered)
+{
+    <VEmpty Title="没有匹配的项目" Description="试试其他关键词，或查看所有项目。">
+        <VButton Variant="VVariant.Outline" OnClick="() => filtered = false">清除筛选</VButton>
+    </VEmpty>
+}
+else
+{
+    <VItem Title="Northwind" Description="团队项目" />
+}
+@code { bool filtered = true; }

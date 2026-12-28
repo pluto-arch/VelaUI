@@ -1,0 +1,10 @@
+<VButton OnClick="() => open = true">切换主题 · @theme</VButton>
+<VDialog Title="选择主题" @bind-Open="open">
+    <VCommand Label="主题" Options="@themes" Placeholder="查找主题" OnSelect="Choose" />
+</VDialog>
+@code {
+    bool open;
+    string theme = "默认";
+    VOption[] themes = [new("海洋", "海洋"), new("石墨", "石墨")];
+    void Choose(string key) { theme = key; open = false; }
+}

@@ -1,0 +1,7 @@
+<VVirtualList Label="本地日志" Items="@entries" Height="220" ItemSize="44" ItemKey="i => i">
+    <div class="between">
+        <span>事件 @context.ToString("D5")</span>
+        <VBadge Tone="@(context % 5 == 0 ? VTone.Warning : VTone.Success)">@(context % 5 == 0 ? "重试" : "完成")</VBadge>
+    </div>
+</VVirtualList>
+@code { readonly int[] entries = Enumerable.Range(1, 10_000).ToArray(); }

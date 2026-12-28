@@ -1,0 +1,23 @@
+<VTable Items="projects" Caption="项目状态" ColumnCount="3" RowKey="p => p.Name">
+    <Header>
+        <th scope="col">项目</th>
+        <th scope="col">负责人</th>
+        <th scope="col">状态</th>
+    </Header>
+    <RowTemplate Context="project">
+        <th scope="row">@project.Name</th>
+        <td>@project.Owner</td>
+        <td>
+            <VBadge Tone="@(project.Live ? VTone.Success : VTone.Neutral)">
+                @(project.Live ? "已上线" : "草稿")
+            </VBadge>
+        </td>
+    </RowTemplate>
+</VTable>
+
+@code {
+    private sealed record Project(string Name, string Owner, bool Live);
+    private readonly Project[] projects = [
+        new("官网", "Alex", true), new("移动端", "Lin", false), new("文档站", "Noah", true)
+    ];
+}

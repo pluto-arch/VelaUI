@@ -1,0 +1,150 @@
+<div class="page-title">
+    <div><h1>设计系统</h1><p>调整主题变量，在同一组控件中对比浅色与深色效果。</p></div>
+    <a class="browse" href="design#export"><Icon Name="down"/>导出主题</a>
+</div>
+<div class="ds-layout">
+    <aside class="ds-controls" aria-label="主题设置">
+        <div class="between">
+            <h2>主题设置</h2>
+            <button class="plain-tool" @onclick="Reset"><Icon Name="reset" />恢复默认</button>
+        </div>
+        <div class="ds-group">
+            <div class="segmented">
+                @foreach (var (value, label) in Modes)
+                {
+                    <button aria-pressed="@Pressed(Mode == value)" @onclick="() => ModeChanged.InvokeAsync(value)">@label</button>
+                }
+            </div>
+            <div class="between"><strong>强调色</strong><small>@ColorName</small></div>
+            @ChildContent
+            <div class="ds-pair">
+                @foreach (var light in new[] { true, false })
+                {
+                    var hex = light ? Theme.Light : Theme.Dark;
+                    <label><input type="color" value="@hex" aria-label="@(light ? "浅色强调色" : "深色强调色")"
+                                  @onchange="e => SetColor(light, e.Value?.ToString())" />@hex</label>
+                }
+            </div>
+            <label class="between">主按钮使用强调色<VSwitch Value="@Theme.AccentButton" ValueChanged="v => Change(Theme with { AccentButton = v })" ValueExpression="() => Theme.AccentButton" /></label>
+        </div>
+        <div class="ds-group">
+            <strong>布局密度</strong>
+            <div class="segmented">
+                @foreach (var (title, height, space) in Densities)
+                {
+                    <button aria-pressed="@Pressed(Theme.Height == height && Theme.Space == space)"
+                            @onclick="() => Change(Theme with { Height = height, Space = space })">@title</button>
+                }
+            </div>
+            @Slider("控件高度", Theme.Height, 32, 44, v => Theme with { Height = v })
+            @Slider("基础间距", Theme.Space, 3, 6, v => Theme with { Space = v })
+            @Slider("控件圆角", Theme.Radius, 0, 18, v => Theme with { Radius = v })
+            @Slider("正文字号", Theme.Font, 13, 16, v => Theme with { Font = v })
+            @Slider("焦点描边", Theme.Focus, 2, 4, v => Theme with { Focus = v })
+        </div>
+        <small>设置在当前标签页内保留，可到组件页或 Playground 查看效果。</small>
+    </aside>
+    <div class="ds-main">
+        <div class="between">
+            <h2>实时预览</h2>
+            <a class="text-link" href="playground">打开 Playground <Icon Name="arrow" /></a>
+        </div>
+        <div class="tokens">
+            <ThemePreview Mode="light" />
+            <ThemePreview Mode="dark" />
+        </div>
+        <div class="contrast-row">
+            @foreach (var light in new[] { true, false })
+            {
+                var ratio = ThemeSettings.Contrast(light ? Theme.Light : Theme.Dark, light ? "#ffffff" : "#191c1b");
+                <div><span>@(light ? "浅色" : "深色") · 强调色与面板</span><strong>@ratio.ToString("F2") ∶ 1</strong>
+                    @if (ratio < 4.5) { <span role="status">对比度偏低，建议调整强调色。</span> }
+                </div>
+            }
+        </div>
+        <div class="ds-reference">
+            <h2>设计变量</h2>
+            <div class="segmented">
+                @foreach (var name in new[] { "语义色", "排版", "尺寸与间距" })
+                {
+                    <button aria-pressed="@Pressed(tab == name)" @onclick="() => tab = name">@name</button>
+                }
+            </div>
+        </div>
+        @if (tab == "语义色")
+        {
+            <div class="color-reference">
+                <div><strong>变量</strong><strong>浅色</strong><strong>深色</strong></div>
+                @foreach (var token in Colors)
+                {
+                    <div>
+                        <span>@token.Name <code>--vela-@token.Key</code></span>
+                        @foreach (var hex in new[] {token.Light, token.Dark})
+                        {
+                            <span><i style="background:@hex"></i><code>@hex</code></span>
+                        }
+                    </div>
+                }
+            </div>
+        }
+        else if (tab == "排版")
+        {
+            @foreach (var (label, variable, size) in TypeScale)
+            {
+                <div class="scale"><span style="font-size:@(size)px">@label · Vela</span><code>--vela-@variable</code><small>@size px</small></div>
+            }
+        }
+        else
+        {
+            @foreach (var (label, variable, size) in Sizes)
+            {
+                <div class="scale"><span>@label <i style="width:@(size)px"></i></span><code>--vela-@variable</code><small>@size px</small></div>
+            }
+        }
+        <section id="export">
+            <div class="between"><h2>导出主题</h2><a class="text-link" download="vela-theme.css" href="@Download"><Icon Name="down"/>下载 CSS</a></div>
+            <p>在 vela.css 后加载此文件。使用 data-vela-theme 指定 light、dark 或 system。</p>
+            <Code Text="@Theme.Css" Language="CSS" />
+        </section>
+    </div>
+</div>
+@code {
+    [Parameter, EditorRequired] public ThemeSettings Theme { get; set; } = new();
+    [Parameter] public EventCallback<ThemeSettings> ThemeChanged { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    [Parameter] public string Mode { get; set; } = "system";
+    [Parameter] public EventCallback<string> ModeChanged { get; set; }
+    private static readonly (string, string)[] Modes = [("system","跟随系统"), ("light","浅色"), ("dark","深色")];
+    private static readonly (string, int, int)[] Densities = [("紧凑",32,3), ("标准",36,4), ("宽松",42,5)];
+    private string tab = "语义色";
+    private string ColorName => ThemeSettings.Palette.FirstOrDefault(s => s.Light == Theme.Light && s.Dark == Theme.Dark)?.Name ?? "自定义";
+    private string Download => "data:text/css;charset=utf-8," + Uri.EscapeDataString(Theme.Css);
+    private static string Pressed(bool value) => value ? "true" : "false";
+    private Task Change(ThemeSettings theme) => ThemeChanged.InvokeAsync(theme);
+    private async Task Reset() { await Change(new()); await ModeChanged.InvokeAsync("system"); }
+    private Task SetColor(bool light, string? hex) => ThemeSettings.IsColor(hex)
+        ? Change(light ? Theme with { Light = hex! } : Theme with { Dark = hex! }) : Task.CompletedTask;
+
+    private RenderFragment Slider(string label, int value, int min, int max, Func<int, ThemeSettings> update) =>
+        @<label class="ds-slider">
+            <span>@label</span><span class="value">@value px</span>
+            <input type="range" aria-label="@label" min="@min" max="@max" value="@value" @oninput="e => Change(update(int.Parse(e.Value!.ToString()!)))" />
+        </label>;
+
+    private (string Name, string Key, string Light, string Dark)[] Colors => [
+        ("背景","background","#ffffff","#101211"), ("面板","surface","#ffffff","#191c1b"),
+        ("次级背景","subtle","#f4f6f5","#242826"), ("正文","text","#171a19","#f4f6f5"),
+        ("辅助文字","muted","#606963","#a7b1ab"), ("分隔线","line","#e4e8e6","#303632"),
+        ("控件边界","edge","#858f89","#76817b"), ("强调色","accent",Theme.Light,Theme.Dark),
+        ("成功","success","#157448","#82dfaa"), ("警告","warning","#95550c","#fac474"),
+        ("危险","danger","#b42318","#ff9087")
+    ];
+    private (string, string, int)[] TypeScale => [
+        ("小号","font-sm", Theme.Font-1), ("正文","font",Theme.Font), ("大号","font-lg",Theme.Font+2)
+    ];
+    private (string, string, int)[] Sizes => [
+        ("基础间距","space",Theme.Space), ("控件高度","height",Theme.Height),
+        ("圆角","radius",Theme.Radius), ("面板圆角","panel-radius", Theme.Radius+4), ("焦点描边","focus-width",Theme.Focus)
+    ];
+}

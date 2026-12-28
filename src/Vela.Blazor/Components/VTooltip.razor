@@ -1,0 +1,26 @@
+@implements IAsyncDisposable
+@inject IServiceProvider Services
+
+<span @ref="root" @attributes="Attributes" class="v-anchor v-tooltip @Class" data-delay="@Math.Max(0, Delay)">
+    @ChildContent
+    <span id="@id" role="tooltip" class="v-floating" data-part="panel" popover="manual"
+          data-placement="@Placement">@Text</span>
+</span>
+
+@code {
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+    [Parameter, EditorRequired] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public VPlacement Placement { get; set; } = VPlacement.Top;
+    [Parameter] public int Delay { get; set; } = 300;
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    private readonly string id = $"v-tip-{Guid.NewGuid():N}";
+    private readonly ElementBinding layer = new();
+    private ElementReference root;
+
+    protected override Task OnAfterRenderAsync(bool firstRender) =>
+        firstRender ? layer.AttachAsync(Services, root, "tooltip") : Task.CompletedTask;
+
+    public ValueTask DisposeAsync() => layer.DisposeAsync();
+}

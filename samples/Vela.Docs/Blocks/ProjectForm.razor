@@ -1,0 +1,52 @@
+@using System.ComponentModel.DataAnnotations
+
+<EditForm Model="project" OnValidSubmit="Create" class="stack" novalidate>
+    <DataAnnotationsValidator />
+    <VField Id="project-name" Label="项目名称">
+        <VTextInput @bind-Value="project.Name" placeholder="输入项目名称" maxlength="40" />
+    </VField>
+    <VField Id="project-template" Label="项目模板">
+        <VSelect @bind-Value="project.Template">
+            <option>Blazor Web App</option>
+            <option>Blazor WebAssembly</option>
+            <option>Razor Class Library</option>
+        </VSelect>
+    </VField>
+    <label class="between">
+        <span>私有项目</span>
+        <VSwitch @bind-Value="project.Private" />
+    </label>
+    <VButton Type="VButtonType.Submit" Loading="saving">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5"><path d="M2 8h12M8 2v12"/></svg>
+        创建项目
+    </VButton>
+    @if (created is not null)
+    {
+        <VAlert Tone="VTone.Success">@created</VAlert>
+    }
+</EditForm>
+
+@code {
+    private readonly Project project = new();
+    private bool saving;
+    private string? created;
+
+    private async Task Create()
+    {
+        if (saving) return;
+        saving = true;
+        created = null;
+        var summary = $"{project.Name!.Trim()} · {project.Template} · {(project.Private ? "私有" : "公开")}";
+        await Task.Delay(700);
+        created = $"已模拟创建 {summary}";
+        saving = false;
+    }
+
+    private sealed class Project
+    {
+        [Required(ErrorMessage = "请输入项目名称")]
+        public string? Name { get; set; }
+        public string Template { get; set; } = "Blazor Web App";
+        public bool Private { get; set; } = true;
+    }
+}

@@ -1,0 +1,11 @@
+<VAgentSteps Items="@steps" OnRetry="Retry" />
+@code {
+    private readonly VAgentStep[] steps = [new("index", "建立索引", VRunState.Failed, "连接超时")];
+    private async Task Retry(string id)
+    {
+        if (id != steps[0].Id) return;
+        steps[0] = steps[0] with { State = VRunState.Running, Detail = null };
+        await Task.Delay(700);
+        steps[0] = steps[0] with { State = VRunState.Completed };
+    }
+}

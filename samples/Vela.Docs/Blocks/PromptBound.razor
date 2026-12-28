@@ -1,0 +1,18 @@
+<div class="stack">
+    <VPromptInput @bind-Value="draft" Label="文档提问" MaxLength="120" Busy="@busy"
+                  OnSend="Send" OnStop="() => busy = false">
+        <Attachments>
+            @if (attached) { <VAttachment Name="README.md" OnRemove="() => attached = false" /> }
+        </Attachments>
+        <Tools>
+            <VToggle Size="VSize.Small" @bind-Pressed="attached">引用文档</VToggle>
+            <span>@draft.Length / 120</span>
+        </Tools>
+    </VPromptInput>
+    <span role="status">@(busy ? "模拟生成中，按 Esc 停止" : "可以发送消息")</span>
+</div>
+@code {
+    private string draft = "总结这份文档";
+    private bool attached = true, busy;
+    private void Send(string text) => busy = true;
+}

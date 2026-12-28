@@ -1,0 +1,125 @@
+@using Vela.Blazor
+<VCard>
+    <VBadge Tone="VTone.Accent">Preview</VBadge>
+    <VField Id="project" Label="Project" Hint="Required" Error="Already exists">
+        <VTextInput @bind-Value="project" data-test="native" class="custom"/>
+    </VField>
+    <VSelect @bind-Value="role">
+        <option value="1">Read</option>
+        <option value="2">Write</option>
+    </VSelect>
+    <VSwitch @bind-Value="enabled" aria-label="Notifications" />
+    <VButton Loading="true">Save</VButton>
+    <VButton Type="VButtonType.Submit">Submit</VButton>
+    <VAlert Title="Note">Preview only</VAlert>
+</VCard>
+@code {
+    private string? project = "Vela";
+    private int role = 2;
+    private bool enabled = true;
+}
+<VCheckbox @bind-Value="enabled" aria-label="Include data" />
+<VDisclosure Summary="About" Open="true">Native details</VDisclosure>
+<VTabs Label="Pages" Items="pages" Context="tab">@tab.Label</VTabs>
+
+@code {
+    private readonly VTab[] pages = [new("a", "Disabled", true), new("b", "Active")];
+}
+
+<VPopover Label="Details">Project info</VPopover>
+<VTooltip Text="Save a copy"><VButton>Copy</VButton></VTooltip>
+<VDropdownMenu Label="Actions" Items="actions" />
+<VField Label="Region">
+    <VCombobox @bind-Value="region" Items="regions" />
+</VField>
+<VToast Label="Updates" />
+<VTable Items="Array.Empty<int>()" ColumnCount="1" Caption="Results">
+    <Header><th scope="col">Key</th></Header>
+    <RowTemplate><td>@context</td></RowTemplate>
+    <EmptyContent>No results</EmptyContent>
+</VTable>
+<VPagination TotalItems="int.MaxValue" PageSize="1" Page="int.MaxValue" />
+<VPagination TotalItems="0" />
+
+@code {
+    private readonly VMenuItem[] actions = [new("view", "View")];
+    private readonly VOption[] regions = [new("sh", "Shanghai")];
+    private string? region = "sh";
+}
+
+<VField Id="notes" Label="Notes" Hint="Write here">
+    <VTextarea @bind-Value="project" />
+</VField>
+<VDatePicker aria-label="Due" @bind-Value="due" />
+<VInputOtp aria-label="Pin" @bind-Value="pin" />
+<VRadioGroup Label="Regions" Options="regions" @bind-Value="region" />
+<VCalendar @bind-Value="due" />
+<VProgress Label="Sync" Value="120" />
+<VAccordion Items="sections" />
+<VChart Title="Summary" Items="data" />
+<VMessageScroller Label="Messages"><VMessage Author="A">Hello</VMessage></VMessageScroller>
+<VQuestionnaire Steps="steps"><span>@context</span></VQuestionnaire>
+@code {
+    private DateOnly? due = new(2028, 2, 29);
+    private string? pin = "001234";
+    private readonly VSection[] sections = [new("Test", "Details")];
+    private readonly VDataPoint[] data = [new("Done", 42)];
+    private readonly string[] steps = ["Choose"];
+}
+
+<VDataGrid Caption="Packages" Columns="columns" Items="numbers" RowKey="n => n.ToString()" PageSize="2" />
+<VTreeView Label="Files" Items="files" ExpandedKeys="expanded" />
+<VVirtualList Label="Events" Items="numbers" Height="88" ItemSize="44">Window-@context</VVirtualList>
+<VField Id="range" Label="Period">
+    <VDateRangePicker @bind-Value="period" />
+</VField>
+@code {
+    private readonly int[] numbers = [11, 12, 13];
+    private readonly VGridColumn<int>[] columns = [new("id", "Number", n => n)];
+    private readonly VTreeNode[] files = [new("folder", "Docs", [new("file", "Guide.md")])];
+    private readonly string[] expanded = ["folder"];
+    private VDateRange? period = new(new(2028, 3, 1), new(2028, 2, 28));
+}
+
+<VAppShell Title="Workspace">
+    <Brand>Vela Studio</Brand>
+    <Navigation><a href="/logs">Logs</a></Navigation>
+    <ChildContent>Application content</ChildContent>
+</VAppShell>
+
+<VChat Label="Assistant preview">
+    <ChildContent>
+        <VMessage Author="Assistant" Role="VMessageRole.Assistant">
+            <VThinking State="VRunState.Completed">Reviewed files</VThinking>
+            <VToolCall Name="read_docs" State="VRunState.Failed" Error="Read failed" />
+            <VMarkdown Text="@answer" />
+            <VStreamingText Text="Live reply" Streaming />
+            <VSources Items="sources" />
+        </VMessage>
+    </ChildContent>
+    <Composer><VPromptInput Label="Write a message" /></Composer>
+</VChat>
+
+@code {
+    private const string answer = "# Summary\n\n**Hello** <script>bad()</script> [bad](javascript:bad) ![icon](https://example.org/tracker)\n\n```cs\nif (a < b) return;\n```";
+    private readonly VSource[] sources = [
+        new("Docs", "https://example.org/docs"),
+        new("Invalid", "data:text/html,bad"),
+        new("With credentials", "https://user:secret@example.org/")
+    ];
+}
+
+<VConversation Items="conversations" Value="weekly" />
+<VModelSelector Items="models" Value="fast" />
+<VSuggestion Items="shortcuts" />
+<VArtifact Title="Notes" Source="@artifact" Language="html" />
+<VAgentSteps Items="tasks" OnDecision="decision => approved = decision.Approved" />
+<VFileUpload Label="Add file" Upload="req => Task.CompletedTask" />
+@code {
+    private readonly VConversationItem[] conversations = [new("weekly", "Weekly report", "Today")];
+    private readonly VModelOption[] models = [new("fast", "Quick", "Drafts")];
+    private readonly VOption[] shortcuts = [new("notes", "Summarize")];
+    private const string artifact = "<script>untrusted()</script>";
+    private readonly VAgentStep[] tasks = [new("approve", "Prepare download", VRunState.Pending, RequiresApproval: true)];
+    private bool approved;
+}

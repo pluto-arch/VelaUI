@@ -1,0 +1,228 @@
+@typeparam TItem
+@implements IDisposable
+
+<div @attributes="Attributes" class="v-grid @Class">
+    <div data-part="toolbar">
+        @if (Searchable)
+        {
+            <input type="search" class="v-input" aria-label="@($"{Caption} · {SearchLabel}")" placeholder="@SearchLabel"
+                   value="@search" @oninput="Filter" />
+        }
+        <span role="status">@(loading ? "加载中…" : failed ? "加载失败" : $"共 {total} 条")</span>
+    </div>
+    <VTable TItem="TItem" Caption="@Caption" Items="@rows" RowKey="item => RowKey(item)"
+            Dense="@Dense" ColumnCount="@(Columns.Count + (SelectedKeys is null ? 0 : 1))" aria-busy="@(loading ? "true" : "false")">
+        <Header>
+            @if (SelectedKeys is not null)
+            {
+                <th scope="col">
+                    <input class="v-checkbox" type="checkbox" aria-label="全选本页" disabled="@(loading || rows.Count == 0)"
+                           checked="@(rows.Count > 0 && rows.All(IsSelected))" @onchange="e => Select(rows, e)" />
+                </th>
+            }
+            @foreach (var column in Columns)
+            {
+                <th @key="column.Key" scope="col" aria-sort="@(sortKey == column.Key ? descending ? "descending" : "ascending" : null)">
+                    @if (column.Sortable)
+                    {
+                        <button type="button" data-part="sort" disabled="@loading" @onclick="() => Sort(column.Key)">
+                            @column.Title <span aria-hidden="true">@(sortKey != column.Key ? "↕" : descending ? "↓" : "↑")</span>
+                        </button>
+                    }
+                    else { @column.Title }
+                </th>
+            }
+        </Header>
+        <RowTemplate Context="item">
+            @if (SelectedKeys is not null)
+            {
+                <td><input class="v-checkbox" type="checkbox" aria-label="@($"选择 {RowKey(item)}")"
+                           disabled="@loading" checked="@IsSelected(item)" @onchange="e => Select([item], e)" /></td>
+            }
+            @foreach (var column in Columns)
+            {
+                var value = column.Value(item);
+                <td @key="column.Key">
+                    @if (CellTemplate is null) { @value }
+                    else { @CellTemplate(new(item, column, value)) }
+                </td>
+            }
+        </RowTemplate>
+        <EmptyContent>
+            @if (failed)
+            {
+                <VButton Size="VSize.Small" Variant="VVariant.Outline" OnClick="RefreshAsync">重新加载</VButton>
+            }
+            else if (loading) { <VSpinner Label="加载中" /> }
+            else if (EmptyContent is not null) { @EmptyContent }
+            else { <span>没有匹配的记录</span> }
+        </EmptyContent>
+    </VTable>
+    @if (total > PageSize)
+    {
+        <VPagination Label="@($"{Caption}分页")" Page="page" PageSize="@PageSize" TotalItems="@total"
+                     PageChanged="Go" Size="VSize.Small" Disabled="@loading" />
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Caption { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyList<VGridColumn<TItem>> Columns { get; set; } = [];
+    [Parameter, EditorRequired] public Func<TItem, string> RowKey { get; set; } = default!;
+    [Parameter] public IReadOnlyList<TItem>? Items { get; set; }
+    [Parameter] public Func<VGridQuery, CancellationToken, Task<VGridResult<TItem>>>? ItemsProvider { get; set; }
+    [Parameter] public int PageSize { get; set; } = 10;
+    [Parameter] public bool Searchable { get; set; } = true;
+    [Parameter] public string SearchLabel { get; set; } = "搜索记录";
+    [Parameter] public bool Dense { get; set; }
+    [Parameter] public string[]? SelectedKeys { get; set; }
+    [Parameter] public EventCallback<string[]> SelectedKeysChanged { get; set; }
+    [Parameter] public RenderFragment<VGridCell<TItem>>? CellTemplate { get; set; }
+    [Parameter] public RenderFragment? EmptyContent { get; set; }
+    [Parameter] public EventCallback<Exception> OnError { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    private IReadOnlyList<TItem> rows = [];
+    private int total, page = 1;
+    private string search = "";
+    private string? sortKey;
+    private bool descending, loading, failed;
+    private CancellationTokenSource? pending;
+    private Delegate? provider;
+    private VGridQuery? lastQuery;
+    private VGridQuery Query => new(page, PageSize, search.Trim(), sortKey, descending);
+
+    protected override Task OnParametersSetAsync()
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(PageSize, 1);
+        if ((Items is null) == (ItemsProvider is null))
+            throw new InvalidOperationException("Supply either Items or ItemsProvider.");
+        if (Columns.Count == 0 || Columns.Any(c => string.IsNullOrWhiteSpace(c.Key)) ||
+            Columns.Select(c => c.Key).Distinct().Count() != Columns.Count)
+            throw new InvalidOperationException("Provide columns with unique, non-empty keys.");
+
+        if (!Searchable) search = "";
+        if (sortKey is not null && !Columns.Any(c => c.Sortable && c.Key == sortKey))
+        {
+            sortKey = null;
+            descending = false;
+        }
+        if (!Equals(provider, ItemsProvider) || lastQuery?.PageSize != PageSize) page = 1;
+        if (ItemsProvider is not null && Equals(provider, ItemsProvider) && lastQuery == Query)
+            return Task.CompletedTask;
+        provider = ItemsProvider;
+        return Load();
+    }
+
+    private bool IsSelected(TItem item) => SelectedKeys?.Contains(RowKey(item)) == true;
+
+    private Task Select(IEnumerable<TItem> items, ChangeEventArgs e)
+    {
+        if (SelectedKeys is null || loading) return Task.CompletedTask;
+        var keys = items.Select(RowKey);
+        var next = e.Value is true ? SelectedKeys.Union(keys) : SelectedKeys.Except(keys);
+        return SelectedKeysChanged.InvokeAsync(next.ToArray());
+    }
+
+    private Task Filter(ChangeEventArgs e)
+    {
+        search = e.Value?.ToString() ?? "";
+        page = 1;
+        return Load(debounce: true);
+    }
+
+    private Task Sort(string key)
+    {
+        descending = sortKey == key && !descending;
+        sortKey = key;
+        return Go(1);
+    }
+
+    private Task Go(int target)
+    {
+        page = target;
+        return Load();
+    }
+
+    public async Task RefreshAsync()
+    {
+        var operation = Load();
+        StateHasChanged();
+        await operation;
+        StateHasChanged();
+    }
+
+    private int LastPage => total == 0 ? 1 : (total - 1) / PageSize + 1;
+
+    private void LoadLocal(IEnumerable<TItem> data)
+    {
+        var term = search.Trim();
+        if (term.Length > 0)
+            data = data.Where(item => Columns.Any(c => c.Searchable &&
+                c.Value(item)?.ToString()?.Contains(term, StringComparison.CurrentCultureIgnoreCase) == true)).ToArray();
+        total = data.Count();
+        page = Math.Min(page, LastPage);
+        if (sortKey is not null)
+        {
+            var column = Columns.Single(c => c.Key == sortKey);
+            data = descending ? data.OrderByDescending(column.Value) : data.OrderBy(column.Value);
+        }
+        rows = data.Skip((page - 1) * PageSize).Take(PageSize).ToArray();
+    }
+
+    private async Task Load(bool debounce = false)
+    {
+        pending?.Cancel();
+        lastQuery = Query;
+        failed = false;
+        if (Items is not null)
+        {
+            pending = null;
+            loading = false;
+            LoadLocal(Items);
+            return;
+        }
+
+        using var request = new CancellationTokenSource();
+        pending = request;
+        loading = true;
+        try
+        {
+            if (debounce) await Task.Delay(200, request.Token);
+            while (true)
+            {
+                var result = await ItemsProvider!(Query, request.Token);
+                // Providers can ignore cancellation. Only the latest request can publish rows.
+                if (request.IsCancellationRequested) return;
+                ArgumentOutOfRangeException.ThrowIfNegative(result.TotalCount);
+                total = result.TotalCount;
+                if (page <= LastPage)
+                {
+                    rows = result.Items;
+                    return;
+                }
+                page = LastPage;
+                lastQuery = Query;
+            }
+        }
+        catch (Exception) when (request.IsCancellationRequested) { }
+        catch (Exception ex)
+        {
+            failed = true;
+            total = 0;
+            rows = [];
+            await OnError.InvokeAsync(ex);
+        }
+        finally
+        {
+            if (pending == request)
+            {
+                pending = null;
+                loading = false;
+            }
+        }
+    }
+
+    public void Dispose() => pending?.Cancel();
+}

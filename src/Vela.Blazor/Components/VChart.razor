@@ -1,0 +1,29 @@
+<figure @attributes="Attributes" class="v-chart @Class">
+    <figcaption>@Title</figcaption>
+    @{ var scale = Max ?? Items.Select(p => p.Value).DefaultIfEmpty().Max(); }
+    @foreach (var point in Items)
+    {
+        var ratio = scale <= 0 ? 0 : Math.Min(point.Value, scale) / scale * 100;
+        <div>
+            <span>@point.Label</span><strong>@point.Value@Unit</strong>
+            <div aria-hidden="true"><div style="width:@(ratio.ToString(System.Globalization.CultureInfo.InvariantCulture))%"></div></div>
+        </div>
+    }
+    @if (Items.Count == 0) { @EmptyContent }
+</figure>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyList<VDataPoint> Items { get; set; } = [];
+    [Parameter] public string? Unit { get; set; }
+    [Parameter] public decimal? Max { get; set; }
+    [Parameter] public RenderFragment? EmptyContent { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (Max is <= 0 || Items.Any(p => p.Value < 0))
+            throw new ArgumentException("Chart expects non-negative values and a positive maximum.");
+    }
+}

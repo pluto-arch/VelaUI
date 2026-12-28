@@ -1,0 +1,7 @@
+<div class="stack">
+    <VPromptInput Label="撰写消息" OnSend="text => sent = text" MaxLength="300">
+        <Tools>Shift + Enter 换行</Tools>
+    </VPromptInput>
+    @if (sent is not null) { <VMessage Author="我" Role="VMessageRole.User">@sent</VMessage> }
+</div>
+@code { private string? sent; }

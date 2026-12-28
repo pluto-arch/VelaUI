@@ -1,0 +1,25 @@
+@implements IAsyncDisposable
+@inject IServiceProvider Services
+
+<div @attributes="Attributes" @ref="root" class="v-menubar @Class" role="toolbar" aria-label="@Label">
+    @foreach (var menu in Menus)
+    {
+        <VDropdownMenu @key="menu.Label" Label="@menu.Label" Items="@menu.Items" Variant="VVariant.Ghost" OnSelect="@OnSelect" />
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyList<VMenu> Menus { get; set; } = [];
+    [Parameter] public EventCallback<string> OnSelect { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    private ElementReference root;
+    private readonly ElementBinding binding = new();
+
+    protected override Task OnAfterRenderAsync(bool firstRender) =>
+        firstRender ? binding.AttachAsync(Services, root, "menubar") : Task.CompletedTask;
+
+    public ValueTask DisposeAsync() => binding.DisposeAsync();
+}

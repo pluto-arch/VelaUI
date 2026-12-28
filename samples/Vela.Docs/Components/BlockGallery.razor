@@ -1,0 +1,66 @@
+@inject WorkspaceChat Chat
+
+<div class="block-gallery" data-full="@(full ? "true" : "false")">
+    @if (!full)
+    {
+        <div class="block-intro">
+            <h1>页面模板</h1>
+            <p>可直接复制的 Blazor 页面，使用本地演示数据。</p>
+        </div>
+        <nav class="block-picker" aria-label="选择模板">
+            @foreach (var item in Library.Templates)
+            {
+                <a href="@item.Url" aria-current="@(item == Current ? "page" : null)">@item.Title</a>
+            }
+        </nav>
+    }
+    <div class="block-tools">
+        @if (!full) { <p>@Current.Intro</p> }
+        else { <strong>@Current.Title · 演示</strong> }
+        <div>
+            <VButton Variant="VVariant.Outline" Size="VSize.Small" OnClick="() => version++">重置</VButton>
+            @if (!full)
+            {
+                <VButton Variant="VVariant.Outline" Size="VSize.Small" OnClick="() => narrow = !narrow"
+                         aria-pressed="@(narrow ? "true" : "false")">窄屏</VButton>
+                <VButton Variant="VVariant.Outline" Size="VSize.Small" OnClick="() => full = true">全屏</VButton>
+                <VButton Size="VSize.Small" OnClick="() => source = true">查看源码</VButton>
+            }
+            else { <VButton Size="VSize.Small" OnClick="() => full = false">退出全屏</VButton> }
+        </div>
+    </div>
+    <div class="block-stage" data-narrow="@(narrow && !full ? "true" : "false")">
+        @if (Current.Component == typeof(AgentWorkspace))
+        {
+            <AgentWorkspace @key="version" Respond="Chat.Reply" />
+        }
+        else { <DynamicComponent Type="@Current.Component" @key="version" /> }
+    </div>
+    @if (!full)
+    {
+        <div class="block-help">
+            <div><h2>试一试</h2><p>@Current.Usage</p></div>
+            <div><h2>接入应用</h2><p>@Current.Integration</p></div>
+        </div>
+    }
+    <VDialog Title="@($"{Current.Title} · 源码")" Class="wide" @bind-Open="source">
+        <a class="block-download" href="@($"blocks/download/{Current.Key}")" download>下载模板 ZIP</a>
+        <p>将列出的 Razor 文件放在同一目录。引入 Vela.Blazor、Forms 和 Web 命名空间，在交互页面中使用下面的入口，并在 vela.css 之后加载 blocks.css。</p>
+        <Code Text="@GuidePage.Imports" />
+        <Code Text="@($"<{Current.Component.Name} />")" />
+        @foreach (var file in Current.Files)
+        {
+            <details open="@(file == Current)">
+                <summary>@file.File</summary>
+                <Code Text="@file.Source" />
+            </details>
+        }
+        <details><summary>blocks.css</summary><Code Text="@Library.BlockStyles" Language="CSS" /></details>
+    </VDialog>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public PageBlock Current { get; set; } = default!;
+    bool narrow, full, source;
+    int version;
+}

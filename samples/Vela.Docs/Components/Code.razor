@@ -1,0 +1,43 @@
+@inject IJSRuntime JS
+
+<div class="snippet" data-wrap="@(wrap ? "true" : "false")">
+    <div class="code-bar">
+        <span>@Language</span>
+        <button class="plain-tool" type="button" title="自动换行" aria-label="代码自动换行"
+                aria-pressed="@(wrap ? "true" : "false")" @onclick="() => wrap = !wrap"><Icon Name="wrap"/></button>
+        <button class="plain-tool" type="button" aria-label="@caption" @onclick="Copy"><Icon Name="copy"/><span aria-live="polite">@caption</span></button>
+    </div>
+    <pre tabindex="0" aria-label="@($"{Language} 源码")" role="region"><code>@highlighted</code></pre>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+    [Parameter] public string Language { get; set; } = "Razor";
+    private string caption = "复制";
+    private int version;
+    private bool wrap = true;
+    private string? previous;
+    private RenderFragment? highlighted;
+
+    protected override void OnParametersSet()
+    {
+        if (previous == Text) return;
+        previous = Text;
+        highlighted = Syntax.Highlight(Text);
+        caption = "复制";
+        version++;
+    }
+
+    private async Task Copy()
+    {
+        var id = ++version;
+        var status = "已复制";
+        try { await JS.InvokeVoidAsync("velaDemo.copy", Text); }
+        catch (JSException) { status = "请手动复制"; }
+        if (id != version) return;
+        caption = status;
+        StateHasChanged();
+        await Task.Delay(1600);
+        if (id == version) caption = "复制";
+    }
+}

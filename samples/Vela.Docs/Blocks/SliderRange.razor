@@ -1,0 +1,4 @@
+<VField Label="@($"画布缩放 · {zoom}%")">
+    <VSlider Min="50" Max="200" Step="10" Size="VSize.Large" @bind-Value="zoom" />
+</VField>
+@code { int zoom = 100; }

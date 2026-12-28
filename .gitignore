@@ -1,0 +1,10 @@
+bin/
+obj/
+.vs/
+.idea/
+.DS_Store
+*.user
+artifacts/
+node_modules/
+playwright-report/
+test-results/

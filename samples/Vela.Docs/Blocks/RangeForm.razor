@@ -1,0 +1,22 @@
+@using System.ComponentModel.DataAnnotations
+
+<EditForm Model="@order" OnValidSubmit="Save" class="stack" novalidate>
+    <DataAnnotationsValidator />
+    <VField Id="reservation" Label="会议室预订" Hint="可选 2027 年 6 月 1 日至 14 日">
+        <VDateRangePicker @bind-Value="order.Dates" Min="@start" Max="@start.AddDays(13)" />
+    </VField>
+    <VButton Type="VButtonType.Submit">确认预订</VButton>
+    @if (saved is not null) { <span role="status">已预订 @saved</span> }
+</EditForm>
+@code {
+    readonly DateOnly start = new(2027, 6, 1);
+    readonly Reservation order = new();
+    VDateRange? saved;
+    void Save() => saved = order.Dates;
+
+    sealed class Reservation
+    {
+        [Required(ErrorMessage = "请先选择预订日期")]
+        public VDateRange? Dates { get; set; }
+    }
+}

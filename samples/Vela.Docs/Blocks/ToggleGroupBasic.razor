@@ -1,0 +1,5 @@
+<VToggleGroup Label="统计范围" Options="@periods" @bind-Value="period" />
+@code {
+    string? period = "week";
+    VOption[] periods = [new("day", "日"), new("week", "周"), new("month", "月")];
+}

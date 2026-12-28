@@ -1,0 +1,14 @@
+<div class="stack">
+    <VStreamingText Text="@text" Streaming="@(index < chunks.Length)" />
+    <div class="wrap"><VButton OnClick="Next">@(index == chunks.Length ? "重置" : "追加片段")</VButton></div>
+</div>
+@code {
+    private readonly string[] chunks = ["流式", "回答", "已完成。"];
+    private string text = "";
+    private int index;
+    private void Next()
+    {
+        if (index == chunks.Length) { index = 0; text = ""; }
+        else text += chunks[index++];
+    }
+}

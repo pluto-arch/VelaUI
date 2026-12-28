@@ -1,0 +1,14 @@
+<div class="stack">
+    <VThinking @bind-Open="open" Title="检查文档" State="@state">
+        @(state == VRunState.Running ? "检查示例链接…" : "链接检查完成。")
+    </VThinking>
+    <div class="wrap">
+        <VButton Variant="VVariant.Outline" OnClick="Toggle">@(state == VRunState.Running ? "完成检查" : "重新检查")</VButton>
+        <span>@(open ? "已展开" : "已收起")</span>
+    </div>
+</div>
+@code {
+    private bool open = true;
+    private VRunState state = VRunState.Running;
+    private void Toggle() => state = state == VRunState.Running ? VRunState.Completed : VRunState.Running;
+}

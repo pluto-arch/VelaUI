@@ -1,0 +1,6 @@
+<VField Label="统计周期" Hint="@(period is null ? "未选择" : $"共 {period.Days} 天，含首尾两天")">
+    <VDateRangePicker @bind-Value="period" />
+</VField>
+@code {
+    VDateRange? period = new(new(2028, 2, 26), new(2028, 3, 2));
+}

@@ -1,0 +1,8 @@
+<VButton Variant="VVariant.Outline" OnClick="() => open = true">打开快捷操作</VButton>
+<VDrawer Title="阅读设置" @bind-Open="open">
+    <div class="stack">
+        <label class="between">紧凑布局 <VSwitch @bind-Value="compact" /></label>
+        <VButton OnClick="() => open = false">完成设置</VButton>
+    </div>
+</VDrawer>
+@code { bool open, compact; }

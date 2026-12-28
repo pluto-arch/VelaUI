@@ -1,0 +1,6 @@
+<VCarousel Items="@titles" Label="封面">
+    <VAspectRatio Ratio="2">
+        <div class="@($"landscape {context}")" role="img" aria-label="@context"></div>
+    </VAspectRatio>
+</VCarousel>
+@code { string[] titles = ["sunrise", "dusk", "night"]; }

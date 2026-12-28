@@ -1,0 +1,9 @@
+<label class="between">
+    自动保存
+    <VSwitch @bind-Value="enabled" />
+</label>
+<p role="status">@(enabled ? "每 5 分钟保存一次。" : "请手动保存更改。")</p>
+
+@code {
+    private bool enabled = true;
+}

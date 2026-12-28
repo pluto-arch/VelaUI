@@ -1,0 +1,40 @@
+@implements IAsyncDisposable
+@inject IServiceProvider Services
+
+<div @attributes="Attributes" @ref="root" class="v-resize @Class" data-vertical="@Vertical.ToString()"
+     style="--v-split:@(Position)%">
+    <div>@First</div>
+    <div role="separator" tabindex="0" aria-label="@Label" aria-orientation="@(Vertical ? "horizontal" : "vertical")"
+         aria-valuenow="@Position" aria-valuemin="10" aria-valuemax="90"></div>
+    <div>@Second</div>
+    <input type="hidden" value="@Position" @onchange="Changed" />
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter, EditorRequired] public RenderFragment? First { get; set; }
+    [Parameter, EditorRequired] public RenderFragment? Second { get; set; }
+    [Parameter] public bool Vertical { get; set; }
+    [Parameter] public int? Value { get; set; }
+    [Parameter] public EventCallback<int?> ValueChanged { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    private ElementReference root;
+    private readonly ElementBinding binding = new();
+
+    protected override Task OnAfterRenderAsync(bool firstRender) =>
+        firstRender ? binding.AttachAsync(Services, root, "resize") : Task.CompletedTask;
+
+    public ValueTask DisposeAsync() => binding.DisposeAsync();
+
+    private int current = 50;
+    private int Position => Math.Clamp(Value ?? current, 10, 90);
+
+    private Task Changed(ChangeEventArgs e)
+    {
+        if (!int.TryParse(e.Value?.ToString(), out var value)) return Task.CompletedTask;
+        current = Math.Clamp(value, 10, 90);
+        return ValueChanged.InvokeAsync(current);
+    }
+}

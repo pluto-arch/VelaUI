@@ -1,0 +1,8 @@
+<VAccordion Items="@questions" />
+@code {
+    VSection[] questions = [
+        new("可以离线使用吗？", "样式和交互脚本随组件包分发。"),
+        new("如何覆盖主题色？", "在工作区容器上设置 --vela-accent。"),
+        new("能使用静态 SSR 吗？", "手风琴由浏览器原生处理。")
+    ];
+}

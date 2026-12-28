@@ -1,0 +1,10 @@
+<div class="stack">
+    <VMessageScroller Label="任务记录" MaxHeight="170">
+        @foreach (var i in Enumerable.Range(1, count))
+        {
+            <VBubble>完成步骤 @i</VBubble>
+        }
+    </VMessageScroller>
+    <VButton Variant="VVariant.Outline" OnClick="() => count++">追加消息</VButton>
+</div>
+@code { int count = 8; }

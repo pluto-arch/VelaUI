@@ -1,0 +1,8 @@
+<VContextMenu Label="文件操作" Items="@items" OnSelect="v => result = v">
+    README.md
+</VContextMenu>
+<small role="status">@result</small>
+@code {
+    string? result;
+    VMenuItem[] items = [new("复制路径", "复制路径"), new("下载", "下载")];
+}

@@ -1,0 +1,19 @@
+<div class="stack">
+    <VTreeView Label="项目文件" Items="@files" @bind-Value="file" @bind-ExpandedKeys="folders" />
+    <small class="muted" role="status">当前路径 · @file</small>
+</div>
+@code {
+    string? file = "src/App.razor";
+    string[] folders = ["src"];
+    readonly VTreeNode[] files = [
+        new("src", "src", [
+            new("src/Pages", "Pages", [
+                new("src/Pages/Home.razor", "Home.razor"),
+                new("src/Pages/Settings.razor", "Settings.razor")
+            ]),
+            new("src/App.razor", "App.razor")
+        ]),
+        new("bin", "bin", Disabled: true),
+        new("README.md", "README.md")
+    ];
+}

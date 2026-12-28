@@ -1,0 +1,9 @@
+<VMenubar Label="编辑器" Menus="@menus" OnSelect="v => command = v" />
+<small>命令 · @command</small>
+@code {
+    string command = "无";
+    VMenu[] menus = [
+        new("文件", [new("new", "新建"), new("save", "保存")]),
+        new("编辑", [new("copy", "复制"), new("paste", "粘贴", true)])
+    ];
+}

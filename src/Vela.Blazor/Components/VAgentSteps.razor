@@ -1,0 +1,53 @@
+<div @attributes="Attributes" class="v-agent-steps @Class">
+    <div data-part="header"><strong>@Title</strong><span>@Items.Count(x => x.State == VRunState.Completed) / @Items.Count</span></div>
+    <ol aria-label="@Title">
+        @foreach (var step in Items)
+        {
+            var approval = step.RequiresApproval && step.State == VRunState.Pending;
+            <li @key="step.Id" data-state="@step.State">
+                <div data-part="step">
+                    <span>@step.Title</span>
+                    @if (step.State == VRunState.Running) { <VSpinner Size="VSize.Small" /> }
+                    <small>@(approval ? "待确认" : step.State.Label())</small>
+                </div>
+                @if (step.Detail is not null) { <div data-part="detail">@step.Detail</div> }
+                @if (approval && OnDecision.HasDelegate)
+                {
+                    <div data-part="actions">
+                        <VButton Disabled="@(Disabled || pending)" Size="VSize.Small" OnClick="() => Act(step, true)">批准</VButton>
+                        <VButton Disabled="@(Disabled || pending)" Size="VSize.Small" Variant="VVariant.Outline" OnClick="() => Act(step, false)">拒绝</VButton>
+                    </div>
+                }
+                @if (step.State == VRunState.Failed && OnRetry.HasDelegate)
+                {
+                    <VButton Disabled="@(Disabled || pending)" Size="VSize.Small" Variant="VVariant.Outline" OnClick="() => Act(step, null)">重试</VButton>
+                }
+            </li>
+        }
+    </ol>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<VAgentStep> Items { get; set; } = [];
+    [Parameter] public string Title { get; set; } = "任务进度";
+    [Parameter] public EventCallback<VAgentDecision> OnDecision { get; set; }
+    [Parameter] public EventCallback<string> OnRetry { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    private bool pending;
+    protected override void OnParametersSet() => AgentItems.Validate(Items.Select(x => x.Id));
+
+    private async Task Act(VAgentStep step, bool? approve)
+    {
+        if (pending || Disabled || !Items.Contains(step)) return;
+        pending = true;
+        try
+        {
+            if (approve is bool value) await OnDecision.InvokeAsync(new(step.Id, value));
+            else await OnRetry.InvokeAsync(step.Id);
+        }
+        finally { pending = false; }
+    }
+}

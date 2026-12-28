@@ -1,0 +1,55 @@
+@implements IAsyncDisposable
+@inject IServiceProvider Services
+
+<div @ref="root" @attributes="Attributes" class="v-command @Class" role="group" aria-label="@Label">
+    <input class="v-input" aria-label="@Label" placeholder="@Placeholder" autocomplete="off"
+           @bind="query" @bind:event="oninput" @bind:after="Reset" @onkeydown="Navigate" />
+    <div>
+        @{ var active = Active; }
+        @foreach (var item in Matches)
+        {
+            <button type="button" @key="item.Value" class="v-button" data-variant="Ghost"
+                    data-active="@(item == active ? "true" : null)" disabled="@item.Disabled"
+                    @onclick="() => Execute(item)">@item.Label</button>
+        }
+        @if (!Matches.Any()) { <span>@EmptyText</span> }
+    </div>
+    <span class="v-sr" role="status">@(Active?.Label ?? EmptyText)</span>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyList<VOption> Options { get; set; } = [];
+    [Parameter] public string Placeholder { get; set; } = "搜索命令…";
+    [Parameter] public string EmptyText { get; set; } = "没有匹配的命令";
+    [Parameter] public EventCallback<string> OnSelect { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    private ElementReference root;
+    private readonly ElementBinding binding = new();
+    protected override Task OnAfterRenderAsync(bool firstRender) =>
+        firstRender ? binding.AttachAsync(Services, root, "command") : Task.CompletedTask;
+
+    public ValueTask DisposeAsync() => binding.DisposeAsync();
+
+    private string query = "";
+    private int index;
+    private IEnumerable<VOption> Matches => Options.Where(o => o.Label.Contains(query.Trim(), StringComparison.OrdinalIgnoreCase));
+    private VOption[] Enabled => Matches.Where(o => !o.Disabled).ToArray();
+    private VOption? Active => Enabled.ElementAtOrDefault(index);
+    private void Reset() => index = 0;
+
+    private Task Execute(VOption item) => item.Disabled ? Task.CompletedTask : OnSelect.InvokeAsync(item.Value);
+
+    private async Task Navigate(KeyboardEventArgs e)
+    {
+        if (e.Key == "Process") return;
+        if (e.Key == "Escape") { query = ""; Reset(); }
+        var list = Enabled;
+        if (list.Length == 0) return;
+        if (e.Key == "ArrowDown") index = (index + 1) % list.Length;
+        if (e.Key == "ArrowUp") index = (index + list.Length - 1) % list.Length;
+        if (e.Key == "Enter" && Active is { } item) await Execute(item);
+    }
+}

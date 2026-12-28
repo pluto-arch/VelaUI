@@ -1,0 +1,24 @@
+<div @attributes="Attributes" class="v-field @Class">
+    <label data-part="label" for="@Id">@Label</label>
+    <CascadingValue Value="this">
+        @ChildContent
+    </CascadingValue>
+    @if (Hint is not null)
+    {
+        <span id="@(Id + "-hint")" data-part="hint">@Hint</span>
+    }
+    @if (Error is not null)
+    {
+        <span id="@(Id + "-error")" data-part="error" role="alert">@Error</span>
+    }
+</div>
+
+@code {
+    [Parameter] public string Id { get; set; } = $"v-{Guid.NewGuid():N}";
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter] public string? Hint { get; set; }
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+}

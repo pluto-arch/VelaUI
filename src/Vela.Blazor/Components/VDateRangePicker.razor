@@ -1,0 +1,102 @@
+@inherits VInputBase<VDateRange?>
+
+<button type="button" @attributes="AdditionalAttributes" id="@InputId" class="v-input v-range @CssClass"
+        disabled="@Disabled" aria-haspopup="dialog" aria-expanded="@(open ? "true" : "false")"
+        aria-invalid="@Invalid" aria-describedby="@DescribedBy" data-size="@Size" @onclick="Show">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="2" y="4" width="16" height="14" rx="2"/><path d="M6 1v6m8-6v6M2 9h16"/>
+    </svg>
+    <span>@(CurrentValue?.ToString() ?? Placeholder)</span>
+</button>
+@if (Message is not null)
+{
+    <span id="@(InputId + "-error")" data-part="error" role="alert">@Message</span>
+}
+@if (RendererInfo.IsInteractive)
+{
+    <VDialog Title="@(Field?.Label ?? Title)" Open="open" OpenChanged="SetOpen" Class="v-range-dialog">
+        <div role="status">
+            @if (anchor is { } start) { <span>@start.ToString("yyyy-MM-dd") · 请选择另一端</span> }
+            else if (draft is not null) { <span>@draft · @draft.Days 天</span> }
+            else { <span>请选择开始日期</span> }
+        </div>
+        <CascadingValue Name="VelaCalendarRange" Value="draft">
+            <VCalendar Label="@Title" Value="@cursor" ValueChanged="Pick" Min="@Min" Max="@Max" />
+        </CascadingValue>
+        <div data-part="actions">
+            @if (Clearable)
+            {
+                <VButton Size="VSize.Small" Variant="VVariant.Ghost" Disabled="@(CurrentValue is null)" OnClick="Clear">清空</VButton>
+            }
+            <VButton Size="VSize.Small" Variant="VVariant.Outline" OnClick="() => SetOpen(false)">取消</VButton>
+            <VButton Size="VSize.Small" Disabled="@(!Valid(draft))" OnClick="Apply">应用</VButton>
+        </div>
+    </VDialog>
+}
+
+@code {
+    [Parameter] public string Title { get; set; } = "日期范围";
+    [Parameter] public string Placeholder { get; set; } = "选择日期范围";
+    [Parameter] public DateOnly? Min { get; set; }
+    [Parameter] public DateOnly? Max { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public bool Clearable { get; set; } = true;
+
+    private bool open;
+    private DateOnly? anchor, cursor;
+    private VDateRange? draft, original;
+
+    private bool Valid(VDateRange? range) => range is not null &&
+        range.Start >= (Min ?? DateOnly.MinValue) && range.End <= (Max ?? DateOnly.MaxValue);
+
+    protected override void OnParametersSet()
+    {
+        if (Min > Max) throw new InvalidOperationException("Min must not exceed Max.");
+        if (Disabled || CurrentValue != original || anchor < Min || anchor > Max) open = false;
+    }
+
+    private void Show()
+    {
+        if (Disabled) return;
+        original = CurrentValue;
+        draft = Valid(original) ? original : null;
+        anchor = null;
+        cursor = draft?.Start;
+        open = true;
+    }
+
+    private void SetOpen(bool value) => open = value;
+
+    private void Pick(DateOnly? date)
+    {
+        if (date is not { } day || day < Min || day > Max) return;
+        cursor = day;
+        if (anchor is { } start)
+        {
+            draft = new(start, day);
+            anchor = null;
+        }
+        else
+        {
+            anchor = day;
+            draft = null;
+        }
+    }
+
+    private void Clear()
+    {
+        if (Disabled || !Clearable) return;
+        CurrentValue = null;
+        open = false;
+    }
+
+    private void Apply()
+    {
+        if (Disabled || !Valid(draft)) return;
+        CurrentValue = draft;
+        open = false;
+    }
+
+    protected override bool TryParseValueFromString(string? value, out VDateRange? result, out string validationErrorMessage)
+        => throw new NotSupportedException("VDateRangePicker binds a pair of calendar dates.");
+}

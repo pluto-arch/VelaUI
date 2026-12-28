@@ -1,0 +1,28 @@
+<details @attributes="Attributes" class="v-disclosure @Class" open="@Open" name="@Name">
+    <summary data-part="trigger" @onclick="Toggle" @onclick:preventDefault="OpenChanged.HasDelegate">
+        @Summary
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="m3.5 6 4.5 4.5L12.5 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+    </summary>
+    <div data-part="content">@ChildContent</div>
+</details>
+
+@code {
+    [Parameter, EditorRequired] public string Summary { get; set; } = "";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public string? Name { get; set; }
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (OpenChanged.HasDelegate && !string.IsNullOrEmpty(Name))
+            throw new InvalidOperationException("Use either a native Name group or @bind-Open, not both.");
+    }
+
+    // Native details handles static SSR and independent groups. Binding gives the parent ownership.
+    private Task Toggle() => OpenChanged.HasDelegate ? OpenChanged.InvokeAsync(!Open) : Task.CompletedTask;
+}

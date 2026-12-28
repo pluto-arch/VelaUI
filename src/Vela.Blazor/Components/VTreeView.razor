@@ -1,0 +1,154 @@
+@implements IAsyncDisposable
+@inject IServiceProvider Services
+
+<div @attributes="Attributes" class="v-tree @Class" @ref="root">
+    @if (visible.Count == 0)
+    {
+        @if (EmptyContent is null) { <span>暂无节点</span> }
+        else { @EmptyContent }
+    }
+    else
+    {
+        <div role="tree" aria-label="@Label">
+            @foreach (var row in visible)
+            {
+                var node = row.Node;
+                <div @key="node.Key" role="treeitem" aria-label="@node.Label" aria-level="@row.Level"
+                     aria-posinset="@row.Position" aria-setsize="@row.Count"
+                     aria-expanded="@(row.Branch ? row.Expanded ? "true" : "false" : null)"
+                     aria-disabled="@(node.Disabled ? "true" : null)" aria-selected="@(node.Key == Selected ? "true" : "false")"
+                     tabindex="@(active == node.Key ? 0 : -1)" style="--v-depth:@(row.Level - 1)"
+                     @onfocus="() => Remember(node)" @onclick="() => Choose(row)" @onkeydown="e => Navigate(row, e)">
+                    @if (row.Branch)
+                    {
+                        <span data-part="toggle" aria-hidden="true" @onclick:stopPropagation @onclick="() => Toggle(row)">
+                            <svg viewBox="0 0 16 16" width="15" height="15" stroke="currentColor" fill="none" stroke-width="1.6">
+                                <path d="m6 3 5 5-5 5"/>
+                            </svg>
+                        </span>
+                    }
+                    else { <span data-part="leaf" aria-hidden="true"></span> }
+                    @if (NodeTemplate is null) { <span>@node.Label</span> }
+                    else { @NodeTemplate(node) }
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyList<VTreeNode> Items { get; set; } = [];
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public EventCallback<string?> ValueChanged { get; set; }
+    [Parameter] public string[]? ExpandedKeys { get; set; }
+    [Parameter] public EventCallback<string[]> ExpandedKeysChanged { get; set; }
+    [Parameter] public RenderFragment<VTreeNode>? NodeTemplate { get; set; }
+    [Parameter] public RenderFragment? EmptyContent { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    private sealed record Row(VTreeNode Node, string? Parent, int Level, int Position, int Count, bool Expanded)
+    {
+        public bool Branch => Node.Children is { Count: > 0 };
+    }
+
+    private readonly List<Row> visible = [];
+    private readonly ElementBinding binding = new();
+    private ElementReference root;
+    private HashSet<string> expanded = [];
+    private string? active, localValue;
+    private bool focus;
+    private string? Selected => ValueChanged.HasDelegate ? Value : Value ?? localValue;
+
+    protected override void OnParametersSet()
+    {
+        if (ExpandedKeys is not null) expanded = [.. ExpandedKeys];
+        Rebuild();
+    }
+
+    private void Rebuild()
+    {
+        visible.Clear();
+        var seen = new HashSet<string>();
+        var pending = new Stack<(VTreeNode Node, string? Parent, int Level, int Position, int Count)>();
+        void Push(IReadOnlyList<VTreeNode> nodes, string? parent, int level)
+        {
+            for (var i = nodes.Count - 1; i >= 0; i--)
+                pending.Push((nodes[i], parent, level, i + 1, nodes.Count));
+        }
+        Push(Items, null, 1);
+        while (pending.TryPop(out var item))
+        {
+            var node = item.Node;
+            if (string.IsNullOrWhiteSpace(node.Key) || !seen.Add(node.Key))
+                throw new InvalidOperationException("Tree nodes need unique, non-empty keys.");
+            var open = !node.Disabled && expanded.Contains(node.Key);
+            visible.Add(new(node, item.Parent, item.Level, item.Position, item.Count, open));
+            if (open && node.Children is { } children) Push(children, node.Key, item.Level + 1);
+        }
+        if (!visible.Any(r => r.Node.Key == active && !r.Node.Disabled))
+            active = visible.FirstOrDefault(r => r.Node.Key == Selected && !r.Node.Disabled)?.Node.Key
+                ?? visible.FirstOrDefault(r => !r.Node.Disabled)?.Node.Key;
+    }
+
+    private void Remember(VTreeNode node)
+    {
+        if (!node.Disabled) active = node.Key;
+    }
+
+    private void Move(string key)
+    {
+        active = key;
+        focus = true;
+    }
+
+    private Task Toggle(Row row)
+    {
+        if (row.Node.Disabled || !row.Branch) return Task.CompletedTask;
+        Move(row.Node.Key);
+        if (!expanded.Remove(row.Node.Key)) expanded.Add(row.Node.Key);
+        Rebuild();
+        return ExpandedKeysChanged.InvokeAsync([.. expanded]);
+    }
+
+    private Task Choose(Row row)
+    {
+        if (row.Node.Disabled) return Task.CompletedTask;
+        Move(row.Node.Key);
+        localValue = row.Node.Key;
+        return ValueChanged.InvokeAsync(localValue);
+    }
+
+    private async Task Navigate(Row row, KeyboardEventArgs e)
+    {
+        if (row.Node.Disabled || e.AltKey || e.CtrlKey || e.MetaKey) return;
+        var enabled = visible.Where(r => !r.Node.Disabled).ToList();
+        var index = enabled.FindIndex(r => r.Node.Key == row.Node.Key);
+        if (index < 0) return;
+        switch (e.Key)
+        {
+            case "Home": Move(enabled[0].Node.Key); break;
+            case "End": Move(enabled[^1].Node.Key); break;
+            case "ArrowDown" when index + 1 < enabled.Count: Move(enabled[index + 1].Node.Key); break;
+            case "ArrowUp" when index > 0: Move(enabled[index - 1].Node.Key); break;
+            case "ArrowRight" when row.Branch:
+                if (!row.Expanded) await Toggle(row);
+                else if (enabled.FirstOrDefault(r => r.Parent == row.Node.Key) is { } child) Move(child.Node.Key);
+                break;
+            case "ArrowLeft":
+                if (row.Branch && row.Expanded) await Toggle(row);
+                else if (row.Parent is not null) Move(row.Parent);
+                break;
+            case "Enter" or " ": await Choose(row); break;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) await binding.AttachAsync(Services, root, "tree");
+        if (focus) { focus = false; await binding.FocusAsync(); }
+    }
+
+    public ValueTask DisposeAsync() => binding.DisposeAsync();
+}

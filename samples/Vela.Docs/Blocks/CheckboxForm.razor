@@ -1,0 +1,25 @@
+@using System.ComponentModel.DataAnnotations
+
+<EditForm Model="form" OnValidSubmit="Confirm" class="stack">
+    <DataAnnotationsValidator />
+    <VField Label="我已阅读并同意使用条款" Id="terms">
+        <VCheckbox @bind-Value="form.Accepted" />
+    </VField>
+    <VButton Type="VButtonType.Submit">确认</VButton>
+    @if (confirmed && form.Accepted)
+    {
+        <VAlert Tone="VTone.Success">已确认条款。</VAlert>
+    }
+</EditForm>
+
+@code {
+    private sealed class Consent
+    {
+        [Range(typeof(bool), "true", "true", ErrorMessage = "请先同意使用条款")]
+        public bool Accepted { get; set; }
+    }
+
+    private readonly Consent form = new();
+    private bool confirmed;
+    private void Confirm() => confirmed = true;
+}

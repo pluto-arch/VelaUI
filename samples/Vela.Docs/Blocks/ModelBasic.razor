@@ -1,0 +1,9 @@
+<VModelSelector Items="@models" @bind-Value="model" />
+@code {
+    private string model = "fast";
+    private readonly VModelOption[] models = [
+        new("fast", "Swift", "文本 · 快速回答"),
+        new("deep", "Atlas", "文本 · 长文分析"),
+        new("image", "Prism（暂不可用）", "图像", Disabled: true)
+    ];
+}

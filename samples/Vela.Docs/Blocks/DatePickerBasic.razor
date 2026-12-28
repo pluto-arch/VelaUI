@@ -1,0 +1,4 @@
+<VField Label="截止日期" Hint="@(due?.ToString("yyyy-MM-dd") ?? "尚未安排")">
+    <VDatePicker @bind-Value="due" />
+</VField>
+@code { DateOnly? due; }

@@ -1,0 +1,13 @@
+<div @attributes="Attributes" class="v-input-group @Class">
+    @if (Prefix is not null) { <span>@Prefix</span> }
+    @ChildContent
+    @if (Suffix is not null) { <span>@Suffix</span> }
+</div>
+
+@code {
+    [Parameter] public RenderFragment? Prefix { get; set; }
+    [Parameter] public RenderFragment? Suffix { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+}

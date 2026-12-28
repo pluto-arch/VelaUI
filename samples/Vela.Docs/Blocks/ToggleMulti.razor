@@ -1,0 +1,6 @@
+<div class="wrap">
+    <VToggle @bind-Pressed="bold"><b>加粗</b></VToggle>
+    <VToggle @bind-Pressed="italic"><i>斜体</i></VToggle>
+    <VToggle Disabled>删除线</VToggle>
+</div>
+@code { bool bold = true, italic; }

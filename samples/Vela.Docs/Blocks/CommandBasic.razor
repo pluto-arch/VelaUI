@@ -1,0 +1,7 @@
+<VCommand Label="工作区命令" Options="@commands" OnSelect="v => result = v" />
+<small role="status">上次命令 · @result</small>
+@code {
+    string result = "无";
+    VOption[] commands = [new("create", "新建项目"), new("archive", "归档项目", true),
+                          new("open", "打开项目"), new("settings", "打开设置")];
+}

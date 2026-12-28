@@ -1,0 +1,10 @@
+<div class="stack">
+    <VSuggestion Items="@commands" Label="快捷指令" OnSelect="value => command = value">
+        <ItemTemplate><VKbd>@context.Value</VKbd> @context.Label</ItemTemplate>
+    </VSuggestion>
+    <span role="status">@command</span>
+</div>
+@code {
+    private string command = "选择一条指令";
+    private readonly VOption[] commands = [new("/plan", "计划"), new("/check", "检查"), new("/run", "执行", true)];
+}

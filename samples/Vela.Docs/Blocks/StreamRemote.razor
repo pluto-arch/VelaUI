@@ -1,0 +1,29 @@
+<div class="stack">
+    <VStreamingText Stream="@source" Markdown OnCompleted="Complete"
+                    OnError="Fail" />
+    <div class="wrap">
+        <VButton OnClick="() => Start(false)">生成回答</VButton>
+        <VButton Variant="VVariant.Outline" OnClick="() => Start(true)">模拟中断</VButton>
+        <VButton Variant="VVariant.Ghost" OnClick="Clear">清空</VButton>
+    </div>
+    <span role="status">@status</span>
+</div>
+@code {
+    private IAsyncEnumerable<string>? source;
+    private string status = "";
+    private void Complete(string text) => status = $"共 {text.Length} 个字符";
+    private void Fail(Exception ex) => status = "可重新生成";
+    private void Start(bool fail) { status = "生成中"; source = Read(fail); }
+    private void Clear() { status = ""; source = null; }
+
+    private static async IAsyncEnumerable<string> Read(bool fail,
+        [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellation = default)
+    {
+        foreach (var chunk in new[] { "推荐使用 ", "**VChat**", " 组合消息", "和输入框。" })
+        {
+            await Task.Delay(220, cancellation);
+            yield return chunk;
+            if (fail) throw new IOException();
+        }
+    }
+}

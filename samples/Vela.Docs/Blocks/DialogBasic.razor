@@ -1,0 +1,21 @@
+<VButton OnClick="() => open = true">打开对话框</VButton>
+<VDialog Title="保存草稿？" @bind-Open="open">
+    <p>关闭编辑器后，可以在草稿箱中继续编辑。</p>
+    <div class="actions">
+        <VButton Variant="VVariant.Outline" autofocus OnClick="() => open = false">取消</VButton>
+        <VButton OnClick="Save">保存草稿</VButton>
+    </div>
+</VDialog>
+@if (saved)
+{
+    <p role="status">草稿已保存（演示）。</p>
+}
+
+@code {
+    private bool open, saved;
+    private void Save()
+    {
+        saved = true;
+        open = false;
+    }
+}

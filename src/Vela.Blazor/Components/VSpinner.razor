@@ -1,0 +1,9 @@
+<span @attributes="Attributes" class="v-spinner @Class" data-size="@Size" role="@(Label is null ? null : "status")"
+      aria-hidden="@(Label is null ? "true" : null)" aria-label="@Label"></span>
+
+@code {
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public VSize Size { get; set; } = VSize.Medium;
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+}

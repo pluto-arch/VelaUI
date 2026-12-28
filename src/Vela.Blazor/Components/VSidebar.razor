@@ -1,0 +1,31 @@
+<aside @attributes="Attributes" class="v-sidebar @Class" aria-label="@Title">
+    <VButton Variant="VVariant.Ghost" aria-controls="@id" aria-expanded="@(Expanded ? "true" : "false")" OnClick="Toggle">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.5">
+            <rect x="1.5" y="3" width="17" height="14" rx="2" /><path d="M7 3v14" />
+        </svg>
+        @Title
+    </VButton>
+    <div id="@id" hidden="@(!Expanded)">
+        @ChildContent
+        @if (Footer is not null) { <div data-part="footer">@Footer</div> }
+    </div>
+</aside>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public bool? Open { get; set; }
+    [Parameter] public EventCallback<bool?> OpenChanged { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public RenderFragment? Footer { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    private readonly string id = $"v-sidebar-{Guid.NewGuid():N}";
+    private bool expanded = true;
+    private bool Expanded => Open ?? expanded;
+    private Task Toggle()
+    {
+        expanded = !Expanded;
+        return OpenChanged.InvokeAsync(expanded);
+    }
+}

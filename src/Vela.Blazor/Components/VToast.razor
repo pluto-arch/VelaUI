@@ -1,0 +1,103 @@
+@implements IDisposable
+
+<div @attributes="Attributes" class="v-toasts @Class" aria-label="@Label" role="region" data-placement="@Placement">
+    @foreach (var item in messages)
+    {
+        <div @key="item" class="v-toast v-alert" data-tone="@item.Tone" role="@(item.Tone == VTone.Danger ? "alert" : "status")"
+             @onmouseenter="() => Pause(item, true)" @onmouseleave="() => Pause(item, false)"
+             @onfocusin="() => Focus(item, true)" @onfocusout="() => Focus(item, false)">
+            <span>@item.Text</span>
+            <button type="button" aria-label="@CloseLabel" data-part="close" @onclick="() => Remove(item)">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5">
+                    <path d="m4 4 8 8M12 4l-8 8"/>
+                </svg>
+            </button>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public VPlacement Placement { get; set; }
+    [Parameter] public int Duration { get; set; } = 4000;
+    [Parameter] public int MaxVisible { get; set; } = 3;
+    [Parameter] public string Label { get; set; } = "通知";
+    [Parameter] public string CloseLabel { get; set; } = "关闭通知";
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    private sealed class Notice(string text, VTone tone, int duration)
+    {
+        public string Text { get; } = text;
+        public VTone Tone { get; } = tone;
+        public int Duration { get; } = duration;
+        public bool Hovered, Focused;
+        public CancellationTokenSource? Timeout;
+    }
+
+    private readonly List<Notice> messages = [];
+    private bool disposed;
+
+    public Task ShowAsync(string message, VTone tone = VTone.Neutral, int? duration = null) =>
+        InvokeAsync(() =>
+        {
+            if (disposed || string.IsNullOrWhiteSpace(message)) return;
+            while (messages.Count >= Math.Max(1, MaxVisible)) Remove(messages[0]);
+            var notice = new Notice(message, tone, duration ?? Duration);
+            messages.Add(notice);
+            Schedule(notice);
+            StateHasChanged();
+        });
+
+    public Task ClearAsync() => InvokeAsync(() =>
+    {
+        if (disposed) return;
+        foreach (var item in messages) item.Timeout?.Cancel();
+        messages.Clear();
+        StateHasChanged();
+    });
+
+    private void Remove(Notice item)
+    {
+        item.Timeout?.Cancel();
+        messages.Remove(item);
+    }
+
+    private void Pause(Notice item, bool hovered)
+    {
+        item.Hovered = hovered;
+        Schedule(item);
+    }
+
+    private void Focus(Notice item, bool focused)
+    {
+        item.Focused = focused;
+        Schedule(item);
+    }
+
+    private void Schedule(Notice item)
+    {
+        item.Timeout?.Cancel();
+        if (item.Hovered || item.Focused || item.Duration <= 0 || !messages.Contains(item)) return;
+        _ = ExpireAsync(item);
+    }
+
+    private async Task ExpireAsync(Notice item)
+    {
+        using var timer = new CancellationTokenSource();
+        item.Timeout = timer;
+        try
+        {
+            await Task.Delay(item.Duration, timer.Token);
+            if (!disposed && !timer.IsCancellationRequested && messages.Remove(item)) StateHasChanged();
+        }
+        catch (OperationCanceledException) when (timer.IsCancellationRequested) { }
+        finally { if (item.Timeout == timer) item.Timeout = null; }
+    }
+
+    public void Dispose()
+    {
+        disposed = true;
+        foreach (var item in messages) item.Timeout?.Cancel();
+        messages.Clear();
+    }
+}

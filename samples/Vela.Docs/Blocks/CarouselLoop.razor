@@ -1,0 +1,7 @@
+<VCarousel Items="@steps" Label="操作步骤" Loop @bind-Index="index">
+    <VItem Title="@context" Description="@($"第 {index + 1} 步")" />
+</VCarousel>
+@code {
+    int? index = 0;
+    string[] steps = ["创建", "邀请", "协作"];
+}

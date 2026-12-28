@@ -1,0 +1,14 @@
+@inherits VInputBase<bool>
+
+<input @attributes="AdditionalAttributes" id="@InputId" name="@NameAttributeValue" type="checkbox"
+       value="true" role="switch" class="v-switch @CssClass" data-size="@Size"
+       aria-invalid="@Invalid" aria-describedby="@DescribedBy" @bind="CurrentValue" />
+@if (Message is not null)
+{
+    <span id="@(InputId + "-error")" data-part="error" role="alert">@Message</span>
+}
+
+@code {
+    protected override bool TryParseValueFromString(string? value, out bool result, out string validationErrorMessage)
+        => throw new NotSupportedException("VSwitch binds to a Boolean.");
+}

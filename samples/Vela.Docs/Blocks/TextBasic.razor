@@ -1,0 +1,8 @@
+<VField Label="显示名称" Hint="输入后按 Tab 离开输入框。">
+    <VTextInput @bind-Value="name" placeholder="输入名称" maxlength="24" autocomplete="nickname" />
+</VField>
+<p>你好，@(string.IsNullOrWhiteSpace(name) ? "访客" : name)。</p>
+
+@code {
+    private string? name;
+}

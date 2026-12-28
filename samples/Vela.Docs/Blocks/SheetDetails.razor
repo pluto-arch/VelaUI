@@ -1,0 +1,5 @@
+<VButton OnClick="() => open = true">工作区信息</VButton>
+<VSheet Start Title="团队" @bind-Open="open">
+    <VItem Title="Vela" Description="3 位成员 · 12 个项目" />
+</VSheet>
+@code { bool open; }
