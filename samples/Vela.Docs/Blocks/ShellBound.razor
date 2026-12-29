@@ -1,25 +1,18 @@
-<VAppShell Title="@section" @ref="shell" @bind-Collapsed="collapsed" NavigationLabel="切换分区">
+<VAppShell Title="@selected.Label" @bind-Collapsed="collapsed" NavigationLabel="切换分区">
     <Brand><strong>Studio</strong></Brand>
     <Navigation>
-        @foreach (var name in new[] { "收件箱", "已归档" })
-        {
-            <VButton Variant="@(section == name ? VVariant.Secondary : VVariant.Ghost)"
-                     OnClick="() => Switch(name)">@name</VButton>
-        }
+        <VNavigationMenu Items="mail" Current="@selected.Href" OnSelect="item => selected = item" />
     </Navigation>
     <Footer><VBadge>个人空间</VBadge></Footer>
     <ChildContent>
-        <VCard>当前分区 · @section</VCard>
+        <VCard>当前分区 · @selected.Label</VCard>
     </ChildContent>
 </VAppShell>
 @code {
-    VAppShell? shell;
     bool? collapsed = false;
-    string section = "收件箱";
-
-    void Switch(string name)
-    {
-        section = name;
-        shell?.CloseNavigation();
-    }
+    static readonly VLink[] mail = [
+        new("收件箱", "inbox") { Icon = VNavIcons.Inbox },
+        new("已归档", "archive") { Icon = VNavIcons.Folder }
+    ];
+    VLink selected = mail[0];
 }

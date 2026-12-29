@@ -59,7 +59,7 @@
 | `Text` | `string` | 必填 | 纯文本说明，不能包含交互内容。 |
 | `Placement` | `VPlacement` | Top | 默认显示在上方，可设 Bottom，空间不足时翻转。 |
 | `Delay` | `int` | 300 | 悬停延迟毫秒数，零表示立即显示。键盘聚焦不等待。 |
-| `ChildContent` | `RenderFragment` | 必填 | 单个可聚焦的触发元素。 |
+| `ChildContent` | `RenderFragment?` | 必填 | 单个可聚焦的触发元素。 |
 | `Class` | `string?` | 空 | 追加到根元素的类名。其他未匹配的属性透传到根元素。 |
 
 ## 渲染与交互

@@ -2,24 +2,24 @@
 @inject IJSRuntime JS
 
 <div class="page-title">
-    <div><h1>Playground</h1><p>运行组件示例，或编辑静态片段并实时预览。</p></div>
+    <div><h1>Playground</h1><p>@L("运行组件示例，或编辑静态片段并实时预览。", "Run component examples or edit static snippets with live previews.")</p></div>
     @ChildContent
 </div>
 <div class="play-nav">
     <div class="segmented">
-        <button aria-pressed="@Pressed(!editing)" @onclick="() => editing = false"><Icon Name="grid"/>示例库</button>
-        <button aria-pressed="@Pressed(editing)" @onclick="() => editing = true"><Icon Name="code"/>编辑片段</button>
+        <button aria-pressed="@Pressed(!editing)" @onclick="() => editing = false"><Icon Name="grid"/>@L("示例库", "Examples")</button>
+        <button aria-pressed="@Pressed(editing)" @onclick="() => editing = true"><Icon Name="code"/>@L("编辑片段", "Edit snippet")</button>
     </div>
     <div class="wrap">
-        <button class="plain-tool" aria-pressed="@Pressed(narrow)" @onclick="() => narrow = !narrow">窄屏</button>
-        <button class="plain-tool" @onclick="Reset"><Icon Name="reset"/>重置</button>
-        <a class="text-link" href="@(editing ? "components?name=" + starter : Current.Url + "#" + demo.Type.Name)">组件文档 <Icon Name="arrow"/></a>
+        <button class="plain-tool" aria-pressed="@Pressed(narrow)" @onclick="() => narrow = !narrow">@L("窄屏", "Narrow")</button>
+        <button class="plain-tool" @onclick="Reset"><Icon Name="reset"/>@L("重置", "Reset")</button>
+        <a class="text-link" href="@(editing ? "components?name=" + starter : Current.Url + "#" + demo.Type.Name)">@L("组件文档", "Component docs") <Icon Name="arrow"/></a>
     </div>
 </div>
 <div class="play-select">
     @if (editing)
     {
-        <label>起始片段
+        <label>@L("起始片段", "Starter snippet")
             <select class="v-select" value="@starter" @onchange="e => Load(e.Value!.ToString()!)">
                 @foreach (var tag in FragmentPreview.Tags.Keys)
                 {
@@ -27,13 +27,13 @@
                 }
             </select>
         </label>
-        <span>支持 @FragmentPreview.Tags.Count 个标签，属性值请使用引号。切换起始片段会替换编辑内容。</span>
+        <span>@L("支持", "Supports") @FragmentPreview.Tags.Count @L("个标签，属性值请使用引号。切换起始片段会替换编辑内容。", "tags. Quote attribute values. Choosing a starter replaces the editor content.")</span>
     }
     else
     {
-        <label>组件
+        <label>@L("组件", "Components")
             <select class="v-select" value="@Current.Name" @onchange="SelectGuide">
-                @foreach (var group in Library.All.GroupBy(x => x.Group))
+                @foreach (var group in DocsLanguage.Guides.GroupBy(x => x.Group))
                 {
                     <optgroup label="@group.Key">
                         @foreach (var guide in group) { <option value="@guide.Name">@guide.Name · @guide.Title</option> }
@@ -41,7 +41,7 @@
                 }
             </select>
         </label>
-        <label>运行示例
+        <label>@L("运行示例", "Run example")
             <select class="v-select" value="@demo.Type.Name" @onchange="SelectExample">
                 @foreach (var item in Current.Examples) { <option value="@item.Type.Name">@item.Title</option> }
             </select>
@@ -51,7 +51,7 @@
 </div>
 <div class="play-work" data-edit="@Pressed(editing)">
     <div class="play-pane">
-        <div class="pane-label"><span><i></i> 实时预览</span><small>@(narrow ? "最大宽度 390 px" : "自适应")</small></div>
+        <div class="pane-label"><span><i></i> @L("实时预览", "Live preview")</span><small>@(narrow ? L("最大宽度 390 px", "Max width 390 px") : L("自适应", "Responsive"))</small></div>
         <div class="live">
             <div class="play-canvas" data-narrow="@Pressed(narrow)">
                 @if (editing) { @preview }
@@ -63,10 +63,10 @@
     <div class="play-pane">
         @if (editing)
         {
-            <div class="pane-label"><span>片段编辑器</span><button class="plain-tool" @onclick="Copy"><Icon Name="copy"/>@copyLabel</button></div>
-            <textarea aria-label="编辑组件片段" maxlength="6000" spellcheck="false" @bind="text" @bind:event="oninput" @bind:after="RenderPreview"></textarea>
-            @if (error is null) { <small role="status">预览已更新 · @text.Length / 6000</small> }
-            else { <div role="alert">@error 已保留上次有效预览。</div> }
+            <div class="pane-label"><span>@L("片段编辑器", "Snippet editor")</span><button class="plain-tool" @onclick="Copy"><Icon Name="copy"/>@copyLabel</button></div>
+            <textarea aria-label="@L("编辑组件片段", "Edit component snippet")" maxlength="6000" spellcheck="false" @bind="text" @bind:event="oninput" @bind:after="RenderPreview"></textarea>
+            @if (error is null) { <small role="status">@L("预览已更新 ·", "Preview updated ·") @text.Length / 6000</small> }
+            else { <div role="alert">@error @L("已保留上次有效预览。", "Showing the last valid preview.")</div> }
         }
         else
         {
@@ -77,8 +77,8 @@
 @if (editing)
 {
     <details class="play-help">
-        <summary>支持的组件和参数</summary>
-        <p>使用成对标签或自闭合标签。仅支持常量，不能运行事件、表达式或任意 HTML。VCard 可使用示例布局类 stack 或 wrap。</p>
+        <summary>@L("支持的组件和参数", "Supported components and parameters")</summary>
+        <p>@L("使用成对标签或自闭合标签。仅支持常量，不能运行事件、表达式或任意 HTML。VCard 可使用示例布局类 stack 或 wrap。", "Use paired or self-closing tags with literal values. Events, expressions and arbitrary HTML are disabled. VCard supports the stack and wrap layout classes.")</p>
         @foreach (var (name, spec) in FragmentPreview.Tags)
         {
             <div><a class="text-link" href="@("components?name=" + name)">@name</a>
@@ -88,7 +88,7 @@
     </details>
 }
 <details class="play-help">
-    <summary>接入项目所需的命名空间和示例样式</summary>
+    <summary>@L("接入项目所需的命名空间和示例样式", "Namespaces and example styles")</summary>
     <Code Text="@GuidePage.Imports" />
     <Code Language="CSS" Text="@Library.Layout" />
 </details>
@@ -100,7 +100,7 @@
     private Demo demo = default!;
     private bool narrow, editing;
     private int revision;
-    private string text = "", starter = "VCard", copyLabel = "复制片段", shareLabel = "复制示例链接";
+    private string text = "", starter = "VCard", copyLabel = L("复制片段", "Copy snippet"), shareLabel = L("复制示例链接", "Copy example link");
     private RenderFragment? preview;
     private string? error;
     private static string Pressed(bool value) => value ? "true" : "false";
@@ -120,9 +120,9 @@
 
     private void RenderPreview()
     {
-        copyLabel = "复制片段";
+        copyLabel = L("复制片段", "Copy snippet");
         try { preview = FragmentPreview.Parse(text); error = null; }
-        catch (System.Xml.XmlException ex) { error = $"第 {ex.LineNumber} 行格式有误，请检查引号和闭合标签。"; }
+        catch (System.Xml.XmlException ex) { error = L($"第 {ex.LineNumber} 行格式有误，请检查引号和闭合标签。", $"Line {ex.LineNumber} has invalid markup. Check quotes and closing tags."); }
         catch (FormatException ex) { error = ex.Message; }
     }
 
@@ -136,14 +136,14 @@
 
     private async Task Copy()
     {
-        try { await JS.InvokeVoidAsync("velaDemo.copy", text); copyLabel = "已复制"; }
-        catch (JSException) { copyLabel = "请手动复制"; }
+        try { await JS.InvokeVoidAsync("velaDemo.copy", text); copyLabel = L("已复制", "Copied"); }
+        catch (JSException) { copyLabel = L("请手动复制", "Copy manually"); }
     }
 
     private async Task Share()
     {
         var url = Navigation.ToAbsoluteUri($"playground?name={Current.Name}&example={demo.Type.Name}");
-        try { await JS.InvokeVoidAsync("velaDemo.copy", url.AbsoluteUri); shareLabel = "链接已复制"; }
-        catch (JSException) { shareLabel = "请复制地址栏链接"; }
+        try { await JS.InvokeVoidAsync("velaDemo.copy", url.AbsoluteUri); shareLabel = L("链接已复制", "Link copied"); }
+        catch (JSException) { shareLabel = L("请复制地址栏链接", "Copy the address bar URL"); }
     }
 }

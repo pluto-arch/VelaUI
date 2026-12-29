@@ -1,3 +1,4 @@
+@inherits VLocalizedComponent
 <details @attributes="Attributes" class="v-tool @Class" data-state="@State" open="@Open">
     <summary data-part="trigger" @onclick="Toggle" @onclick:preventDefault="OpenChanged.HasDelegate">
         <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
@@ -5,16 +6,16 @@
         </svg>
         <strong>@Name</strong>
         @if (State == VRunState.Running) { <VSpinner Size="VSize.Small" /> }
-        <span data-part="state">@State.Label()</span>
+        <span data-part="state">@State.Label(Locale)</span>
     </summary>
     <div data-part="content">
-        @if (Input is not null) { <div>输入<pre>@Input</pre></div> }
-        @if (Output is not null) { <div>输出<pre>@Output</pre></div> }
+        @if (Input is not null) { <div>@Locale.Input<pre>@Input</pre></div> }
+        @if (Output is not null) { <div>@Locale.Output<pre>@Output</pre></div> }
         @if (State == VRunState.Failed && Error is not null) { <div data-part="error">@Error</div> }
         @ChildContent
         @if (State == VRunState.Failed && OnRetry.HasDelegate)
         {
-            <VButton Size="VSize.Small" Variant="VVariant.Outline" Loading="@retrying" OnClick="Retry">重试</VButton>
+            <VButton Size="VSize.Small" Variant="VVariant.Outline" Loading="@retrying" OnClick="Retry">@Locale.Retry</VButton>
         }
     </div>
 </details>

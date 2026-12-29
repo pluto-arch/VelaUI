@@ -12,6 +12,10 @@
             </svg>
             <strong class="vb-brand">Vela Agent</strong>
         </Brand>
+        <CollapsedBrand><strong class="vb-brand">V</strong></CollapsedBrand>
+        <CollapsedNavigation>
+            <VNavigationMenu Items="@Conversations" Current="@Current.Item.Id" OnSelect="item => Switch(item.Href)" />
+        </CollapsedNavigation>
         <Navigation>
             <VConversation Items="@(sessions.Select(s => s.Item).ToArray())" Value="@Current.Item.Id"
                            ValueChanged="Switch" OnCreate="Create" OnRename="Rename" />
@@ -144,6 +148,10 @@
     private readonly VOption[] suggestions = [
         new("提取下周待办事项", "提取待办"), new("整理一份项目周报", "生成周报"), new("起草一封团队邮件", "起草邮件")
     ];
+    private VLink[] Conversations => [
+        new("会话") { Icon = VNavIcons.Chat, Children = sessions.Select(s => new VLink(s.Item.Title, s.Item.Id)).ToArray() }
+    ];
+
     private readonly List<Session> sessions = [
         new(new("weekly", "项目周报", "今天")), new(new("notes", "团队会议纪要", "今天")),
         new(new("draft", "新版本发布计划", "昨天"))
@@ -275,8 +283,8 @@
 
     public static async IAsyncEnumerable<string> Simulate(string model, string prompt, [EnumeratorCancellation] CancellationToken token)
     {
-        var answer = prompt.Contains("邮件") ? "# 团队邮件\n\n大家好，本周迭代已完成。请在周三前提交体验反馈。"
-            : prompt.Contains("待办") ? "# 下周待办\n\n- 汇总用户反馈\n- 复测移动端布局\n- 整理发布说明"
+        var answer = prompt.Contains("邮件", StringComparison.OrdinalIgnoreCase) ? "# 团队邮件\n\n大家好，本周迭代已完成。请在周三前提交体验反馈。"
+            : prompt.Contains("待办", StringComparison.OrdinalIgnoreCase) ? "# 下周待办\n\n- 汇总用户反馈\n- 复测移动端布局\n- 整理发布说明"
             : "# 项目周报\n\n本周已完成组件开发和示例验证。";
         if (model == "atlas") answer += "\n\n## 后续安排\n\n周五评审结果，确认下一轮优先级。";
         const string separator = "\n\n附件内容\n";

@@ -1,0 +1,11 @@
+<VField Label="配送地区">
+    <VCascader Items="regions" @bind-Value="code" />
+</VField>
+<p>区县编号 · @(code ?? "尚未选完")</p>
+@code {
+    private string? code = "330106";
+    private readonly VTreeNode[] regions = [
+        new("33", "浙江", [new("3301", "杭州", [new("330106", "西湖区"), new("330108", "滨江区")])]),
+        new("32", "江苏", [new("3201", "南京", [new("320102", "玄武区")])])
+    ];
+}

@@ -53,7 +53,7 @@
 | `OnRetry` | `EventCallback` | 空 | 由宿主发起重试并更新 State。 |
 | `Open` | `bool` | false | 原生 details 的初始状态，可用 @bind-Open 交给父级控制。 |
 | `OpenChanged` | `EventCallback<bool>` | 空 | 使用 @bind-Open 时由 Razor 生成，手动处理时需更新父组件的值。 |
-| `ChildContent` | `RenderFragment` | 空 | 放在开始和结束标签之间的内容。 |
+| `ChildContent` | `RenderFragment?` | 空 | 放在开始和结束标签之间的内容。 |
 | `Class` | `string?` | 空 | 追加到根元素的类名。其他未匹配的属性透传到根元素。 |
 
 ## 渲染与交互

@@ -1,0 +1,31 @@
+@implements IAsyncDisposable
+@inject IServiceProvider Services
+
+<div @ref="root" class="v-nav-flyout" data-side="@Side.ToString()">
+    @Trigger(id)
+    <div class="v-floating v-nav-panel" id="@id" popover="auto" aria-hidden="@(Hint ? "true" : null)" data-hint="@Hint.ToString()">
+        @ChildContent
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public RenderFragment<string> Trigger { get; set; } = default!;
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public bool Side { get; set; }
+    [Parameter] public bool Hint { get; set; }
+    [Parameter] public string? Location { get; set; }
+
+    private readonly string id = $"v-nav-{Guid.NewGuid():N}";
+    private readonly ElementBinding binding = new();
+    private ElementReference root;
+    private string? previous;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) await binding.AttachAsync(Services, root, "navigation");
+        else if (previous != Location) await binding.CloseAsync();
+        previous = Location;
+    }
+
+    public ValueTask DisposeAsync() => binding.DisposeAsync();
+}

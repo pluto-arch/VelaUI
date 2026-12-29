@@ -1,0 +1,11 @@
+<VDataGrid TItem="Release" Caption="发布清单" Items="items" Columns="columns" RowKey="r => r.Name"
+           PageSize="3" MultiSort ColumnPicker Exportable ExportName="releases.csv" Dense />
+@code {
+    private sealed record Release(string Name, string Team, int Count);
+    private readonly Release[] items = [
+        new("Vela","平台",8), new("Delta","数据",5), new("Atlas","平台",3), new("Edge","数据",9)
+    ];
+    private readonly VGridColumn<Release>[] columns = [
+        new("team","团队",r => r.Team), new("count","任务量",r => r.Count), new("name","项目名",r => r.Name)
+    ];
+}

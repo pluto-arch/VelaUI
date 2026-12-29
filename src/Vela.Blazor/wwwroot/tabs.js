@@ -1,7 +1,7 @@
 // The listener belongs to the list node. No global listener or .NET reference survives its removal.
 export function attach(list) {
     if (!list?.isConnected) return;
-    list.onkeydown = event => {
+    const navigate = event => {
         if (event.altKey || event.metaKey || event.ctrlKey) return;
         const key = event.key;
         if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(key)) return;
@@ -16,4 +16,6 @@ export function attach(list) {
         target.focus();
         target.click();
     };
+    list.addEventListener('keydown', navigate);
+    return {dispose: () => list.removeEventListener('keydown', navigate)};
 }

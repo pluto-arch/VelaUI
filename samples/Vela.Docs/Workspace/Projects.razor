@@ -1,0 +1,17 @@
+@page "/workspace/projects"
+<PageTitle>@L("全部项目 · Vela Studio", "All projects · Vela Studio")</PageTitle>
+<h1 tabindex="-1">@L("全部项目", "All projects")</h1>
+<p>@L("选择项目查看详情，或折叠侧栏后将鼠标移到文件夹图标上。", "Select a project for details or collapse the sidebar and hover over the folder.")</p>
+<div class="route-cards">
+    @foreach (var project in Project.All)
+    {
+        <a href="@($"workspace/projects/{project.Id}")" aria-label="@project.Name">
+            <VCard Class="vb-stack">
+                <div class="vb-row"><h2>@project.Name</h2><VAvatar Name="@project.Owner" Size="VSize.Small" /></div>
+                <p>@project.Summary</p>
+                <div class="vb-row"><small>@project.Owner</small><small>@project.Progress%</small></div>
+                <VProgress Label="@project.Name" Value="@project.Progress" />
+            </VCard>
+        </a>
+    }
+</div>

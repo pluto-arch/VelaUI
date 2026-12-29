@@ -1,0 +1,11 @@
+<VField Label="归属部门">
+    <VTreeSelect Items="departments" @bind-Value="department" LeafOnly />
+</VField>
+<p>部门编号 · @(department ?? "未选择")</p>
+@code {
+    private string? department = "ux";
+    private readonly VTreeNode[] departments = [
+        new("product","产品中心",[new("ux","设计组"),new("dev","开发组")]),
+        new("help","客户支持"), new("ops","运维组", Disabled:true)
+    ];
+}

@@ -55,7 +55,7 @@
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `Items` | `IReadOnlyList<VAgentStep>` | 必填 | VAgentStep(Id, Title, State, Detail, RequiresApproval)。Id 唯一非空，State 使用 VRunState，后两项可省略。 |
-| `Title` | `string` | 任务进度 | 标题，右侧显示完成数和总数。 |
+| `Title` | `string?` | 跟随语言（任务进度） | 标题，右侧显示完成数和总数。 |
 | `OnDecision` | `EventCallback<VAgentDecision>` | 空 | 接收 StepId、Approved，省略时隐藏批准和拒绝按钮。 |
 | `OnRetry` | `EventCallback<string>` | 空 | 接收失败的步骤 Id。 |
 | `Disabled` | `bool` | false | 禁用操作。 |

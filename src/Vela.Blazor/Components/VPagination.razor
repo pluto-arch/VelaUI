@@ -1,6 +1,7 @@
-<nav @attributes="Attributes" aria-label="@Label" class="v-pagination @Class">
+@inherits VLocalizedComponent
+<nav @attributes="Attributes" aria-label="@(Label ?? Locale.Pagination)" class="v-pagination @Class">
     <VButton Variant="VVariant.Outline" Size="@Size" Disabled="@(Disabled || Current <= 1)"
-             aria-label="@PreviousLabel" OnClick="() => Go(Current - 1)">
+             aria-label="@(PreviousLabel ?? Locale.PreviousPage)" OnClick="() => Go(Current - 1)">
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3 5 8l5 5"/></svg>
     </VButton>
     @foreach (var number in Numbers())
@@ -18,7 +19,7 @@
     }
     <span data-part="compact" aria-live="polite">@Current / @Pages</span>
     <VButton Variant="VVariant.Outline" Size="@Size" Disabled="@(Disabled || Current >= Pages)"
-             aria-label="@NextLabel" OnClick="() => Go(Current + 1)">
+             aria-label="@(NextLabel ?? Locale.NextPage)" OnClick="() => Go(Current + 1)">
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m6 3 5 5-5 5"/></svg>
     </VButton>
 </nav>
@@ -30,9 +31,9 @@
     [Parameter] public EventCallback<int> PageChanged { get; set; }
     [Parameter] public VSize Size { get; set; } = VSize.Medium;
     [Parameter] public bool Disabled { get; set; }
-    [Parameter] public string Label { get; set; } = "分页";
-    [Parameter] public string PreviousLabel { get; set; } = "上一页";
-    [Parameter] public string NextLabel { get; set; } = "下一页";
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public string? PreviousLabel { get; set; }
+    [Parameter] public string? NextLabel { get; set; }
     [Parameter] public string? Class { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
 

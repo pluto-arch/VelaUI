@@ -1,9 +1,10 @@
-<section @attributes="Attributes" class="v-chat @Class" aria-label="@Label">
+@inherits VLocalizedComponent
+<section @attributes="Attributes" class="v-chat @Class" aria-label="@(Label ?? Locale.Chat)">
     @if (Header is not null)
     {
         <div data-part="header">@Header</div>
     }
-    <VMessageScroller Label="@Label" MaxHeight="@MaxHeight" JumpText="@JumpText">
+    <VMessageScroller Label="@(Label ?? Locale.Chat)" MaxHeight="@MaxHeight" JumpText="@(JumpText ?? Locale.Jump)">
         @if (Empty || ChildContent is null) { @EmptyContent }
         else { @ChildContent }
     </VMessageScroller>
@@ -15,9 +16,9 @@
 </section>
 
 @code {
-    [Parameter] public string Label { get; set; } = "对话记录";
+    [Parameter] public string? Label { get; set; }
     [Parameter] public int MaxHeight { get; set; } = 420;
-    [Parameter] public string JumpText { get; set; } = "回到最新";
+    [Parameter] public string? JumpText { get; set; }
     [Parameter] public RenderFragment? Header { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
     [Parameter] public bool Empty { get; set; }

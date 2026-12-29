@@ -1,0 +1,21 @@
+<VTable TItem="Member" Items="Rows" Caption="@Caption" ColumnCount="4" RowKey="m => m.Id" Dense="@Store.Options.Dense">
+    <Header>
+        <th scope="col">成员</th><th scope="col">角色</th><th scope="col">状态</th><th scope="col">加入日期</th>
+    </Header>
+    <RowTemplate Context="m">
+        <td><a class="person" href="@($"members/{m.Id}")" aria-label="@m.Name">
+            <VAvatar Name="@m.Name" Size="VSize.Small" Class="@($"avatar-{m.Id % 4}")" />
+            <div><strong>@m.Name</strong><small>@m.Email</small></div>
+        </a></td>
+        <td>@m.Role</td>
+        <td><VBadge Tone="@(m.Enabled ? VTone.Success : VTone.Neutral)">@(m.Enabled ? "启用" : "停用")</VBadge></td>
+        <td>@m.Joined.ToString("yyyy-MM-dd")</td>
+    </RowTemplate>
+    <EmptyContent>暂无符合条件的成员</EmptyContent>
+</VTable>
+
+@code {
+    [CascadingParameter] private Team Store { get; set; } = default!;
+    [Parameter, EditorRequired] public IEnumerable<Member> Rows { get; set; } = [];
+    [Parameter] public string Caption { get; set; } = "成员列表";
+}

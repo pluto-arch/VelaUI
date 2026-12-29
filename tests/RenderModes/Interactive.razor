@@ -1,0 +1,15 @@
+@page "/server"
+@page "/wasm"
+@page "/auto"
+@inject NavigationManager Navigation
+
+<Probe @rendermode="Mode" />
+
+@code {
+    private IComponentRenderMode Mode => Navigation.ToAbsoluteUri(Navigation.Uri).AbsolutePath.Trim('/') switch
+    {
+        "wasm" => InteractiveWebAssembly,
+        "auto" => InteractiveAuto,
+        _ => InteractiveServer
+    };
+}

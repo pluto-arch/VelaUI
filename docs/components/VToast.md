@@ -57,8 +57,8 @@
 | `Duration` | `int` | 4000 | 显示时长，单位为毫秒。小于等于零时仅手动关闭。 |
 | `MaxVisible` | `int` | 3 | 新增时超过上限会移除最早的通知，最小值为 1。 |
 | `Placement` | `VPlacement` | Bottom | 在行末靠下显示，Top 改为靠上。 |
-| `Label` | `string` | 通知 | 通知区域的可访问名称。 |
-| `CloseLabel` | `string` | 关闭通知 | 关闭按钮的可访问名称。 |
+| `Label` | `string?` | 跟随语言（通知） | 通知区域的可访问名称。 |
+| `CloseLabel` | `string?` | 跟随语言（关闭通知） | 关闭按钮的可访问名称。 |
 | `Class` | `string?` | 空 | 追加到根元素的类名。其他未匹配的属性透传到根元素。 |
 
 ## 渲染与交互

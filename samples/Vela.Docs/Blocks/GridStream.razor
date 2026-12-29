@@ -1,0 +1,30 @@
+<div class="stack">
+    <VDataGrid TItem="int" @ref="grid" Caption="远程流水" Columns="columns" RowKey="i => i.ToString()"
+               WindowProvider="Fetch" VirtualHeight="264" RowHeight="44" SearchLabel="按流水号精确查询" />
+    <div><VButton Size="VSize.Small" Variant="VVariant.Outline" OnClick="Fail">模拟窗口失败</VButton></div>
+</div>
+@code {
+    private VDataGrid<int>? grid;
+    private bool fail;
+    private readonly VGridColumn<int>[] columns = [
+        new("id","流水号",n => n), new("region","机房",n => $"Zone {n % 4 + 1}", Sortable:false)
+    ];
+
+    private async Task Fail() { fail = true; await grid!.RefreshAsync(); }
+
+    private async Task<VGridResult<int>> Fetch(VGridWindow q, CancellationToken token)
+    {
+        await Task.Delay(120, token);
+        if (fail) { fail = false; throw new InvalidOperationException(); }
+        const int total = 100000;
+        if (q.Search.Length > 0)
+        {
+            if (!int.TryParse(q.Search, out var id) || id is < 1 or > total) return new([], 0);
+            return new(q.StartIndex == 0 && q.Count > 0 ? [id] : [], 1);
+        }
+        var desc = q.Sorts.FirstOrDefault()?.Descending == true;
+        var count = Math.Clamp(total - q.StartIndex, 0, q.Count);
+        var rows = Enumerable.Range(q.StartIndex, count).Select(i => desc ? total - i : i + 1);
+        return new(rows.ToArray(), total);
+    }
+}

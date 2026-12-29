@@ -44,7 +44,7 @@ public static partial class Library
                     new("Duration", "int", "4000", "显示时长，单位为毫秒。小于等于零时仅手动关闭。"),
                     new("MaxVisible", "int", "3", "新增时超过上限会移除最早的通知，最小值为 1。"),
                     new("Placement", "VPlacement", "Bottom", "在行末靠下显示，Top 改为靠上。"),
-                    new("Label", "string", "通知", "通知区域的可访问名称。"), new("CloseLabel", "string", "关闭通知", "关闭按钮的可访问名称。"), Class
+                    new("Label", "string?", "跟随语言（通知）", "通知区域的可访问名称。"), new("CloseLabel", "string?", "跟随语言（关闭通知）", "关闭按钮的可访问名称。"), Class
                 ],
                 new("操作反馈", typeof(ToastBasic), "点击按钮查看成功或失败反馈。提示在 3 秒后自动关闭。"),
                 new("手动清除", typeof(ToastPersistent), "连续添加 3 次，右上方只保留最近 2 条。")),
@@ -53,16 +53,19 @@ public static partial class Library
                 "用 VField 提供标签。输入关键字后按上下键移动，Enter 选中，Esc 或失焦恢复当前选择。输入文本本身不会提交为新值。设置绑定值为 null 可清空。控件使用隐藏字段提交选项值，文本框不重复提交。适合规模有限的本地列表。",
                 [
                     new("Items", "IReadOnlyList<VOption>", "必填", "传入 VOption(Value, Label, Disabled)。Value 为唯一字符串，按 Label 匹配，Disabled 默认 false。"),
-                    .. Input("string?", "null"), new("Placeholder", "string", "搜索或选择", "无选中项时的输入提示。"),
-                    new("EmptyText", "string", "没有匹配项", "没有结果时的说明。"), disabled
+                    .. Input("string?", "null"), new("Placeholder", "string?", "跟随语言（搜索或选择）", "无选中项时的输入提示。"),
+                    new("EmptyText", "string?", "跟随语言（没有匹配项）", "没有结果时的说明。"), disabled
                 ],
                 new("搜索并选择", typeof(ComboBasic), "输入“广”并按回车，查看绑定的区域代码。北京是禁用项。"),
                 new("表单验证", typeof(ComboForm), "先尝试空提交，再输入 lin，从候选列表中选择负责人。")),
             new("VTable", "表格", "数据与选择", "用强类型行模板呈现列表，保留原生表头和单元格语义。", Native,
-                "Header 中写 th，RowTemplate 中写 th 或 td，组件负责生成 tr。表格容器支持横向滚动。行键须唯一、稳定。排序和分页由调用方控制，空数据使用空集合。",
+                "Header 中写 th，RowTemplate 中写 th 或 td，组件负责生成 tr。表格容器支持横向滚动。行键须唯一、稳定。排序和分页由调用方控制，空数据使用空集合。设置 VirtualHeight 后使用固定高度窗口，交互时按需渲染，静态 SSR 仅输出首批行。建议传数组或列表。",
                 [
                     new("TItem", "泛型参数", "自动推断", "对应一行的数据类型。"), new("Items", "IEnumerable<TItem>", "必填", "当前要渲染的行集合。"),
                     new("Caption", "string", "必填", "供辅助技术读取的表格标题。"),
+                    new("WindowProvider","ItemsProviderDelegate<TItem>?","空","远程虚拟窗口，配合空 Items 和 VirtualHeight。按 StartIndex、Count 取数，静态 SSR 显示空内容。"),
+                    new("VirtualHeight", "int?", "空", "虚拟窗口高度，单位为像素，至少容纳一行。"),
+                    new("RowHeight", "int", "48", "虚拟行的像素高度，应能容纳最高手动模板。"),
                     new("ColumnCount", "int", "必填", "正整数，空状态横跨的列数。"),
                     new("Header", "RenderFragment", "必填", "单行表头模板，建议为列标题设置 scope=col。"),
                     new("RowTemplate", "RenderFragment<TItem>", "必填", "通过 Context 访问当前行。"),
@@ -71,7 +74,9 @@ public static partial class Library
                     new("Striped", "bool", "false", "交替行底色。"), new("Dense", "bool", "false", "缩小单元格内边距。"), Class
                 ],
                 new("项目状态", typeof(TableBasic), "在行模板内组合 VBadge，显示不同项目状态。"),
-                new("空状态与密度", typeof(TableEmpty), "关闭仅看未完成任务，查看紧凑的条纹表格。"), members),
+                new("空状态与密度", typeof(TableEmpty), "关闭仅看未完成任务，查看紧凑的条纹表格。"), members,
+                new("固定行高窗口", typeof(TableWindow), "滚动查看 2,000 条请求。表头固定，浏览器只挂载可见行及邻近行。"),
+                new("远程窗口", typeof(TableRemote), "按需读取 5,000 行。通过请求附带的取消令牌终止旧操作。")),
             new("VPagination", "分页", "数据与选择", "根据记录总数显示页码，应用决定如何切片或请求下一页数据。",
                 "翻页回调需要交互模式。静态站点跳转请使用真实分页链接。",
                 "使用 @bind-Page 保存页码。客户端先排序后切片，服务端可处理 PageChanged 重新查询。页码从 1 开始，筛选或改变每页数量后由调用方重置。记录数为零时禁用翻页。窄容器只展示上页、当前进度与下页。",
@@ -80,9 +85,9 @@ public static partial class Library
                     new("Page", "int", "1", "当前页，越界时限制显示范围，不自动改写外部变量。"),
                     new("PageChanged", "EventCallback<int>", "空", "请求切换时返回新页码，由调用方更新 Page。"),
                     Size, disabled with { Description = "禁用所有分页按钮。" },
-                    new("Label", "string", "分页", "导航区域名称，同页使用多组时应区分。"),
-                    new("PreviousLabel", "string", "上一页", "向前翻页按钮名称。"),
-                    new("NextLabel", "string", "下一页", "向后翻页按钮名称。"), Class
+                    new("Label", "string?", "跟随语言（分页）", "导航区域名称，同页使用多组时应区分。"),
+                    new("PreviousLabel", "string?", "跟随语言（上一页）", "向前翻页按钮名称。"),
+                    new("NextLabel", "string?", "跟随语言（下一页）", "向后翻页按钮名称。"), Class
                 ],
                 new("长列表导航", typeof(PaginationBasic), "只呈现首尾和相邻页码，点击页码或箭头更改当前页。"), members)
         ];

@@ -41,7 +41,7 @@
 | --- | --- | --- | --- |
 | `For` | `string` | 必填 | 目标控件的 id。 |
 | `Required` | `bool` | false | 显示必填标记。 |
-| `ChildContent` | `RenderFragment` | 空 | 放在开始和结束标签之间的内容。 |
+| `ChildContent` | `RenderFragment?` | 空 | 放在开始和结束标签之间的内容。 |
 | `Class` | `string?` | 空 | 追加到根元素的类名。其他未匹配的属性透传到根元素。 |
 
 ## 渲染与交互

@@ -1,0 +1,77 @@
+@inherits LayoutComponentBase
+@implements IDisposable
+@using Microsoft.Extensions.Caching.Memory
+@inject IMemoryCache Cache
+
+@if (team is not null)
+{
+    <div data-vela-theme="@team.Theme">
+        <VAppShell Title="Vela Admin" Class="admin" Items="links" ShowBreadcrumbs
+                   CurrentLabel="@Detail" @bind-Collapsed="team.Collapsed">
+            <Brand><a class="brand" href="./"><Sail />@team.Options.Name</a></Brand>
+            <CollapsedBrand><a href="./" aria-label="@team.Options.Name"><Sail /></a></CollapsedBrand>
+            <Actions>
+                <VSelect TValue="string" aria-label="外观" Size="VSize.Small" @bind-Value="team.Theme">
+                    <option value="system">跟随系统</option>
+                    <option value="light">浅色</option>
+                    <option value="dark">深色</option>
+                </VSelect>
+                <form action="account/logout" method="post">
+                    <AntiforgeryToken />
+                    <input type="hidden" name="action" value="logout" />
+                    <VButton Type="VButtonType.Submit" Variant="VVariant.Ghost" Size="VSize.Small">退出登录</VButton>
+                </form>
+            </Actions>
+            <Footer>
+                <div class="person"><VAvatar Name="@user" /><div><strong>@user</strong><small>@(team.CanEdit ? Team.Admin : Team.Viewer)</small></div></div>
+            </Footer>
+            <CollapsedFooter><VAvatar Name="@user" Size="VSize.Small" /></CollapsedFooter>
+            <ChildContent>
+                <main><CascadingValue Value="@team">@Body</CascadingValue></main>
+            </ChildContent>
+        </VAppShell>
+    </div>
+}
+else
+{
+    <main class="center"><a href="login" data-enhance-nav="false">请登录管理后台</a></main>
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState> Authentication { get; set; } = default!;
+    [CascadingParameter] private RouteData Route { get; set; } = default!;
+    private Team? team;
+    private string user = "";
+    private readonly List<VLink> links = [
+        new("工作台", "./") { Icon = VNavIcons.Dashboard },
+        new("组织管理") {
+            Icon = VNavIcons.Users, Expanded = true,
+            Children = [
+                new("成员管理", "members") { Icon = VNavIcons.Document, Match = NavLinkMatch.Prefix },
+                new("角色管理", "roles") { Icon = VNavIcons.Folder }
+            ]
+        }
+    ];
+    private string? Detail => Route.RouteValues.TryGetValue("Id", out var value) && value is int id
+        ? team?.Find(id)?.Name ?? "成员不存在" : null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var principal = (await Authentication).User;
+        if (principal.FindFirstValue(ClaimTypes.NameIdentifier) is not { } key) return;
+        user = principal.Identity!.Name!;
+        team = Cache.GetOrCreate(key, entry =>
+        {
+            entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(2);
+            return new Team(principal.IsInRole(Team.Admin));
+        })!;
+        if (team.CanEdit) links.Add(new("系统设置", "settings") { Icon = VNavIcons.Settings });
+        team.Changed += Refresh;
+    }
+
+    private void Refresh() => _ = InvokeAsync(StateHasChanged);
+    public void Dispose()
+    {
+        if (team is not null) team.Changed -= Refresh;
+    }
+}

@@ -1,0 +1,34 @@
+@using System.ComponentModel.DataAnnotations
+
+<VDataGrid TItem="Project" Caption="维护项目" Columns="columns" Items="projects" RowKey="p => p.Id"
+           CreateDraft="p => new Project(p.Id, p.Name)" SaveAsync="Save" Searchable="false">
+    <EditTemplate Context="draft">
+        <VField Label="项目名称" Hint="名称不能与其他项目重复">
+            <VTextInput @bind-Value="draft.Name" autofocus maxlength="40" />
+        </VField>
+    </EditTemplate>
+</VDataGrid>
+
+@code {
+    private sealed class Project(string id, string? name)
+    {
+        public string Id { get; } = id;
+        [Required(ErrorMessage = "请输入名称")]
+        public string? Name { get; set; } = name;
+    }
+
+    private readonly Project[] projects = [new("P01", "Atlas"), new("P02", "Orion")];
+    private readonly VGridColumn<Project>[] columns = [
+        new("id", "编号", p => p.Id), new("name", "名称", p => p.Name)
+    ];
+
+    private async Task<string?> Save(Project draft, CancellationToken token)
+    {
+        var name = draft.Name!.Trim();
+        await Task.Delay(250, token);
+        if (projects.Any(p => p.Id != draft.Id && string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase)))
+            return "项目名称重复";
+        projects.Single(p => p.Id == draft.Id).Name = name;
+        return null;
+    }
+}

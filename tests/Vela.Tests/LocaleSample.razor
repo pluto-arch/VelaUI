@@ -1,0 +1,24 @@
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Web
+@using Vela.Blazor
+
+<CascadingValue Value="locale">
+    <VButton OnClick="Switch">Switch</VButton>
+    <VPagination TotalItems="30" Label="Orders" />
+    <VCalendar Value="@(new DateOnly(2028, 2, 29))" />
+    <VDataGrid TItem="string" Caption="Names" Items="rows" Columns="columns" RowKey="name => name" />
+    <VAgentSteps Items="steps" OnDecision="x => decision = x" />
+    <output>@decision?.StepId</output>
+    <CascadingValue Value="VelaLocale.Chinese" IsFixed>
+        <VPagination TotalItems="2" />
+    </CascadingValue>
+</CascadingValue>
+
+@code {
+    private VelaLocale locale = VelaLocale.English with { Approve = "Allow once" };
+    private readonly string[] rows = ["Tess"];
+    private readonly VGridColumn<string>[] columns = [new("name", "Name", x => x)];
+    private readonly VAgentStep[] steps = [new("export", "Export", VRunState.Pending, RequiresApproval:true)];
+    private VAgentDecision? decision;
+    private void Switch() => locale = VelaLocale.Chinese;
+}

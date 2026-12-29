@@ -1,3 +1,4 @@
+@inherits VLocalizedComponent
 @typeparam TItem
 
 <div @attributes="Attributes" class="v-carousel @Class" role="region" aria-label="@Label">
@@ -6,10 +7,10 @@
         <div @key="Position">@ChildContent(Items[Position])</div>
         <div data-part="controls">
             <VButton Variant="VVariant.Outline" Size="VSize.Small" Disabled="@(Items.Count < 2 || !Loop && Position == 0)"
-                     OnClick="() => Move(-1)" aria-label="@PreviousLabel">←</VButton>
+                     OnClick="() => Move(-1)" aria-label="@(PreviousLabel ?? Locale.PreviousItem)">←</VButton>
             <span role="status">@(Position + 1) / @Items.Count</span>
             <VButton Variant="VVariant.Outline" Size="VSize.Small" Disabled="@(Items.Count < 2 || !Loop && Position == Items.Count - 1)"
-                     OnClick="() => Move(1)" aria-label="@NextLabel">→</VButton>
+                     OnClick="() => Move(1)" aria-label="@(NextLabel ?? Locale.NextItem)">→</VButton>
         </div>
     }
     else { @EmptyContent }
@@ -23,8 +24,8 @@
     [Parameter] public int? Index { get; set; }
     [Parameter] public EventCallback<int?> IndexChanged { get; set; }
     [Parameter] public bool Loop { get; set; }
-    [Parameter] public string PreviousLabel { get; set; } = "上一项";
-    [Parameter] public string NextLabel { get; set; } = "下一项";
+    [Parameter] public string? PreviousLabel { get; set; }
+    [Parameter] public string? NextLabel { get; set; }
     [Parameter] public string? Class { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
 

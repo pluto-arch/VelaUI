@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-vela-theme="system">
+<html lang="@(IsEnglish ? "en-US" : "zh-CN")" data-vela-theme="system">
 <head>
     <meta charset="utf-8"/>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Vela for Blazor 组件文档、设计系统、页面模板与交互示例。" />
+    <meta name="description" content="@L("Vela for Blazor 组件文档、设计系统、页面模板与交互示例。", "Vela for Blazor documentation, design system, templates and interactive examples.")" />
     <HeadOutlet @rendermode="InteractiveServer" />
     <link rel="icon" href="sail.svg"/>
     <link rel="stylesheet" href="@Assets["_content/Vela.Blazor/vela.css"]"/>

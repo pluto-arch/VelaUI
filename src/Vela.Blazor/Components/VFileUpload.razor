@@ -1,3 +1,4 @@
+@inherits VLocalizedComponent
 @implements IDisposable
 
 <div @attributes="Attributes" class="v-upload @Class">
@@ -5,20 +6,20 @@
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M8 10V2M5 5l3-3 3 3M2 10v3h12v-3"/>
         </svg>
-        @Label
+        @(Label ?? Locale.ChooseFile)
         @if (RendererInfo.IsInteractive)
         {
-            <InputFile @key="version" OnChange="Choose" accept="@Accept" multiple="@(MaxFiles > 1)" disabled="@(Disabled || busy)" aria-label="@Label" />
+            <InputFile @key="version" OnChange="Choose" accept="@Accept" multiple="@(MaxFiles > 1)" disabled="@(Disabled || busy)" aria-label="@(Label ?? Locale.ChooseFile)" />
         }
     </label>
-    @if (notice is not null) { <span role="alert">@notice</span> }
+    @if (tooMany) { <span role="alert">@Locale.Format(Locale.FileLimit, MaxFiles)</span> }
     @foreach (var row in rows)
     {
         <div @key="row.Id" data-part="file" data-state="@row.State">
             @if (row.Image is not null) { <img src="@row.Image" alt="" width="40" height="40" /> }
             <div>
                 <strong>@row.File.Name</strong>
-                <small role="status">@row.File.Size B · @(row.Error ?? row.State.Label())</small>
+                <small role="status">@row.File.Size B · @(row.TooLarge ? Locale.Format(Locale.TooLarge, MaxBytes) : row.State == VRunState.Failed ? Locale.UploadFailed : row.State.Label(Locale))</small>
                 @if (row.State == VRunState.Running)
                 {
                     <VProgress Label="@row.File.Name" Value="@row.Percent" />
@@ -26,15 +27,15 @@
             </div>
             @if (row.State == VRunState.Running)
             {
-                <VButton Size="VSize.Small" Variant="VVariant.Ghost" OnClick="() => current?.Cancel()">取消</VButton>
+                <VButton Size="VSize.Small" Variant="VVariant.Ghost" OnClick="() => current?.Cancel()">@Locale.Cancel</VButton>
             }
             else if (!busy)
             {
                 @if (row.CanRetry)
                 {
-                    <VButton Size="VSize.Small" Disabled="@Disabled" Variant="VVariant.Outline" OnClick="() => Run([row])">重试</VButton>
+                    <VButton Size="VSize.Small" Disabled="@Disabled" Variant="VVariant.Outline" OnClick="() => Run([row])">@Locale.Retry</VButton>
                 }
-                <VButton Size="VSize.Small" Disabled="@Disabled" Variant="VVariant.Ghost" aria-label="@($"移除 {row.File.Name}")" OnClick="() => Remove(row)">×</VButton>
+                <VButton Size="VSize.Small" Disabled="@Disabled" Variant="VVariant.Ghost" aria-label="@Locale.Format(Locale.RemoveFile, row.File.Name)" OnClick="() => Remove(row)">×</VButton>
             }
         </div>
     }
@@ -42,7 +43,7 @@
 
 @code {
     [Parameter, EditorRequired] public Func<VUploadRequest, Task> Upload { get; set; } = default!;
-    [Parameter] public string Label { get; set; } = "选择文件";
+    [Parameter] public string? Label { get; set; }
     [Parameter] public string? Accept { get; set; }
     [Parameter] public int MaxFiles { get; set; } = 1;
     [Parameter] public long MaxBytes { get; set; } = 5 * 1024 * 1024;
@@ -59,7 +60,7 @@
         public IBrowserFile File { get; } = file;
         public string Id { get; } = Guid.NewGuid().ToString("N");
         public VRunState State { get; set; }
-        public string? Error { get; set; }
+        public bool TooLarge { get; set; }
         public string? Image { get; set; }
         public int? Percent { get; set; }
         public bool CanRetry { get; set; }
@@ -69,7 +70,7 @@
     private CancellationTokenSource? current;
     private bool busy, disposed;
     private int version;
-    private string? notice;
+    private bool tooMany;
 
     protected override void OnParametersSet()
     {
@@ -83,9 +84,8 @@
         // Blazor file references are valid only for the current input selection.
         var previous = rows.ToArray();
         rows.Clear();
-        notice = null;
-        if (args.FileCount > MaxFiles) notice = $"最多选择 {MaxFiles} 个文件";
-        else rows.AddRange(args.GetMultipleFiles(MaxFiles).Select(file => new Entry(file)));
+        tooMany = args.FileCount > MaxFiles;
+        if (!tooMany) rows.AddRange(args.GetMultipleFiles(MaxFiles).Select(file => new Entry(file)));
         await Run(rows, previous);
     }
 
@@ -104,7 +104,7 @@
                 var file = row.File;
                 if (file.Size > MaxBytes)
                 {
-                    row.Error = $"文件超过 {MaxBytes} B";
+                    row.TooLarge = true;
                     row.State = VRunState.Failed;
                     continue;
                 }
@@ -112,7 +112,6 @@
                 current = request;
                 row.State = VRunState.Running;
                 row.Percent = null;
-                row.Error = null;
                 StateHasChanged();
                 try
                 {
@@ -139,7 +138,6 @@
                 catch (Exception error)
                 {
                     row.State = VRunState.Failed;
-                    row.Error = "上传失败";
                     row.CanRetry = true;
                     await OnError.InvokeAsync(error);
                 }

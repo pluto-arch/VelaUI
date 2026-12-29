@@ -1,0 +1,10 @@
+<VKanban Label="本周任务" Lanes="lanes" Items="cards" OnMove="Move" />
+@code {
+    private readonly VKanbanLane[] lanes = [new("todo","待处理"), new("doing","处理中",1), new("done","完成")];
+    private VKanbanCard[] cards = [
+        new("a","todo","整理反馈","林夏"), new("b","doing","表单联调","许言"),
+        new("c","done","创建项目","已锁定",true)
+    ];
+    private void Move(VKanbanMove change) => cards = cards.Select(c =>
+        c.Id == change.CardId ? c with { LaneId = change.To } : c).ToArray();
+}

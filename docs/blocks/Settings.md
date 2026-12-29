@@ -40,7 +40,10 @@ NameChanged 返回保存的显示名称，SchemeChanged 返回 light、dark 或 
 @using System.ComponentModel.DataAnnotations
 
 <div class="vb-page vb-settings" data-vela-theme="@scheme">
-    <div><h2>个人设置</h2><p>管理你的工作区偏好。演示更改只在当前页面生效。</p></div>
+    @if (!HideHeading)
+    {
+        <div><h2>个人设置</h2><p>管理你的工作区偏好。演示更改只在当前页面生效。</p></div>
+    }
     <VTabs Label="设置分区" Items="@tabs" Context="tab">
         @switch (tab.Value)
         {
@@ -107,6 +110,7 @@ NameChanged 返回保存的显示名称，SchemeChanged 返回 light、dark 或 
 </div>
 
 @code {
+    [Parameter] public bool HideHeading { get; set; }
     [Parameter] public EventCallback<string> NameChanged { get; set; }
     [Parameter] public EventCallback<string?> SchemeChanged { get; set; }
 

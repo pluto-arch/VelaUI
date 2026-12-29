@@ -1,64 +1,82 @@
-<div class="page-title"><div><h1>快速开始</h1><p>在已有的 .NET 10 或 .NET 11 Blazor 项目中引入 Vela。</p></div>
-    <a class="browse" href="playground">打开 Playground <Icon Name="arrow"/></a>
+<div class="page-title"><div><h1>@L("快速开始", "Get started")</h1><p>@L("在已有的 .NET 10 或 .NET 11 Blazor 项目中引入 Vela。", "Add Vela to a .NET 10 or .NET 11 Blazor project.")</p></div>
+    <a class="browse" href="playground">@L("打开 Playground", "Open Playground") <Icon Name="arrow"/></a>
 </div>
 <div class="start-grid">
     <article>
         <section id="install">
-            <h2>01　引用组件库</h2>
-            <p>当前版本为本地预览版。以下命令从 Vela 仓库根目录执行，将 MyApp 替换成你的项目路径。</p>
+            <h2>@L("01　引用组件库", "01 · Reference the library")</h2>
+            <p>@L("当前版本为本地预览版。以下命令从 Vela 仓库根目录执行，将 MyApp 替换成你的项目路径。", "This is a local preview. Run these commands from the Vela repository root. Replace MyApp with your project path.")</p>
             <div class="segmented">
-                <button aria-pressed="@Pressed(!package)" @onclick="() => package = false">项目引用</button>
-                <button aria-pressed="@Pressed(package)" @onclick="() => package = true">本地 NuGet</button>
+                <button aria-pressed="@Pressed(!package)" @onclick="() => package = false">@L("项目引用", "Project reference")</button>
+                <button aria-pressed="@Pressed(package)" @onclick="() => package = true">@L("本地 NuGet", "Local NuGet")</button>
             </div>
             <Code Language="Shell" Text="@(package ? Package : Reference)" />
         </section>
         <section id="configure">
-            <h2>02　导入命名空间和样式</h2>
-            <p>在组件目录的 _Imports.razor 中加入以下声明。</p>
+            <h2>@L("02　导入命名空间和样式", "02 · Import namespaces and styles")</h2>
+            <p>@L("在组件目录的 _Imports.razor 中加入以下声明。", "Add these directives to _Imports.razor in your components folder.")</p>
             <Code Text="@GuidePage.Imports" />
-            <p>在 App.razor 或 index.html 的 head 中引入样式。Blazor Web App 需要在宿主启用 MapStaticAssets()。</p>
+            <p>@L("在 App.razor 或 index.html 的 head 中引入样式。Blazor Web App 需要在宿主启用 MapStaticAssets()。", "Add the stylesheet to the head of App.razor or index.html. Enable MapStaticAssets() in the Blazor Web App host.")</p>
             <Code Language="HTML" Text="@Stylesheet" />
         </section>
         <section id="first">
-            <h2>03　创建第一个组件</h2>
-            <p>把以下示例保存成 Welcome.razor，在页面中使用 &lt;Welcome /&gt;。</p>
+            <h2>@L("03　创建第一个组件", "03 · Build your first component")</h2>
+            <p>@L("把以下示例保存成 Welcome.razor，在页面中使用 <Welcome />。", "Save this example as Welcome.razor, and render <Welcome />.")</p>
             <div class="segmented">
-                <button aria-pressed="@Pressed(interactive)" @onclick="() => interactive = true">交互渲染</button>
-                <button aria-pressed="@Pressed(!interactive)" @onclick="() => interactive = false">静态 SSR</button>
+                <button aria-pressed="@Pressed(interactive)" @onclick="() => interactive = true">@L("交互渲染", "Interactive rendering")</button>
+                <button aria-pressed="@Pressed(!interactive)" @onclick="() => interactive = false">@L("静态 SSR", "Static SSR")</button>
             </div>
             <div class="live">
                 @if (interactive)
                 {
-                    <VButton OnClick="() => count++">已点击 @count 次</VButton>
+                    <VButton OnClick="() => count++">@L($"已点击 {count} 次", $"Clicks: {count}")</VButton>
                 }
-                else { <VAlert Tone="VTone.Success" Title="欢迎使用 Vela">组件样式已加载。</VAlert> }
+                else { <VAlert Tone="VTone.Success" Title="@L("欢迎使用 Vela", "Welcome to Vela")">@L("组件样式已加载。", "Component styles loaded.")</VAlert> }
             </div>
             <Code Text="@(interactive ? Counter : Static)" />
             @if (interactive)
             {
-                <p>回调需要交互式渲染。已启用全局交互的应用可以直接使用示例。如果使用按页交互的 Blazor Web App，在启用交互的项目中为页面指定相应的渲染模式。</p>
-                <details><summary>查看 Interactive Server 配置</summary>
-                    <p>在 Program.cs 中检查服务与端点，合并已有配置，避免重复注册。</p>
+                <p>@L("回调需要交互式渲染。已启用全局交互的应用可以直接使用示例。如果使用按页交互的 Blazor Web App，在启用交互的项目中为页面指定相应的渲染模式。", "Callbacks require interactivity. Apps with global interactivity can use the example directly. For per-page rendering in a Blazor Web App, set the page render mode in the interactive project.")</p>
+                <details><summary>@L("查看 Interactive Server 配置", "View Interactive Server configuration")</summary>
+                    <p>@L("在 Program.cs 中检查服务与端点，合并已有配置，避免重复注册。", "Review services and endpoints in Program.cs. Merge existing configuration to avoid duplicate registrations.")</p>
                     <Code Text="@Server" Language="C#" />
-                    <p>在要使用交互的页面顶部添加渲染指令。</p>
+                    <p>@L("在要使用交互的页面顶部添加渲染指令。", "Add the render directive at the top of the interactive page.")</p>
                     <Code Text="@("@rendermode Microsoft.AspNetCore.Components.Web.RenderMode.InteractiveServer")"/>
                 </details>
             }
-            else { <p>静态页面适合展示内容。需要点击、输入回写或弹窗时，请启用交互式渲染。</p> }
+            else
+            {
+                <p>@L("此处只预览静态内容。独立表单示例支持禁用 JavaScript 后提交、校验和重试。", "This preview is static. The standalone form supports submission, validation and retry with JavaScript disabled.")</p>
+                <details>
+                    <summary>@L("查看静态 SSR 邀请表单源码", "View static SSR invitation form source")</summary>
+                    <p>@L("复制到静态路由页面，替换示例首页路径。由宿主启用防伪中间件。仅演示校验，不发送邮件。", "Copy to a static route, replace the sample root path and enable antiforgery middleware. The demo validates without sending email.")</p>
+                    <Code Text="@Library.Resource("StaticInvite.razor")" />
+                </details>
+            }
+        </section>
+        <section id="locale">
+            <h2>@L("04　按区域设置语言", "04 · Set language by region")</h2>
+            <p>@L("组件默认跟随宿主界面语言。通过 CascadingValue 可以单独切换一个区域的语言，显式传入的按钮文字或标签优先。", "Components follow the host UI language. CascadingValue can override a subtree. Explicit button text and labels take precedence.")</p>
+            <div class="live">@if (IsEnglish) { <Vela.Docs.EnglishBlocks.CalendarLocale /> } else { <CalendarLocale /> }</div>
+            <details>
+                <summary>@L("查看语言切换源码", "View language switch source")</summary>
+                <Code Text="@Library.Resource(L("Blocks.CalendarLocale.razor", "EnglishBlocks.CalendarLocale.razor"))" />
+            </details>
         </section>
         <section id="skills">
-            <h2>04　让 Coding Agent 了解组件 API</h2>
-            <p>本地 NuGet 包附带 skills/vela-blazor/SKILL.md 及示例索引。还原后查看包缓存中的对应版本，核对内容后再同步到客户端支持的技能目录。项目引用不会安装技能。</p>
+            <h2>@L("05　让 Coding Agent 了解组件 API", "05 · Component APIs for coding agents")</h2>
+            <p>@L("本地 NuGet 包附带 skills/vela-blazor/SKILL.md 及示例索引。还原后查看包缓存中的对应版本，核对内容后再同步到客户端支持的技能目录。项目引用不会安装技能。", "The local NuGet package includes skills/vela-blazor/SKILL.md and an example index. Inspect the restored package before copying files to your agent’s skills folder. Project references do not install skills.")</p>
             <Code Language="Shell" Text="dotnet nuget locals global-packages --list" />
         </section>
-        <nav class="neighbors"><a href="design">定制主题 <Icon Name="arrow"/></a><a href="components">浏览组件 <Icon Name="arrow"/></a></nav>
+        <nav class="neighbors"><a href="design">@L("定制主题", "Customize theme") <Icon Name="arrow"/></a><a href="components">@L("浏览组件", "Browse components") <Icon Name="arrow"/></a></nav>
     </article>
-    <aside class="toc" aria-label="快速开始目录">
-        <strong>本页内容</strong>
-        <a href="start#install">引用组件库</a>
-        <a href="start#configure">命名空间和样式</a>
-        <a href="start#first">第一个组件</a>
-        <a href="start#skills">随包 Skill</a>
+    <aside class="toc" aria-label="@L("快速开始目录", "Get started sections")">
+        <strong>@L("本页内容", "On this page")</strong>
+        <a href="start#install">@L("引用组件库", "Reference the library")</a>
+        <a href="start#configure">@L("命名空间和样式", "Namespaces and styles")</a>
+        <a href="start#first">@L("第一个组件", "First component")</a>
+        <a href="start#locale">@L("语言与日期", "Language and dates")</a>
+        <a href="start#skills">@L("随包 Skill", "Bundled Skill")</a>
     </aside>
 </div>
 @code {
@@ -67,22 +85,24 @@
     private static string Pressed(bool value) => value ? "true" : "false";
     internal const string Reference = "dotnet add MyApp reference src/Vela.Blazor";
     internal const string Stylesheet = """<link rel="stylesheet" href="_content/Vela.Blazor/vela.css" />""";
-    internal const string Package = """
+    internal static readonly string Package = $"""
         dotnet pack src/Vela.Blazor -c Release -o artifacts/packages
-        dotnet add MyApp package Vela.Blazor --version 0.1.0-preview.9 --no-restore
+        dotnet add MyApp package Vela.Blazor --version {Library.Version} --no-restore
         dotnet restore MyApp --source ./artifacts/packages --source https://api.nuget.org/v3/index.json
         """;
-    private const string Counter = """
-        <VButton OnClick="() => count++">已点击 @count 次</VButton>
+    private static string Counter => $$"""
+        <VButton OnClick="() => count++">{{L("已点击 @count 次", "Clicks: @count")}}</VButton>
 
         @code {
             private int count;
         }
         """;
-    private const string Static = """<VAlert Tone="VTone.Success" Title="欢迎使用 Vela">组件样式已加载。</VAlert>""";
-    private const string Server = """
+    private static string Static => IsEnglish
+        ? """<VAlert Tone="VTone.Success" Title="Welcome to Vela">Component styles loaded.</VAlert>"""
+        : """<VAlert Tone="VTone.Success" Title="欢迎使用 Vela">组件样式已加载。</VAlert>""";
+    private static string Server => $$"""
         builder.Services.AddRazorComponents().AddInteractiveServerComponents();
-        // 在 var app = builder.Build(); 之后配置端点
+        // {{L("在 var app = builder.Build(); 之后配置端点", "Map endpoints after var app = builder.Build();")}}
         app.MapStaticAssets();
         app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
         """;

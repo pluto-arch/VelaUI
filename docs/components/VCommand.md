@@ -50,8 +50,8 @@
 | --- | --- | --- | --- |
 | `Label` | `string` | 必填 | 为辅助技术提供可访问名称。 |
 | `Options` | `IReadOnlyList<VOption>` | 必填 | VOption(Value, Label, Disabled) 列表，值须唯一。 |
-| `Placeholder` | `string` | 搜索命令… | 输入提示。 |
-| `EmptyText` | `string` | 没有匹配的命令 | 空状态。 |
+| `Placeholder` | `string?` | 跟随语言（搜索命令…） | 输入提示。 |
+| `EmptyText` | `string?` | 跟随语言（没有匹配的命令） | 空状态。 |
 | `OnSelect` | `EventCallback<string>` | 空 | 执行时传递命令值。 |
 | `Class` | `string?` | 空 | 追加到根元素的类名。其他未匹配的属性透传到根元素。 |
 

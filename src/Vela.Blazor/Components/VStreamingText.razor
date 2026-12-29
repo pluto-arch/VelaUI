@@ -1,3 +1,4 @@
+@inherits VLocalizedComponent
 @implements IDisposable
 @using System.Text
 
@@ -5,7 +6,7 @@
     @if (Markdown) { <VMarkdown Text="@Content" WrapCode="@WrapCode" /> }
     else { <span data-part="text">@Content</span> }
     @if (Active) { <span aria-hidden="true" data-part="cursor"></span> }
-    @if (failed) { <span role="alert">@ErrorText</span> }
+    @if (failed) { <span role="alert">@(ErrorText ?? Locale.Interrupted)</span> }
 </div>
 
 @code {
@@ -16,7 +17,7 @@
     [Parameter] public IAsyncEnumerable<string>? Stream { get; set; }
     [Parameter] public EventCallback<string> OnCompleted { get; set; }
     [Parameter] public EventCallback<Exception> OnError { get; set; }
-    [Parameter] public string ErrorText { get; set; } = "回答中断，请重试。";
+    [Parameter] public string? ErrorText { get; set; }
     [Parameter] public string? Class { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
 

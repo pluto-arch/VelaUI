@@ -1,4 +1,5 @@
-<div @attributes="Attributes" class="v-suggestion @Class" role="group" aria-label="@Label">
+@inherits VLocalizedComponent
+<div @attributes="Attributes" class="v-suggestion @Class" role="group" aria-label="@(Label ?? Locale.Suggestions)">
     @foreach (var item in Items)
     {
         <button @key="item.Value" type="button" disabled="@(Disabled || item.Disabled || pending)"
@@ -12,14 +13,14 @@
 @code {
     [Parameter, EditorRequired] public IReadOnlyList<VOption> Items { get; set; } = [];
     [Parameter] public EventCallback<string> OnSelect { get; set; }
-    [Parameter] public string Label { get; set; } = "推荐问题";
+    [Parameter] public string? Label { get; set; }
     [Parameter] public bool Disabled { get; set; }
     [Parameter] public RenderFragment<VOption>? ItemTemplate { get; set; }
     [Parameter] public string? Class { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
 
     private bool pending;
-    protected override void OnParametersSet() => AgentItems.Validate(Items.Select(x => x.Value));
+    protected override void OnParametersSet() => ItemKeys.Validate(Items.Select(x => x.Value));
 
     private async Task Choose(VOption item)
     {

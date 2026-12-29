@@ -1,3 +1,4 @@
+@inherits VLocalizedComponent
 @implements IAsyncDisposable
 @inject IServiceProvider Services
 
@@ -5,13 +6,13 @@
     <div tabindex="0" role="region" aria-label="@Label" style="max-height:@(Math.Max(80, MaxHeight))px">
         <div>@ChildContent</div>
     </div>
-    <button type="button" hidden>@JumpText ↓</button>
+    <button type="button" hidden>@(JumpText ?? Locale.Jump) ↓</button>
 </div>
 
 @code {
     [Parameter, EditorRequired] public string Label { get; set; } = "";
     [Parameter] public int MaxHeight { get; set; } = 300;
-    [Parameter] public string JumpText { get; set; } = "回到最新";
+    [Parameter] public string? JumpText { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
     [Parameter] public string? Class { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }

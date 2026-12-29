@@ -1,0 +1,12 @@
+<div class="stack">
+    <VCard data-vela-theme="light" style="@VTheme.Harbor.Style">
+        <VButton OnClick="() => count++">港湾 · @count</VButton>
+    </VCard>
+    <VCard data-vela-theme="dark" style="@iris.Style">
+        <VButton OnClick="() => count++">鸢尾 · @count</VButton>
+    </VCard>
+</div>
+@code {
+    private int count;
+    private readonly VTheme iris = VTheme.Iris with { Height = 42, Font = 15 };
+}

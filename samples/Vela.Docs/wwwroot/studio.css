@@ -186,3 +186,88 @@
   .segmented button { padding-inline:9px }
 }
 @media(max-height:740px) { .ds-controls { position:static } }
+
+/* Presets, live previews and documentation workbenches */
+.ds-presets { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:28px }
+.ds-presets button {
+  display:flex; gap:14px; align-items:center; padding:16px; text-align:start; cursor:pointer;
+  border:1px solid var(--vela-line); border-radius:12px; background:var(--vela-surface);
+  color:var(--vela-text); font:inherit; transition:border-color var(--vela-speed),background-color var(--vela-speed)
+}
+.ds-presets button:is(:hover,[aria-pressed=true]) { border-color:var(--swatch); background:color-mix(in srgb,var(--swatch) 5%,var(--vela-surface)) }
+.ds-presets button:focus-visible { outline:2px solid var(--swatch); outline-offset:3px }
+.ds-presets button > span:first-child { display:grid; grid-template-columns:1fr 2fr; width:42px; height:34px; gap:4px; flex:none }
+.ds-presets i { border-radius:min(var(--shape),6px); background:var(--swatch) }
+.ds-presets i:first-child { grid-column:1/-1; opacity:.22 }
+.ds-presets i:nth-child(2) { opacity:.55 }
+.ds-presets small { display:block; font-size:12px; margin-top:2px }
+.ds-presets svg { margin-left:auto; color:var(--swatch) }
+.ds-main,.ds-views { min-width:0 }
+.ds-views,.ds-motion .between { flex-wrap:wrap; gap:10px }
+.ds-group select { width:118px; font-size:13px; min-height:32px }
+.ds-motion { margin:30px 0; display:grid; gap:16px }
+.ds-motion code { color:var(--vela-muted); font-size:12px }
+.ds-motion .wrap { gap:10px }
+.ds-controls { max-height:calc(100dvh - 32px); overflow:auto; scrollbar-width:thin }
+.ds-controls:focus-within { border-color:var(--vela-edge) }
+.ds-main .v-chart { --vela-chart-height:130px }
+.ds-main .theme-sample { padding:calc(5 * var(--vela-space)) }
+.block-scheme,.bench-tools,.bench-tools a { display:flex; align-items:center; gap:8px; color:var(--vela-muted); font-size:13px }
+.block-scheme select { width:auto; font-size:13px }
+.block-stage { color:var(--vela-text); color-scheme:var(--vela-scheme) }
+.bench-tools { justify-content:flex-end; gap:10px; padding:6px 14px; border-bottom:1px solid var(--vela-line) }
+.bench-tools button { font-size:12px }
+.bench-tools a { padding:4px }
+.bench-tools a:hover { color:var(--vela-accent) }
+.live:has(.v-chart) .sample { width:min(100%,560px) }
+.workbench[data-compact=true] .sample { width:min(100%,300px); outline:1px dashed var(--vela-edge); outline-offset:10px }
+.headline .actions { flex-wrap:wrap }
+.headline .actions .text-link { margin-left:6px }
+.demo-ChartArea .v-chart { border:0; padding:0; --vela-chart-height:110px; gap:8px }
+.demo-ChartArea figcaption { display:none }
+.demo-ChartArea [role=status] { font-size:12px; margin-top:6px }
+.bar nav a { position:relative; transition:color var(--vela-speed) }
+.bar nav a[aria-current]::after { content:""; position:absolute; bottom:-9px; height:2px; border-radius:3px; background:var(--vela-accent); inset-inline:0 }
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes doc-enter { from { translate:0 4px } }
+  .frame > .hero,.guide > article,.ds-main,.block-stage,.gallery .demo:not([hidden]),.play-work {
+    animation:doc-enter var(--vela-speed) var(--vela-ease)
+  }
+}
+@media(max-width:900px) {
+  .ds-presets { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media(max-width:690px) {
+  .ds-controls { max-height:none; overflow:visible }
+  .ds-presets { gap:8px; margin-bottom:16px }
+  .ds-presets button { padding:10px; gap:8px }
+  .ds-presets button > span:first-child { width:27px; height:26px; gap:2px }
+  .ds-presets small { font-size:11px }
+  .ds-presets svg { width:12px; flex:none }
+  .ds-main .theme-sample { padding:14px }
+  .bar nav a[aria-current]::after { bottom:-5px }
+}
+@media(max-width:460px) {
+  .headline .actions .text-link { margin:0; font-size:13px }
+  .headline .actions { gap:10px }
+  .headline :is(.v-button,.browse) { padding-inline:12px }
+}
+
+.language-switch {
+  display:inline-flex; align-items:center; justify-content:center; gap:5px; flex:none;
+  min-height:34px; padding:0 7px; border:0; border-radius:7px; background:transparent;
+  color:var(--vela-muted); font:inherit; font-size:13px; font-weight:600; cursor:pointer;
+}
+.language-switch:hover { background:var(--vela-subtle); color:var(--vela-text) }
+.language-switch:focus-visible { outline:2px solid var(--vela-accent); outline-offset:2px }
+html:lang(en) .filters { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin; gap:clamp(16px,1.75vw,26px) }
+html:lang(en) .filters button { flex:none; white-space:nowrap; margin-bottom:0 }
+@media(max-width:1160px) {
+  html:lang(en) #find { width:32px; padding:0; background:none; justify-content:center }
+  html:lang(en) #find span,html:lang(en) #find kbd { display:none }
+}
+@media(max-width:960px) {
+  html:lang(en) .bar { height:auto; flex-wrap:wrap; padding-top:8px; gap:2px 8px }
+  html:lang(en) .bar nav { margin:0; order:1; width:100%; font-size:13px; overflow-x:auto; scrollbar-width:thin; gap:16px; padding:10px 2px }
+  html:lang(en) .bar nav a { line-height:26px }
+}

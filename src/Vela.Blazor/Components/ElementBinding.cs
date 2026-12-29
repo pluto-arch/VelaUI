@@ -22,7 +22,12 @@ internal sealed class ElementBinding : IAsyncDisposable
         try
         {
             var js = services.GetRequiredService<IJSRuntime>();
-            var file = kind is "menu" or "context" or "tooltip" or "combo" or "popover" ? "floating" : "interactions";
+            var file = kind switch
+            {
+                "tabs" => "tabs",
+                "navigation" or "menu" or "context" or "tooltip" or "combo" or "popover" or "picker" or "tree-select" => "floating",
+                _ => "interactions"
+            };
             await using var module = await js.InvokeAsync<IJSObjectReference>("import", $"./_content/Vela.Blazor/{file}.js");
             if (disposed) return;
             binding = await module.InvokeAsync<IJSObjectReference?>("attach", root, kind);
@@ -31,14 +36,21 @@ internal sealed class ElementBinding : IAsyncDisposable
         catch (JSDisconnectedException) { }
     }
 
-    public async ValueTask FocusAsync()
+    public ValueTask FocusAsync() => InvokeAsync("focus");
+    public ValueTask CloseAsync() => InvokeAsync("close");
+
+    public async ValueTask<bool> IsRtlAsync()
     {
-        if (binding is not null) await binding.InvokeVoidAsync("focus");
+        if (disposed || binding is null) return false;
+        try { return await binding.InvokeAsync<bool>("isRtl"); }
+        catch (JSDisconnectedException) { return false; }
     }
 
-    public async ValueTask CloseAsync()
+    private async ValueTask InvokeAsync(string action)
     {
-        if (binding is not null) await binding.InvokeVoidAsync("close");
+        if (disposed || binding is null) return;
+        try { await binding.InvokeVoidAsync(action); }
+        catch (JSDisconnectedException) { }
     }
 
     public async ValueTask DisposeAsync()
@@ -49,8 +61,7 @@ internal sealed class ElementBinding : IAsyncDisposable
         binding = null;
         try
         {
-            await handle.InvokeVoidAsync("dispose");
-            await handle.DisposeAsync();
+            await using (handle) await handle.InvokeVoidAsync("dispose");
         }
         catch (JSDisconnectedException) { }
     }

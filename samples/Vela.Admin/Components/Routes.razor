@@ -1,0 +1,18 @@
+<CascadingValue Value="VelaLocale.Chinese" IsFixed>
+    <Router AppAssembly="typeof(App).Assembly" NotFoundPage="typeof(Missing)">
+        <Found Context="route">
+            <CascadingValue Value="route">
+                <AuthorizeRouteView RouteData="route" DefaultLayout="typeof(MainLayout)">
+                    <NotAuthorized>
+                        <main class="center">
+                            <h1>无法访问此页面</h1>
+                            <a href="/">返回工作台</a>
+                            <a href="login" data-enhance-nav="false">切换演示身份</a>
+                        </main>
+                    </NotAuthorized>
+                </AuthorizeRouteView>
+                <FocusOnNavigate RouteData="route" Selector="main h1" />
+            </CascadingValue>
+        </Found>
+    </Router>
+</CascadingValue>

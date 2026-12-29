@@ -1,0 +1,17 @@
+@using Microsoft.AspNetCore.Components.Web.Virtualization
+
+<VTable TItem="int" Caption="分段加载" Items="Array.Empty<int>()" ColumnCount="2"
+        WindowProvider="Fetch" VirtualHeight="200" RowHeight="40">
+    <Header><th scope="col">序号</th><th scope="col">队列</th></Header>
+    <RowTemplate><td>@context</td><td>worker-@(context % 8)</td></RowTemplate>
+    <EmptyContent>等待数据</EmptyContent>
+</VTable>
+
+@code {
+    private static async ValueTask<ItemsProviderResult<int>> Fetch(ItemsProviderRequest request)
+    {
+        await Task.Delay(80, request.CancellationToken);
+        var count = Math.Clamp(5000 - request.StartIndex, 0, request.Count);
+        return new(Enumerable.Range(request.StartIndex + 1, count), 5000);
+    }
+}

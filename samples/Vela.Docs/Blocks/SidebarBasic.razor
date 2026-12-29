@@ -1,7 +1,12 @@
-<VSidebar Title="工作区">
-    <ChildContent><VNavigationMenu Vertical Label="主导航" Items="@pages" Current="components" /></ChildContent>
+<VSidebar Title="工作区" Items="pages" Current="components">
     <Footer><VBadge>个人计划</VBadge></Footer>
 </VSidebar>
 @code {
-    VLink[] pages = [new("概览", "./"), new("组件", "components"), new("主题", "design")];
+    VLink[] pages = [
+        new("概览", "./") { Icon = VNavIcons.Dashboard },
+        new("文档") {
+            Icon = VNavIcons.Folder,
+            Children = [new("组件", "components"), new("主题", "design")]
+        }
+    ];
 }

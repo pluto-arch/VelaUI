@@ -90,6 +90,22 @@
 }
 ```
 
+## 局部覆盖
+
+在局部容器设置 --vela-button-radius 和 --vela-primary，其他按钮仍继承全局主题。 [查看 ButtonTheme.razor](../../samples/Vela.Docs/Blocks/ButtonTheme.razor)
+
+```razor
+<div class="stack">
+    <div class="wrap" style="--vela-button-radius:999px;--vela-primary:var(--vela-accent)">
+        <VButton OnClick="() => count++">收藏 · @count</VButton>
+        <VButton Variant="VVariant.Outline" OnClick="() => count = 0">清空</VButton>
+    </div>
+    <div><VButton Variant="VVariant.Outline">默认圆角</VButton></div>
+</div>
+
+@code { private int count; }
+```
+
 ## 参数与事件
 
 | 参数 | 类型 | 默认值 | 说明 |
@@ -100,7 +116,7 @@
 | `Size` | `VSize` | Medium | 可选 Small、Medium、Large。 |
 | `Disabled` | `bool` | false | 禁止点击并移出 Tab 顺序。 |
 | `Loading` | `bool` | false | 显示旋转指示器，设置 aria-busy 并禁用按钮。 |
-| `ChildContent` | `RenderFragment` | 空 | 放在开始和结束标签之间的内容。 |
+| `ChildContent` | `RenderFragment?` | 空 | 放在开始和结束标签之间的内容。 |
 | `Class` | `string?` | 空 | 追加到根元素的类名。其他未匹配的属性透传到根元素。 |
 
 ## 渲染与交互

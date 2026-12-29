@@ -1,15 +1,127 @@
-<nav @attributes="Attributes" class="v-navigation @Class" aria-label="@Label" data-vertical="@Vertical.ToString()">
-    @foreach (var item in Items)
-    {
-        <a href="@item.Href" aria-current="@(Current == item.Href ? "page" : null)">@item.Label</a>
-    }
+@inherits VRouteComponent
+@using System.Globalization
+<nav @attributes="Attributes" class="v-navigation @Class" aria-label="@(Label ?? Locale.Navigation)"
+     data-vertical="@IsVertical.ToString()" data-compact="@Compact.ToString()">
+    @Entries(Items, true)
 </nav>
 
 @code {
-    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter] public string? Label { get; set; }
     [Parameter, EditorRequired] public IReadOnlyList<VLink> Items { get; set; } = [];
     [Parameter] public string? Current { get; set; }
     [Parameter] public bool Vertical { get; set; }
+    [Parameter] public bool? Collapsed { get; set; }
+    [Parameter] public EventCallback<VLink> OnSelect { get; set; }
     [Parameter] public string? Class { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+    [CascadingParameter] private NavigationRail? Rail { get; set; }
+
+    private bool Compact => RendererInfo.IsInteractive && (Collapsed ?? Rail?.Compact ?? false);
+    private bool IsVertical => Vertical || Rail is not null || Compact;
+    private IReadOnlyList<VLink> active = [];
+    private string? lastPage;
+    private readonly Dictionary<VLink, bool> overrides = new();
+    private IReadOnlyList<VLink>? previousItems;
+
+    protected override void OnParametersSet() => UpdateTrail();
+    private protected override void RouteChanged() => UpdateTrail();
+
+    private void UpdateTrail()
+    {
+        if (!ReferenceEquals(Items, previousItems))
+        {
+            overrides.Clear();
+            previousItems = Items;
+        }
+        active = Trail(Items, Current);
+        if (lastPage == (Current ?? Location)) return;
+        lastPage = Current ?? Location;
+        foreach (var parent in active) overrides.Remove(parent);
+    }
+
+    private bool Active(VLink item) => active.Any(x => ReferenceEquals(x, item));
+    private string? Page(VLink item) => ReferenceEquals(item, active.LastOrDefault()) ? "page" : null;
+
+    private async Task Choose(VLink item, MouseEventArgs e)
+    {
+        if (!OnSelect.HasDelegate && (e.CtrlKey || e.MetaKey || e.ShiftKey || e.AltKey)) return;
+        Rail?.Close?.Invoke();
+        if (OnSelect.HasDelegate) await OnSelect.InvokeAsync(item);
+    }
+
+    private RenderFragment Entries(IReadOnlyList<VLink> items, bool top) => @<text>
+        @foreach (var node in items)
+        {
+            var compact = top && Compact;
+            var group = node.Children.Count > 0;
+            @if (compact || (top && !IsVertical && group && RendererInfo.IsInteractive))
+            {
+                <NavFlyout @key="(node, compact, OnSelect.HasDelegate)" Side="compact" Hint="@(!group)" Location="@(Current ?? Location)">
+                    <Trigger Context="panel">
+                        @if (group)
+                        {
+                            <button class="v-nav-entry" type="button" aria-label="@node.Label" aria-expanded="false"
+                                    popovertarget="@panel" aria-controls="@panel" data-active="@Active(node)">
+                                @Caption(node, compact)
+                                @if (!compact) { @Chevron }
+                            </button>
+                        }
+                        else { @Link(node, true) }
+                    </Trigger>
+                    <ChildContent>
+                        @if (group && node.Href.Length > 0) { @Link(node, false) }
+                        else { <span data-part="heading">@node.Label</span> }
+                        @if (group) { <div class="v-nav-list">@Entries(node.Children, false)</div> }
+                    </ChildContent>
+                </NavFlyout>
+            }
+            else if (group)
+            {
+                var open = !RendererInfo.IsInteractive || overrides.GetValueOrDefault(node, node.Expanded || Active(node));
+                <div class="v-nav-group" data-active="@Active(node)">
+                    <div class="v-nav-row">
+                        @if (node.Href.Length > 0) { @Link(node, false) }
+                        @if (RendererInfo.IsInteractive)
+                        {
+                            <button class="v-nav-entry" type="button" aria-label="@node.Label" aria-expanded="@(open ? "true" : "false")"
+                                    @onclick="() => overrides[node] = !open">
+                                @if (node.Href.Length == 0) { @Caption(node, false) }
+                                @Chevron
+                            </button>
+                        }
+                        else if (node.Href.Length == 0) { <span class="v-nav-entry">@Caption(node, false)</span> }
+                    </div>
+                    @if (open) { <div class="v-nav-list">@Entries(node.Children, false)</div> }
+                </div>
+            }
+            else { @Link(node, false) }
+        }
+    </text>;
+
+    private RenderFragment Link(VLink node, bool compact) => @<text>
+        @if (OnSelect.HasDelegate)
+        {
+            <button type="button" class="v-nav-entry" aria-label="@node.Label" aria-current="@Page(node)"
+                    @onclick="(MouseEventArgs e) => Choose(node, e)">@Caption(node, compact)</button>
+        }
+        else
+        {
+            <a class="v-nav-entry" href="@node.Href" aria-label="@node.Label" aria-current="@Page(node)"
+               @onclick="(MouseEventArgs e) => Choose(node, e)">@Caption(node, compact)</a>
+        }
+    </text>;
+
+    private static RenderFragment Caption(VLink node, bool compact) => @<text>
+        @if (node.Icon is not null || compact)
+        {
+            <span class="v-nav-icon" aria-hidden="true">
+                @if (node.Icon is not null) { @node.Icon }
+                else { @StringInfo.GetNextTextElement(node.Label) }
+            </span>
+        }
+        @if (!compact) { <span>@node.Label</span> }
+    </text>;
+
+    private static RenderFragment Chevron => @<svg class="v-nav-chevron" aria-hidden="true" width="14" height="14"
+        viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m4 6 4 4 4-4"/></svg>;
 }

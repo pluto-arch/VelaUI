@@ -1,0 +1,62 @@
+@inherits VInputBase<string?>
+
+<div class="v-cascade">
+    @{ var choices = Items; }
+    @for (var i = 0; i <= path.Count && choices.Count > 0; i++)
+    {
+        var level = i;
+        var selected = i < path.Count ? path[i].Key : "";
+        <select @key="level" @attributes="AdditionalAttributes" id="@(i == 0 ? InputId : null)"
+                class="v-select @CssClass" data-size="@Size" disabled="@Disabled" aria-invalid="@Invalid"
+                aria-describedby="@DescribedBy" aria-label="@($"{Field?.Label ?? Label ?? Locale.Options} · {Locale.Format(Locale.Level, i + 1)}")"
+                value="@selected" @onchange="e => Choose(level, e.Value?.ToString())">
+            <option value="" selected="@(selected == "")">@Locale.Choose</option>
+            @foreach (var node in choices)
+            {
+                <option value="@node.Key" selected="@(selected == node.Key)" disabled="@node.Disabled">@node.Label</option>
+            }
+        </select>
+        choices = i < path.Count ? path[i].Children ?? [] : [];
+    }
+    <input type="hidden" name="@NameAttributeValue" value="@CurrentValue" disabled="@Disabled" />
+</div>
+@if (Message is not null)
+{
+    <span id="@(InputId + "-error")" data-part="error" role="alert">@Message</span>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<VTreeNode> Items { get; set; } = [];
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    private List<VTreeNode> path = [];
+    private TreePaths tree = new([]);
+    private string? partialKey;
+
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        tree = new(Items);
+        path = tree.Path(string.IsNullOrEmpty(CurrentValue) ? partialKey : CurrentValue);
+        if (path.Count == 0) partialKey = null;
+    }
+
+    private void Choose(int level, string? key)
+    {
+        if (Disabled) return;
+        var next = string.IsNullOrEmpty(key) ? path.Take(level).ToList() : tree.Path(key);
+        if (next.Any(n => n.Disabled)) return;
+        path = next;
+        var node = next.LastOrDefault();
+        partialKey = node is { Children.Count: > 0 } ? node.Key : null;
+        CurrentValue = partialKey is null ? node?.Key : null;
+    }
+
+    protected override bool TryParseValueFromString(string? value, out string? result,
+        [System.Diagnostics.CodeAnalysis.NotNullWhen(false)] out string? validationErrorMessage)
+    {
+        result = value;
+        validationErrorMessage = null;
+        return true;
+    }
+}

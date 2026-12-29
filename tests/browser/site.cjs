@@ -106,6 +106,17 @@ module.exports = async function site({page, visit, audit}) {
   await button('已点击 1 次').waitFor();
   await click('静态 SSR');
   await page.locator('#first .live .v-alert').waitFor();
+  await page.locator('#first details summary').click();
+  await page.locator('#first details pre').filter({hasText:'SupplyParameterFromForm'}).waitFor();
+  await page.locator('#first details summary').click();
+  const region = page.locator('#locale');
+  await region.getByRole('button',{name:'2028-02-28'}).click();
+  await region.getByRole('button',{name:'English'}).click();
+  await region.getByRole('group',{name:'Booking calendar'}).waitFor();
+  await region.getByRole('button',{name:'Choose month, February 2028'}).waitFor();
+  await region.locator('[aria-label="2028-02-28"][aria-pressed=true]').waitFor();
+  await region.getByRole('button',{name:'中文'}).click();
+  await region.getByRole('button',{name:'选择月份，2028 年 2 月'}).waitFor();
   await mockCopy();
   await page.locator('#install .snippet').getByRole('button',{name:'复制',exact:true}).click();
   await page.waitForFunction(()=>window.copied?.startsWith('dotnet pack'));

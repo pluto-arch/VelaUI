@@ -1,14 +1,29 @@
 @inject WorkspaceChat Chat
+@inject NavigationManager Navigation
+@inject IConfiguration Configuration
 
 <div class="block-gallery" data-full="@(full ? "true" : "false")">
     @if (!full)
     {
         <div class="block-intro">
-            <h1>页面模板</h1>
-            <p>可直接复制的 Blazor 页面，使用本地演示数据。</p>
+            <h1>@L("页面模板", "Page templates")</h1>
+            <p>@L("可直接复制的 Blazor 页面，使用本地演示数据。", "Ready-to-use Blazor pages with local sample data.") <a class="route-demo-link" href="workspace/projects">@L("打开路由工作区 ↗", "Open routed workspace ↗")</a></p>
         </div>
-        <nav class="block-picker" aria-label="选择模板">
-            @foreach (var item in Library.Templates)
+        <section class="admin-starter" aria-label="@L("独立应用模板", "Standalone starter")">
+            <div>
+                <h2>Vela Admin <small>Blazor · .NET 10</small></h2>
+                <p>@L("完整后台项目，包含登录、工作台、成员与角色管理、系统设置。支持直接运行和 dotnet new。", "Admin app with sign-in, dashboard, members, roles and settings. Run directly or use dotnet new.")</p>
+            </div>
+            <div class="admin-links">
+                @if (Preview is not null)
+                {
+                    <a class="route-demo-link" href="@Preview" target="_blank" rel="noopener">@L("预览后台 ↗", "Preview admin ↗")</a>
+                }
+                <a class="admin-download" href="blocks/download/VelaAdmin" download>@L("下载完整项目 ZIP", "Download project ZIP")</a>
+            </div>
+        </section>
+        <nav class="block-picker" aria-label="@L("选择模板", "Choose template")">
+            @foreach (var item in DocsLanguage.Templates)
             {
                 <a href="@item.Url" aria-current="@(item == Current ? "page" : null)">@item.Title</a>
             }
@@ -16,36 +31,47 @@
     }
     <div class="block-tools">
         @if (!full) { <p>@Current.Intro</p> }
-        else { <strong>@Current.Title · 演示</strong> }
+        else { <strong>@Current.Title · @L("演示", "Demo")</strong> }
         <div>
-            <VButton Variant="VVariant.Outline" Size="VSize.Small" OnClick="() => version++">重置</VButton>
+            <VButton Variant="VVariant.Outline" Size="VSize.Small" OnClick="() => version++">@L("重置", "Reset")</VButton>
             @if (!full)
             {
+                <label class="block-scheme">@L("预览主题", "Preview theme")
+                    <select class="v-select" data-size="Small" @bind="scheme">
+                        <option value="">@L("跟随文档", "Match docs")</option>
+                        <option value="light">@L("浅色", "Light")</option>
+                        <option value="dark">@L("深色", "Dark")</option>
+                    </select>
+                </label>
                 <VButton Variant="VVariant.Outline" Size="VSize.Small" OnClick="() => narrow = !narrow"
-                         aria-pressed="@(narrow ? "true" : "false")">窄屏</VButton>
-                <VButton Variant="VVariant.Outline" Size="VSize.Small" OnClick="() => full = true">全屏</VButton>
-                <VButton Size="VSize.Small" OnClick="() => source = true">查看源码</VButton>
+                         aria-pressed="@(narrow ? "true" : "false")">@L("窄屏", "Narrow")</VButton>
+                <VButton Variant="VVariant.Outline" Size="VSize.Small" OnClick="() => full = true">@L("全屏", "Full screen")</VButton>
+                <VButton Size="VSize.Small" OnClick="() => source = true">@L("查看源码", "View source")</VButton>
             }
-            else { <VButton Size="VSize.Small" OnClick="() => full = false">退出全屏</VButton> }
+            else { <VButton Size="VSize.Small" OnClick="() => full = false">@L("退出全屏", "Exit full screen")</VButton> }
         </div>
     </div>
-    <div class="block-stage" data-narrow="@(narrow && !full ? "true" : "false")">
+    <div class="block-stage" data-vela-theme="@(scheme.Length > 0 ? scheme : null)" data-narrow="@(narrow && !full ? "true" : "false")">
         @if (Current.Component == typeof(AgentWorkspace))
         {
             <AgentWorkspace @key="version" Respond="Chat.Reply" />
+        }
+        else if (Current.Component == typeof(Vela.Docs.EnglishBlocks.AgentWorkspace))
+        {
+            <Vela.Docs.EnglishBlocks.AgentWorkspace @key="version" Respond="Chat.Reply" />
         }
         else { <DynamicComponent Type="@Current.Component" @key="version" /> }
     </div>
     @if (!full)
     {
         <div class="block-help">
-            <div><h2>试一试</h2><p>@Current.Usage</p></div>
-            <div><h2>接入应用</h2><p>@Current.Integration</p></div>
+            <div><h2>@L("试一试", "Try it")</h2><p>@Current.Usage</p></div>
+            <div><h2>@L("接入应用", "Integration")</h2><p>@Current.Integration</p></div>
         </div>
     }
-    <VDialog Title="@($"{Current.Title} · 源码")" Class="wide" @bind-Open="source">
-        <a class="block-download" href="@($"blocks/download/{Current.Key}")" download>下载模板 ZIP</a>
-        <p>将列出的 Razor 文件放在同一目录。引入 Vela.Blazor、Forms 和 Web 命名空间，在交互页面中使用下面的入口，并在 vela.css 之后加载 blocks.css。</p>
+    <VDialog Title="@L($"{Current.Title} · 源码", $"{Current.Title} · Source")" Class="wide" @bind-Open="source">
+        <a class="block-download" href="@($"blocks/download/{Current.Key}")" download>@L("下载模板 ZIP", "Download template ZIP")</a>
+        <p>@L("将列出的 Razor 文件放在同一目录。引入 Vela.Blazor、Forms 和 Web 命名空间，在交互页面中使用下面的入口，并在 vela.css 之后加载 blocks.css。", "Place the Razor files together. Import the Vela.Blazor, Forms and Web namespaces. Render the entry component below on an interactive page and load blocks.css after vela.css.")</p>
         <Code Text="@GuidePage.Imports" />
         <Code Text="@($"<{Current.Component.Name} />")" />
         @foreach (var file in Current.Files)
@@ -61,6 +87,10 @@
 
 @code {
     [Parameter, EditorRequired] public PageBlock Current { get; set; } = default!;
+    private string? Preview => int.TryParse(Configuration["Vela:AdminPreviewPort"], out var port) && port is > 0 and <= 65535
+        ? new UriBuilder(Navigation.BaseUri) { Port = port, Path = "/" }.Uri.AbsoluteUri : null;
+
     bool narrow, full, source;
+    string scheme = "";
     int version;
 }

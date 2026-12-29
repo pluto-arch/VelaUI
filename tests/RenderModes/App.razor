@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <base href="/" />
+    <title>Vela · Render modes</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="@Assets["_content/Vela.Blazor/vela.css"]" />
+    <ImportMap />
+</head>
+<body>
+    <nav aria-label="Render modes" data-enhance-nav="false">
+        <a href="/">Static SSR</a> · <a href="server">Server</a> ·
+        <a href="wasm">WebAssembly</a> · <a href="auto">Auto</a>
+    </nav>
+    <main>
+        <Router AppAssembly="typeof(App).Assembly">
+            <Found Context="route"><RouteView RouteData="route" /></Found>
+        </Router>
+    </main>
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+</body>
+</html>

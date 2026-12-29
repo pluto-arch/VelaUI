@@ -1,0 +1,32 @@
+@using System.ComponentModel.DataAnnotations
+
+<VForm TModel="Subscription" Model="model" OnValidSubmit="Save">
+    <VField Label="通知对象" Hint="可跨部门选择多个小组">
+        <VTreeSelect Items="teams" Multiple Searchable LeafOnly @bind-Values="model.Keys"
+                     Placeholder="选择接收通知的小组" />
+    </VField>
+    <p>已选 @model.Keys.Length 个小组</p>
+    <div><VButton Type="VButtonType.Submit">保存通知对象</VButton></div>
+</VForm>
+@if (saved is not null) { <p role="status">已保存 · @saved</p> }
+
+@code {
+    private sealed class Subscription
+    {
+        [MinLength(1, ErrorMessage = "请至少选择一个小组")]
+        public string[] Keys { get; set; } = ["ux"];
+    }
+
+    private readonly Subscription model = new();
+    private string? saved;
+    private readonly VTreeNode[] teams = [
+        new("product", "产品中心", [new("ux", "设计组"), new("research", "用户研究组")]),
+        new("tech", "研发中心", [
+            new("platform", "平台部", [new("backend", "后端组"), new("frontend", "前端组")]),
+            new("qa", "测试组")
+        ]),
+        new("ops", "运维组", Disabled: true)
+    ];
+
+    private void Save(Subscription value) => saved = string.Join("、", value.Keys);
+}

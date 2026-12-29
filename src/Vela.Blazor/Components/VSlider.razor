@@ -21,7 +21,7 @@
     protected override bool TryParseValueFromString(string? value, out int result,
         [System.Diagnostics.CodeAnalysis.NotNullWhen(false)] out string? validationErrorMessage)
     {
-        validationErrorMessage = int.TryParse(value, out result) ? null : "请输入整数。";
+        validationErrorMessage = int.TryParse(value, out result) ? null : Locale.InvalidInteger;
         return validationErrorMessage is null;
     }
 }

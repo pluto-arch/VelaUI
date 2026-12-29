@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="samples/Vela.Admin/Vela.Admin.csproj" />
+  <Project Path="src/Vela.Blazor/Vela.Blazor.csproj" />
+</Solution>

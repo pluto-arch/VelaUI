@@ -1,0 +1,18 @@
+@page "/workspace/projects/{Id:int}"
+<PageTitle>@(Item?.Name ?? L("项目不存在", "Project not found")) · Vela Studio</PageTitle>
+<h1 tabindex="-1">@(Item?.Name ?? L("项目不存在", "Project not found"))</h1>
+@if (Item is { } project)
+{
+    <VCard Class="vb-stack">
+        <div class="vb-inline"><VAvatar Name="@project.Owner" Size="VSize.Small" />@project.Owner</div>
+        <p>@project.Summary</p>
+        <strong>@L("项目进度 ·", "Project progress ·") @project.Progress%</strong>
+        <VProgress Label="@project.Name" Value="@project.Progress" />
+    </VCard>
+}
+<a class="route-demo-link" href="workspace/projects">@L("← 全部项目", "← All projects")</a>
+
+@code {
+    [Parameter] public int Id { get; set; }
+    private Project? Item => Project.Find(Id);
+}

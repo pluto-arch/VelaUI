@@ -1,8 +1,16 @@
 <Solution>
   <Folder Name="/samples/">
+    <Project Path="samples/Vela.Admin/Vela.Admin.csproj" />
     <Project Path="samples/Vela.Docs/Vela.Docs.csproj" />
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/Vela.Blazor/Vela.Blazor.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Performance/Performance.csproj" />
+    <Project Path="tests/RenderModes.Client/RenderModes.Client.csproj" />
+    <Project Path="tests/RenderModes/RenderModes.csproj" />
+    <Project Path="tests/Standalone/Standalone.csproj" />
+    <Project Path="tests/Vela.Tests/Vela.Tests.csproj" />
   </Folder>
 </Solution>

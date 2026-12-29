@@ -1,23 +1,32 @@
+@inherits VLocalizedComponent
 @typeparam TItem
+@using Microsoft.AspNetCore.Components.Web.Virtualization
 
-<div @attributes="Attributes" class="v-table @Class" data-striped="@Striped.ToString().ToLowerInvariant()"
+<div @attributes="TableAttributes" class="v-table @Class" data-striped="@Striped.ToString().ToLowerInvariant()"
+     data-window="@(VirtualHeight.HasValue ? "true" : null)"
      data-dense="@Dense.ToString().ToLowerInvariant()" tabindex="0" role="region" aria-label="@Caption">
     <table>
         <caption>@Caption</caption>
         <thead><tr>@Header</tr></thead>
         <tbody>
-            @{ var empty = true; }
-            @foreach (var item in Items)
+            @if (VirtualHeight.HasValue && RendererInfo.IsInteractive)
             {
-                empty = false;
-                <tr @key="RowKey?.Invoke(item)">@RowTemplate(item)</tr>
+                <Virtualize @key="(WindowProvider is not null)" TItem="TItem" Items="@(WindowProvider is null ? Items as ICollection<TItem> ?? Items.ToArray() : null)"
+                            ItemsProvider="@WindowProvider"
+                            ItemSize="RowHeight" SpacerElement="tr" OverscanCount="4">
+                    <ItemContent Context="item">@Row(item)</ItemContent>
+                    <EmptyContent>@Empty</EmptyContent>
+                </Virtualize>
             }
-            @if (empty)
+            else
             {
-                <tr><td data-part="empty" colspan="@ColumnCount">
-                    @if (EmptyContent is null) { <span>暂无数据</span> }
-                    else { @EmptyContent }
-                </td></tr>
+                var empty = true;
+                @foreach (var item in VirtualHeight is int height ? Items.Take(1 + (height - 1) / RowHeight) : Items)
+                {
+                    empty = false;
+                    <tr @key="RowKey?.Invoke(item)" data-part="row">@RowTemplate(item)</tr>
+                }
+                @if (empty) { @Empty }
             }
         </tbody>
     </table>
@@ -36,5 +45,36 @@
     [Parameter] public string? Class { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
 
-    protected override void OnParametersSet() => ArgumentOutOfRangeException.ThrowIfLessThan(ColumnCount, 1);
+    [Parameter] public ItemsProviderDelegate<TItem>? WindowProvider { get; set; }
+    [Parameter] public int? VirtualHeight { get; set; }
+    [Parameter] public int RowHeight { get; set; } = 48;
+
+    private IReadOnlyDictionary<string, object>? TableAttributes
+    {
+        get
+        {
+            if (VirtualHeight is null) return Attributes;
+            var attrs = Attributes is null
+                ? new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase)
+                : new Dictionary<string, object>(Attributes, StringComparer.OrdinalIgnoreCase);
+            attrs.TryGetValue("style", out var style);
+            attrs["style"] = $"{style};height:{VirtualHeight}px;--v-row-height:{RowHeight}px";
+            return attrs;
+        }
+    }
+
+    private RenderFragment Row(TItem item) => @<tr @key="RowKey?.Invoke(item)" data-part="row">@RowTemplate(item)</tr>;
+    private RenderFragment Empty => @<tr><td data-part="empty" colspan="@ColumnCount">
+        @if (EmptyContent is null) { <span>@Locale.NoData</span> }
+        else { @EmptyContent }
+    </td></tr>;
+
+    protected override void OnParametersSet()
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(ColumnCount, 1);
+        ArgumentOutOfRangeException.ThrowIfLessThan(RowHeight, 1);
+        if (WindowProvider is not null && (VirtualHeight is null || Items.Any()))
+            throw new InvalidOperationException("Use an empty Items collection and VirtualHeight with WindowProvider.");
+        if (VirtualHeight is int height) ArgumentOutOfRangeException.ThrowIfLessThan(height, RowHeight);
+    }
 }

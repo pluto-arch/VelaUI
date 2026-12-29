@@ -29,14 +29,18 @@ module.exports = async function ai({page, visit, audit}) {
   await page.setViewportSize({width:1360,height:980});
   await input.fill('   ');
   assert.ok(await button(chat,'发送').isDisabled());
-  await input.fill('中文');
-  await input.dispatchEvent('keydown',{key:'Enter',isComposing:true,bubbles:true});
-  await input.press('Shift+Enter');
-  await input.pressSequentially('test');
-  assert.equal(await input.inputValue(),'中文\ntest');
+  // Blazor Server must not replay stale parent values over a fast local edit.
+  for (let i=0;i<10;i++) {
+    await input.fill('中文');
+    await input.dispatchEvent('keydown',{key:'Enter',isComposing:true,bubbles:true});
+    await input.press('Shift+Enter');
+    await input.pressSequentially('test');
+    assert.equal(await input.inputValue(),'中文\ntest');
+  }
   await input.press('Enter');
   await button(chat,'停止生成').waitFor();
   await chat.locator('.v-stream[aria-busy=true]').waitFor();
+  assert.equal(await chat.locator('[data-role=User] .v-bubble').last().textContent(),'中文\ntest');
   await input.fill('下一个问题');
   await input.press('Escape');
   await chat.getByText('已停止生成').waitFor();

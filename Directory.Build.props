@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <Version>0.1.0-preview.13</Version>
+    <VelaAspNetVersion>10.0.16</VelaAspNetVersion>
+  </PropertyGroup>
+</Project>

@@ -1,12 +1,23 @@
 <div class="page-title">
-    <div><h1>设计系统</h1><p>调整主题变量，在同一组控件中对比浅色与深色效果。</p></div>
-    <a class="browse" href="design#export"><Icon Name="down"/>导出主题</a>
+    <div><h1>@L("设计系统", "Design system")</h1><p>@L("选择一套预设，调整细节，同时预览浅色和深色界面。", "Choose a preset and adjust details while previewing light and dark modes.")</p></div>
+    <a class="browse" href="design#export"><Icon Name="down"/>@L("导出主题", "Export theme")</a>
+</div>
+<div class="ds-presets" role="group" aria-label="@L("主题预设", "Theme presets")">
+    @foreach (var (name, description, preset) in ThemeSettings.Presets)
+    {
+        <button aria-label="@L($"{name}主题", $"{name} theme")" aria-pressed="@Pressed(Theme == preset)" @onclick="() => Change(preset)"
+                style="--swatch:light-dark(@preset.Light,@preset.Dark);--shape:@(preset.ButtonRadius ?? preset.Radius)px">
+            <span aria-hidden="true"><i></i><i></i><i></i></span>
+            <span><strong>@name</strong><small>@description</small></span>
+            @if (Theme == preset) { <Icon Name="check" /> }
+        </button>
+    }
 </div>
 <div class="ds-layout">
-    <aside class="ds-controls" aria-label="主题设置">
+    <aside class="ds-controls" aria-label="@L("主题设置", "Theme settings")">
         <div class="between">
-            <h2>主题设置</h2>
-            <button class="plain-tool" @onclick="Reset"><Icon Name="reset" />恢复默认</button>
+            <h2>@L("主题设置", "Theme settings")</h2>
+            <button type="button" class="plain-tool" data-vela-reset @onclick="Reset"><Icon Name="reset" />@L("恢复默认", "Reset defaults")</button>
         </div>
         <div class="ds-group">
             <div class="segmented">
@@ -15,20 +26,20 @@
                     <button aria-pressed="@Pressed(Mode == value)" @onclick="() => ModeChanged.InvokeAsync(value)">@label</button>
                 }
             </div>
-            <div class="between"><strong>强调色</strong><small>@ColorName</small></div>
+            <div class="between"><strong>@L("强调色", "Accent")</strong><small>@ColorName</small></div>
             @ChildContent
             <div class="ds-pair">
                 @foreach (var light in new[] { true, false })
                 {
                     var hex = light ? Theme.Light : Theme.Dark;
-                    <label><input type="color" value="@hex" aria-label="@(light ? "浅色强调色" : "深色强调色")"
+                    <label><input type="color" value="@hex" aria-label="@(light ? L("浅色强调色", "Light accent") : L("深色强调色", "Dark accent"))"
                                   @onchange="e => SetColor(light, e.Value?.ToString())" />@hex</label>
                 }
             </div>
-            <label class="between">主按钮使用强调色<VSwitch Value="@Theme.AccentButton" ValueChanged="v => Change(Theme with { AccentButton = v })" ValueExpression="() => Theme.AccentButton" /></label>
+            <label class="between">@L("主按钮使用强调色", "Use accent for primary buttons")<VSwitch Value="@Theme.AccentButton" ValueChanged="v => Change(Theme with { AccentButton = v })" ValueExpression="() => Theme.AccentButton" /></label>
         </div>
         <div class="ds-group">
-            <strong>布局密度</strong>
+            <strong>@L("布局密度", "Density")</strong>
             <div class="segmented">
                 @foreach (var (title, height, space) in Densities)
                 {
@@ -36,45 +47,69 @@
                             @onclick="() => Change(Theme with { Height = height, Space = space })">@title</button>
                 }
             </div>
-            @Slider("控件高度", Theme.Height, 32, 44, v => Theme with { Height = v })
-            @Slider("基础间距", Theme.Space, 3, 6, v => Theme with { Space = v })
-            @Slider("控件圆角", Theme.Radius, 0, 18, v => Theme with { Radius = v })
-            @Slider("正文字号", Theme.Font, 13, 16, v => Theme with { Font = v })
-            @Slider("焦点描边", Theme.Focus, 2, 4, v => Theme with { Focus = v })
+            @Slider(L("控件高度", "Control height"), Theme.Height, 32, 44, v => Theme with { Height = v })
+            @Slider(L("基础间距", "Base spacing"), Theme.Space, 3, 6, v => Theme with { Space = v })
+            @Slider(L("控件圆角", "Control radius"), Theme.Radius, 0, 18, v => Theme with { Radius = v })
+            <details>
+                <summary>@L("组件圆角", "Control radius")</summary>
+                <div class="ds-group">
+                    @Slider(L("按钮圆角", "Button radius"), Theme.ButtonRadius ?? Theme.Radius, 0, 32, v => Theme with { ButtonRadius = v })
+                    @Slider(L("输入框圆角", "Input radius"), Theme.InputRadius ?? Theme.Radius, 0, 24, v => Theme with { InputRadius = v })
+                    @Slider(L("面板圆角", "Panel radius"), Theme.PanelRadius ?? Theme.Radius + 4, 0, 32, v => Theme with { PanelRadius = v })
+                    <button class="plain-tool" @onclick="() => Change(Theme with { ButtonRadius = null, InputRadius = null, PanelRadius = null })">@L("跟随控件圆角", "Use control radius")</button>
+                </div>
+            </details>
+            <label class="between">@L("字体", "Typeface")
+                <select class="v-select" aria-label="@L("字体", "Typeface")" value="@Theme.Typeface"
+                        @onchange="e => Change(Theme with { Typeface = Enum.Parse<VTypeface>(e.Value!.ToString()!) })">
+                    @foreach (var (font, name) in Fonts) { <option value="@font">@name</option> }
+                </select>
+            </label>
+            @Slider(L("正文字号", "Body size"), Theme.Font, 13, 16, v => Theme with { Font = v })
+            @Slider(L("焦点描边", "Focus outline"), Theme.Focus, 2, 4, v => Theme with { Focus = v })
         </div>
-        <small>设置在当前标签页内保留，可到组件页或 Playground 查看效果。</small>
+        <div class="ds-group">
+            @Slider(L("动效时长", "Motion duration"), Theme.Speed, 0, 300, v => Theme with { Speed = v }, "ms")
+            <small>@L("设为 0 可关闭过渡。系统开启减少动态效果时，始终停用过渡。设置保存在当前标签页。", "Set to 0 to turn transitions off. Reduced motion settings take precedence. Changes persist in this tab.")</small>
+        </div>
     </aside>
     <div class="ds-main">
-        <div class="between">
-            <h2>实时预览</h2>
-            <a class="text-link" href="playground">打开 Playground <Icon Name="arrow" /></a>
+        <div class="between ds-views">
+            <h2>@L("实时预览", "Live preview")</h2>
+            <div class="segmented">
+                @foreach (var scene in new[] { L("表单", "Forms"), L("图表", "Charts"), L("交互状态", "Interaction states") })
+                {
+                    <button aria-pressed="@Pressed(view == scene)" @onclick="() => view = scene">@scene</button>
+                }
+            </div>
+            <a class="text-link" href="playground">@L("打开 Playground", "Open Playground") <Icon Name="arrow" /></a>
         </div>
         <div class="tokens">
-            <ThemePreview Mode="light" />
-            <ThemePreview Mode="dark" />
+            <ThemePreview View="@view" Mode="light" />
+            <ThemePreview View="@view" Mode="dark" />
         </div>
         <div class="contrast-row">
             @foreach (var light in new[] { true, false })
             {
-                var ratio = ThemeSettings.Contrast(light ? Theme.Light : Theme.Dark, light ? "#ffffff" : "#191c1b");
-                <div><span>@(light ? "浅色" : "深色") · 强调色与面板</span><strong>@ratio.ToString("F2") ∶ 1</strong>
-                    @if (ratio < 4.5) { <span role="status">对比度偏低，建议调整强调色。</span> }
+                var ratio = VTheme.Contrast(light ? Theme.Light : Theme.Dark, light ? "#ffffff" : "#191c1b");
+                <div><span>@(light ? L("浅色", "Light") : L("深色", "Dark")) · @L("强调色与面板", "Accent on surface")</span><strong>@ratio.ToString("F2") ∶ 1</strong>
+                    @if (ratio < 4.5) { <span role="status">@L("对比度偏低，建议调整强调色。", "Low contrast. Try another accent.")</span> }
                 </div>
             }
         </div>
         <div class="ds-reference">
-            <h2>设计变量</h2>
+            <h2>@L("设计变量", "Design tokens")</h2>
             <div class="segmented">
-                @foreach (var name in new[] { "语义色", "排版", "尺寸与间距" })
+                @foreach (var name in new[] { L("语义色", "Semantic colors"), L("排版", "Typography"), L("尺寸与间距", "Size and spacing") })
                 {
                     <button aria-pressed="@Pressed(tab == name)" @onclick="() => tab = name">@name</button>
                 }
             </div>
         </div>
-        @if (tab == "语义色")
+        @if (tab == L("语义色", "Semantic colors"))
         {
             <div class="color-reference">
-                <div><strong>变量</strong><strong>浅色</strong><strong>深色</strong></div>
+                <div><strong>@L("变量", "Token")</strong><strong>@L("浅色", "Light")</strong><strong>@L("深色", "Dark")</strong></div>
                 @foreach (var token in Colors)
                 {
                     <div>
@@ -87,11 +122,11 @@
                 }
             </div>
         }
-        else if (tab == "排版")
+        else if (tab == L("排版", "Typography"))
         {
             @foreach (var (label, variable, size) in TypeScale)
             {
-                <div class="scale"><span style="font-size:@(size)px">@label · Vela</span><code>--vela-@variable</code><small>@size px</small></div>
+                <div class="scale"><span style="font-size:@(size)px;font-family:@Theme.FontStack">@label · Vela</span><code>--vela-@variable</code><small>@size px</small></div>
             }
         }
         else
@@ -101,50 +136,69 @@
                 <div class="scale"><span>@label <i style="width:@(size)px"></i></span><code>--vela-@variable</code><small>@size px</small></div>
             }
         }
+        <section class="ds-motion">
+            <div class="between"><h2>@L("动效预览", "Motion preview")</h2><code>--vela-speed · @Theme.Speed ms</code></div>
+            <div class="wrap">
+                <VButton Variant="VVariant.Outline" OnClick="() => modal = true">@L("打开弹窗", "Open dialog")</VButton>
+                <VButton Variant="VVariant.Outline" OnClick="() => sheet = true">@L("展开侧栏", "Open sheet")</VButton>
+                <VPopover Label="@L("显示浮层", "Show popover")">@L("浮层继承当前主题与过渡时间。", "This popover inherits theme and transition duration.")</VPopover>
+            </div>
+            <VDialog Title="@L("项目详情", "Project details")" @bind-Open="modal">@L("按 Esc 关闭，焦点会返回打开按钮。", "Press Esc to close and return focus to the trigger.")</VDialog>
+            <VSheet Title="@L("工作区设置", "Workspace settings")" @bind-Open="sheet">@L("侧栏从页面边缘进入，继承当前字体和配色。", "The sheet slides in with the current typography and palette.")</VSheet>
+        </section>
         <section id="export">
-            <div class="between"><h2>导出主题</h2><a class="text-link" download="vela-theme.css" href="@Download"><Icon Name="down"/>下载 CSS</a></div>
-            <p>在 vela.css 后加载此文件。使用 data-vela-theme 指定 light、dark 或 system。</p>
+            <div class="between"><h2>@L("导出主题", "Export theme")</h2><a class="text-link" download="vela-theme.css" href="@Download"><Icon Name="down"/>@L("下载 CSS", "Download CSS")</a></div>
+            <p>@L("在 vela.css 后加载此文件。使用 data-vela-theme 指定 light、dark 或 system。", "Load this file after vela.css. Set data-vela-theme to light, dark or system.")</p>
             <Code Text="@Theme.Css" Language="CSS" />
         </section>
     </div>
 </div>
 @code {
-    [Parameter, EditorRequired] public ThemeSettings Theme { get; set; } = new();
-    [Parameter] public EventCallback<ThemeSettings> ThemeChanged { get; set; }
+    [Parameter, EditorRequired] public VTheme Theme { get; set; } = new();
+    [Parameter] public EventCallback<VTheme> ThemeChanged { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     [Parameter] public string Mode { get; set; } = "system";
+    [Parameter, EditorRequired] public EventCallback Reset { get; set; }
     [Parameter] public EventCallback<string> ModeChanged { get; set; }
-    private static readonly (string, string)[] Modes = [("system","跟随系统"), ("light","浅色"), ("dark","深色")];
-    private static readonly (string, int, int)[] Densities = [("紧凑",32,3), ("标准",36,4), ("宽松",42,5)];
-    private string tab = "语义色";
-    private string ColorName => ThemeSettings.Palette.FirstOrDefault(s => s.Light == Theme.Light && s.Dark == Theme.Dark)?.Name ?? "自定义";
+    private readonly (string, string)[] Modes = [("system",L("跟随系统", "System")), ("light",L("浅色", "Light")), ("dark",L("深色", "Dark"))];
+    private readonly (string, int, int)[] Densities = [(L("紧凑", "Compact"),32,3), (L("标准", "Standard"),36,4), (L("宽松", "Relaxed"),42,5)];
+    private bool modal, sheet;
+    private string view = L("表单", "Forms");
+    private readonly (VTypeface, string)[] Fonts = [
+        (VTypeface.Inherit, L("跟随应用", "Inherit")), (VTypeface.Sans, L("无衬线", "Sans serif")), (VTypeface.Rounded, L("圆体", "Rounded")),
+        (VTypeface.Serif, L("衬线", "Serif")), (VTypeface.Mono, L("等宽", "Monospace"))
+    ];
+    private string tab = L("语义色", "Semantic colors");
+    private string ColorName => ThemeSettings.Palette.FirstOrDefault(s => s.Light == Theme.Light && s.Dark == Theme.Dark)?.Name
+        ?? ThemeSettings.Presets.FirstOrDefault(p => p.Theme.Light == Theme.Light && p.Theme.Dark == Theme.Dark).Name ?? L("自定义", "Custom");
     private string Download => "data:text/css;charset=utf-8," + Uri.EscapeDataString(Theme.Css);
     private static string Pressed(bool value) => value ? "true" : "false";
-    private Task Change(ThemeSettings theme) => ThemeChanged.InvokeAsync(theme);
-    private async Task Reset() { await Change(new()); await ModeChanged.InvokeAsync("system"); }
-    private Task SetColor(bool light, string? hex) => ThemeSettings.IsColor(hex)
+    private Task Change(VTheme theme) => ThemeChanged.InvokeAsync(theme);
+    private Task SetColor(bool light, string? hex) => VTheme.IsColor(hex)
         ? Change(light ? Theme with { Light = hex! } : Theme with { Dark = hex! }) : Task.CompletedTask;
 
-    private RenderFragment Slider(string label, int value, int min, int max, Func<int, ThemeSettings> update) =>
+    private RenderFragment Slider(string label, int value, int min, int max, Func<int, VTheme> update, string unit = "px") =>
         @<label class="ds-slider">
-            <span>@label</span><span class="value">@value px</span>
+            <span>@label</span><span class="value">@value @unit</span>
             <input type="range" aria-label="@label" min="@min" max="@max" value="@value" @oninput="e => Change(update(int.Parse(e.Value!.ToString()!)))" />
         </label>;
 
     private (string Name, string Key, string Light, string Dark)[] Colors => [
-        ("背景","background","#ffffff","#101211"), ("面板","surface","#ffffff","#191c1b"),
-        ("次级背景","subtle","#f4f6f5","#242826"), ("正文","text","#171a19","#f4f6f5"),
-        ("辅助文字","muted","#606963","#a7b1ab"), ("分隔线","line","#e4e8e6","#303632"),
-        ("控件边界","edge","#858f89","#76817b"), ("强调色","accent",Theme.Light,Theme.Dark),
-        ("成功","success","#157448","#82dfaa"), ("警告","warning","#95550c","#fac474"),
-        ("危险","danger","#b42318","#ff9087")
+        (L("背景", "Background"),"background","#ffffff","#101211"), (L("面板", "Surface"),"surface","#ffffff","#191c1b"),
+        (L("次级背景", "Subtle"),"subtle","#f4f6f5","#242826"), (L("正文", "Text"),"text","#171a19","#f4f6f5"),
+        (L("辅助文字", "Muted text"),"muted","#606963","#a7b1ab"), (L("分隔线", "Divider"),"line","#e4e8e6","#303632"),
+        (L("控件边界", "Control border"),"edge","#858f89","#76817b"), (L("强调色", "Accent"),"accent",Theme.Light,Theme.Dark),
+        (L("成功", "Success"),"success","#157448","#82dfaa"), (L("警告", "Warning"),"warning","#95550c","#fac474"),
+        (L("危险", "Danger"),"danger","#b42318","#ff9087")
     ];
     private (string, string, int)[] TypeScale => [
-        ("小号","font-sm", Theme.Font-1), ("正文","font",Theme.Font), ("大号","font-lg",Theme.Font+2)
+        (L("小号", "Small"),"font-sm", Theme.Font-1), (L("正文", "Text"),"font",Theme.Font), (L("大号", "Large"),"font-lg",Theme.Font+2)
     ];
     private (string, string, int)[] Sizes => [
-        ("基础间距","space",Theme.Space), ("控件高度","height",Theme.Height),
-        ("圆角","radius",Theme.Radius), ("面板圆角","panel-radius", Theme.Radius+4), ("焦点描边","focus-width",Theme.Focus)
+        (L("基础间距", "Base spacing"),"space",Theme.Space), (L("控件高度", "Control height"),"height",Theme.Height),
+        (L("圆角", "Radius"),"radius",Theme.Radius), (L("按钮圆角", "Button radius"),"button-radius", Theme.ButtonRadius ?? Theme.Radius),
+        (L("输入框圆角", "Input radius"),"input-radius", Theme.InputRadius ?? Theme.Radius),
+        (L("面板圆角", "Panel radius"),"panel-radius", Theme.PanelRadius ?? Theme.Radius+4), (L("焦点描边", "Focus outline"),"focus-width",Theme.Focus)
     ];
 }

@@ -1,3 +1,4 @@
+@inherits VLocalizedComponent
 @if (Items.Count > 0)
 {
     <details @attributes="Attributes" class="v-sources @Class" open="@Open">
@@ -5,7 +6,7 @@
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
                 <circle cx="8" cy="8" r="6.5"/><ellipse cx="8" cy="8" rx="3" ry="6.5"/><path d="M2 8h12"/>
             </svg>
-            @Title · @Items.Count
+            @(Title ?? Locale.Sources) · @Items.Count
         </summary>
         <ol>
             @foreach (var item in Items)
@@ -27,7 +28,7 @@ else { @EmptyContent }
 
 @code {
     [Parameter, EditorRequired] public IReadOnlyList<VSource> Items { get; set; } = [];
-    [Parameter] public string Title { get; set; } = "参考来源";
+    [Parameter] public string? Title { get; set; }
     [Parameter] public bool Open { get; set; }
     [Parameter] public EventCallback<bool> OpenChanged { get; set; }
     [Parameter] public RenderFragment? EmptyContent { get; set; }

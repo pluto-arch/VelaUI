@@ -81,7 +81,7 @@
 | `Stream` | `IAsyncEnumerable<string>?` | 空 | 非空时按片段追加，优先于 Text 和 Streaming。 |
 | `OnCompleted` | `EventCallback<string>` | 空 | 当前流自然结束时接收全文。 |
 | `OnError` | `EventCallback<Exception>` | 空 | 接收流异常，取消或替换不会触发。 |
-| `ErrorText` | `string` | 回答中断，请重试。 | 中断时展示给用户的提示。 |
+| `ErrorText` | `string?` | 跟随语言（回答中断，请重试。） | 中断时展示给用户的提示。 |
 | `Class` | `string?` | 空 | 追加到根元素的类名。其他未匹配的属性透传到根元素。 |
 
 ## 渲染与交互

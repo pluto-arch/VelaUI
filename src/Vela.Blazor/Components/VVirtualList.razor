@@ -1,3 +1,4 @@
+@inherits VLocalizedComponent
 @typeparam TItem
 @using Microsoft.AspNetCore.Components.Web.Virtualization
 
@@ -5,7 +6,7 @@
      style="height:@(Height)px;--v-item-size:@(ItemSize)px">
     @if (!RendererInfo.IsInteractive)
     {
-        @if (Items is null) { <span data-part="empty">启用交互后加载列表</span> }
+        @if (Items is null) { <span data-part="empty">@Locale.ActivateList</span> }
         else if (Items.Count == 0) { @Empty }
         else
         {
@@ -55,10 +56,10 @@
     private RenderFragment Empty => @<div data-part="empty">
         @if (failed && ItemsProvider is not null)
         {
-            <VButton Variant="VVariant.Outline" OnClick="RefreshAsync">重新加载</VButton>
+            <VButton Variant="VVariant.Outline" OnClick="RefreshAsync">@Locale.Reload</VButton>
         }
         else if (EmptyContent is not null) { @EmptyContent }
-        else { <span>暂无数据</span> }
+        else { <span>@Locale.NoData</span> }
     </div>;
 
     protected override void OnParametersSet()

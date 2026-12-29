@@ -1,0 +1,67 @@
+@page "/members"
+@inject NavigationManager Navigation
+@{
+    var results = Filtered();
+    var page = Math.Clamp(int.TryParse(PageNumber, out var n) ? n : 1, 1, Math.Max(1, (results.Length + PageSize - 1) / PageSize));
+}
+<PageTitle>成员管理 · @Store.Options.Name</PageTitle>
+<div class="row">
+    <div><h1 tabindex="-1">成员管理</h1><p>选择成员姓名，查看资料与角色。</p></div>
+    @if (Store.CanEdit) { <VButton OnClick="() => editor.Show()">＋ 新增成员</VButton> }
+</div>
+<div class="filters">
+    <input class="v-input" type="search" aria-label="搜索成员" placeholder="搜索姓名或邮箱" value="@Query"
+           @oninput='e => Filter("q", e.Value?.ToString())' />
+    <VSelect TValue="string" aria-label="按角色筛选" @bind-Value="role" @bind-Value:after="FilterRole">
+        <option value="">全部角色</option>
+        @foreach (var label in Team.Roles) { <option value="@label">@label</option> }
+    </VSelect>
+    <VSelect TValue="string" aria-label="按状态筛选" @bind-Value="status" @bind-Value:after="FilterStatus">
+        <option value="">全部状态</option><option value="enabled">启用</option><option value="disabled">停用</option>
+    </VSelect>
+    <VButton Variant="VVariant.Outline" OnClick="Reset">重置</VButton>
+</div>
+<MemberTable Rows="results.Skip((page - 1) * PageSize).Take(PageSize)" />
+<div class="row">
+    <small role="status">共 @results.Length 名成员</small>
+    @if (results.Length > PageSize)
+    {
+        <VPagination Size="VSize.Small" TotalItems="results.Length" PageSize="PageSize" Page="page" PageChanged="Go" />
+    }
+</div>
+<MemberEditor @ref="editor" Saved="Reset" />
+
+@code {
+    [CascadingParameter] private Team Store { get; set; } = default!;
+    [SupplyParameterFromQuery(Name = "q")] public string? Query { get; set; }
+    [SupplyParameterFromQuery(Name = "role")] public string? Role { get; set; }
+    [SupplyParameterFromQuery(Name = "status")] public string? Status { get; set; }
+    [SupplyParameterFromQuery(Name = "page")] public string? PageNumber { get; set; }
+    private const int PageSize = 6;
+    private MemberEditor editor = default!;
+    private string role = "", status = "";
+
+    protected override void OnParametersSet()
+    {
+        role = Team.Roles.Contains(Role) ? Role! : "";
+        status = Status is "enabled" or "disabled" ? Status : "";
+    }
+
+    private Member[] Filtered()
+    {
+        var term = Query?.Trim() ?? "";
+        return Store.Members.Where(m => (role == "" || m.Role == role)
+            && (status == "" || m.Enabled == (status == "enabled"))
+            && (m.Name.Contains(term, StringComparison.OrdinalIgnoreCase)
+                || m.Email.Contains(term, StringComparison.OrdinalIgnoreCase))).ToArray();
+    }
+
+    private void Go(int page) => Navigation.NavigateTo(Navigation.GetUriWithQueryParameter("page", page));
+    private void Reset() => Navigation.NavigateTo("members", replace: true);
+    private void FilterRole() => Filter("role", role);
+    private void FilterStatus() => Filter("status", status);
+    private void Filter(string key, string? value) => Navigation.NavigateTo(
+        Navigation.GetUriWithQueryParameters(new Dictionary<string, object?> {
+            [key] = string.IsNullOrEmpty(value) ? null : value, ["page"] = null
+        }), replace: true);
+}

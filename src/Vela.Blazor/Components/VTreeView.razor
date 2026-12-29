@@ -1,22 +1,26 @@
+@inherits VLocalizedComponent
 @implements IAsyncDisposable
 @inject IServiceProvider Services
 
 <div @attributes="Attributes" class="v-tree @Class" @ref="root">
     @if (visible.Count == 0)
     {
-        @if (EmptyContent is null) { <span>暂无节点</span> }
+        @if (EmptyContent is null) { <span>@Locale.NoNodes</span> }
         else { @EmptyContent }
     }
     else
     {
-        <div role="tree" aria-label="@Label">
+        <div role="tree" aria-label="@Label" aria-multiselectable="@(Selection?.Multiple == true ? "true" : null)">
             @foreach (var row in visible)
             {
                 var node = row.Node;
+                var selectable = !row.Branch || Selection?.LeafOnly != true;
+                var selected = Selection?.Keys.Contains(node.Key) ?? (node.Key == Selected);
                 <div @key="node.Key" role="treeitem" aria-label="@node.Label" aria-level="@row.Level"
+                     data-match="@(Selection?.Search is { } term && node.Label.Contains(term, StringComparison.CurrentCultureIgnoreCase) ? "true" : null)"
                      aria-posinset="@row.Position" aria-setsize="@row.Count"
                      aria-expanded="@(row.Branch ? row.Expanded ? "true" : "false" : null)"
-                     aria-disabled="@(node.Disabled ? "true" : null)" aria-selected="@(node.Key == Selected ? "true" : "false")"
+                     aria-disabled="@(node.Disabled ? "true" : null)" aria-selected="@(!selectable ? null : selected ? "true" : "false")"
                      tabindex="@(active == node.Key ? 0 : -1)" style="--v-depth:@(row.Level - 1)"
                      @onfocus="() => Remember(node)" @onclick="() => Choose(row)" @onkeydown="e => Navigate(row, e)">
                     @if (row.Branch)
@@ -28,6 +32,17 @@
                         </span>
                     }
                     else { <span data-part="leaf" aria-hidden="true"></span> }
+                    @if (Selection?.Multiple == true && selectable)
+                    {
+                        <span aria-hidden="true" data-part="check">
+                            @if (selected)
+                            {
+                                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="m2 6 3 3 5-6" />
+                                </svg>
+                            }
+                        </span>
+                    }
                     @if (NodeTemplate is null) { <span>@node.Label</span> }
                     else { @NodeTemplate(node) }
                 </div>
@@ -37,6 +52,7 @@
 </div>
 
 @code {
+    [CascadingParameter] private TreeSelection? Selection { get; set; }
     [Parameter, EditorRequired] public string Label { get; set; } = "";
     [Parameter, EditorRequired] public IReadOnlyList<VTreeNode> Items { get; set; } = [];
     [Parameter] public string? Value { get; set; }

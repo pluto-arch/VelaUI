@@ -95,7 +95,7 @@
 | `Id` | `string` | 自动生成 | 分配给输入控件，并用于 label 与说明关联。页面内须唯一。 |
 | `Hint` | `string?` | 空 | 辅助说明，自动加入 aria-describedby。 |
 | `Error` | `string?` | 空 | 覆盖验证消息，同时设置控件 aria-invalid。 |
-| `ChildContent` | `RenderFragment` | 空 | 放在开始和结束标签之间的内容。 |
+| `ChildContent` | `RenderFragment?` | 空 | 放在开始和结束标签之间的内容。 |
 | `Class` | `string?` | 空 | 追加到根元素的类名。其他未匹配的属性透传到根元素。 |
 
 ## 渲染与交互

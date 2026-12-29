@@ -50,7 +50,7 @@
 | `Label` | `string` | 必填 | 提供可访问名称。 |
 | `Items` | `IReadOnlyList<VMenuItem>` | 必填 | 菜单项，值须唯一。 |
 | `OnSelect` | `EventCallback<string>` | 空 | 选择可用项后触发。 |
-| `ChildContent` | `RenderFragment` | 空 | 放在开始和结束标签之间的内容。 |
+| `ChildContent` | `RenderFragment?` | 空 | 放在开始和结束标签之间的内容。 |
 | `Class` | `string?` | 空 | 追加到根元素的类名。其他未匹配的属性透传到根元素。 |
 
 ## 渲染与交互

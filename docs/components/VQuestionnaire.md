@@ -66,10 +66,10 @@ else { <p>已记录 · @choice @notes</p> }
 | `ChildContent` | `RenderFragment<int>` | 必填 | 按索引提供问题内容。 |
 | `CanAdvance` | `bool` | true | 允许进入下一步或提交。 |
 | `OnFinish` | `EventCallback` | 空 | 最后一步提交回调，等待期间禁用导航。 |
-| `ProgressLabel` | `string` | 问卷进度 | 进度条名称。 |
-| `BackText` | `string` | 上一步 | 返回文字。 |
-| `NextText` | `string` | 下一步 | 前进文字。 |
-| `FinishText` | `string` | 完成 | 提交文字。 |
+| `ProgressLabel` | `string?` | 跟随语言（问卷进度） | 进度条名称。 |
+| `BackText` | `string?` | 跟随语言（上一步） | 返回文字。 |
+| `NextText` | `string?` | 跟随语言（下一步） | 前进文字。 |
+| `FinishText` | `string?` | 跟随语言（完成） | 提交文字。 |
 | `Class` | `string?` | 空 | 追加到根元素的类名。其他未匹配的属性透传到根元素。 |
 
 ## 渲染与交互

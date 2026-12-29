@@ -1,30 +1,77 @@
+@inherits VLocalizedComponent
 @implements IAsyncDisposable
 @inject IServiceProvider Services
 
-<div @attributes="Attributes" class="v-calendar @Class" role="group" aria-label="@Label" @ref="root">
+<div @attributes="Attributes" class="v-calendar @Class" role="group" aria-label="@(Label ?? Locale.Calendar)" @ref="root">
     <div data-part="controls">
-        <VButton Size="VSize.Small" Variant="VVariant.Outline" aria-label="上个月" Disabled="@(month <= Lower)"
-                 OnClick="() => ChangeMonth(-1)">‹</VButton>
-        <strong aria-live="polite">@month.ToString("yyyy 年 M 月", System.Globalization.CultureInfo.InvariantCulture)</strong>
-        <VButton Size="VSize.Small" Variant="VVariant.Outline" aria-label="下个月" Disabled="@(First(Upper) <= month)"
-                 OnClick="() => ChangeMonth(1)">›</VButton>
+        <VButton Size="VSize.Small" Variant="VVariant.Outline" aria-label="@PageLabel(-1)"
+                 Disabled="@(!CanPage(-1))" OnClick="() => Page(-1)">‹</VButton>
+        <div data-part="period" aria-live="polite">
+            @if (view == View.Days)
+            {
+                var heading = month.ToString(Locale.MonthFormat, Locale.Culture);
+                var (yearText, monthText, yearFirst) = HeadingParts(month);
+                @if (!yearFirst) { @PeriodButton(View.Months, monthText, Locale.Format(Locale.ChooseMonth, heading)) }
+                @if (Lower.Year == Upper.Year) { <strong>@yearText</strong> }
+                else { @PeriodButton(View.Years, yearText, Locale.Format(Locale.ChooseYear, heading)) }
+                @if (yearFirst) { @PeriodButton(View.Months, monthText, Locale.Format(Locale.ChooseMonth, heading)) }
+            }
+            else
+            {
+                var title = view == View.Years ? $"{yearStart} – {YearEnd}" : HeadingParts(monthCursor).Year;
+                @PeriodButton(View.Days, title, Locale.Format(Locale.BackToDates, title))
+            }
+        </div>
+        <VButton Size="VSize.Small" Variant="VVariant.Outline" aria-label="@PageLabel(1)"
+                 Disabled="@(!CanPage(1))" OnClick="() => Page(1)">›</VButton>
     </div>
-    <div data-part="days">
-        @foreach (var day in "一二三四五六日") { <span aria-hidden="true">@day</span> }
-        @for (var i = 0; i < ((int)month.DayOfWeek + 6) % 7; i++) { <span></span> }
-        @for (var i = 0; i < DateTime.DaysInMonth(month.Year, month.Month); i++)
-        {
-            var date = month.AddDays(i);
-            <button type="button" disabled="@(date < Lower || date > Upper)" tabindex="@(date == cursor ? 0 : -1)"
-                    aria-label="@date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)"
-                    data-range="@RangePart(date)" aria-pressed="@(IsSelected(date) ? "true" : "false")" aria-current="@(date == Today ? "date" : null)"
-                    @onclick="() => Choose(date)" @onkeydown="e => Navigate(date, e.Key)">@date.Day</button>
-        }
-    </div>
+    @if (view == View.Years)
+    {
+        <div data-part="years">
+            @for (var i = yearStart; i <= YearEnd; i++)
+            {
+                var year = i;
+                <button type="button" disabled="@(year < Lower.Year || year > Upper.Year)" tabindex="@(year == yearCursor ? 0 : -1)"
+                        aria-pressed="@(year == cursor.Year ? "true" : "false")" @onclick="() => ShowMonths(year)"
+                        @onkeydown="e => NavigateYear(year, e.Key)">@year</button>
+            }
+        </div>
+    }
+    else if (view == View.Months)
+    {
+        <div data-part="months">
+            @for (var i = 1; i <= 12; i++)
+            {
+                var first = new DateOnly(monthCursor.Year, i, 1);
+                <button type="button" disabled="@(first < First(Lower) || first > Upper)" tabindex="@(first == monthCursor ? 0 : -1)"
+                        aria-pressed="@(first == month ? "true" : "false")" @onclick="() => ChooseMonth(first)"
+                        @onkeydown="e => NavigateMonth(first, e.Key)">@Locale.Culture.DateTimeFormat.GetAbbreviatedMonthName(i)</button>
+            }
+        </div>
+    }
+    else
+    {
+        <div data-part="days">
+            @for (var i = 0; i < 7; i++)
+            {
+                var day = (DayOfWeek)(((int)Locale.FirstDayOfWeek + i) % 7);
+                <span aria-hidden="true">@Locale.Culture.DateTimeFormat.GetShortestDayName(day)</span>
+            }
+            @for (var i = 0; i < ((int)month.DayOfWeek + 7 - (int)Locale.FirstDayOfWeek) % 7; i++) { <span></span> }
+            @for (var i = 0; i < DateTime.DaysInMonth(month.Year, month.Month); i++)
+            {
+                var date = month.AddDays(i);
+                <button type="button" disabled="@(date < Lower || date > Upper)" tabindex="@(date == cursor ? 0 : -1)"
+                        aria-label="@date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)"
+                        data-range="@RangePart(date)" aria-pressed="@(IsSelected(date) ? "true" : "false")" aria-current="@(date == Today ? "date" : null)"
+                        @onclick="() => Choose(date)" @onkeydown="e => Navigate(date, e)">@date.Day</button>
+            }
+        </div>
+    }
 </div>
 
 @code {
-    [Parameter] public string Label { get; set; } = "日历";
+    [Parameter] public string? Label { get; set; }
     [Parameter] public DateOnly? Value { get; set; }
     [Parameter] public EventCallback<DateOnly?> ValueChanged { get; set; }
     [Parameter] public DateOnly? Min { get; set; }
@@ -46,6 +93,12 @@
     private static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);
     private static DateOnly First(DateOnly d) => new(d.Year, d.Month, 1);
     private DateOnly month => First(cursor);
+    private const int YearsPerPage = 12;
+    private enum View { Days, Months, Years }
+    private View view;
+    private DateOnly monthCursor;
+    private int yearStart, yearCursor;
+    private int YearEnd => yearStart + YearsPerPage - 1;
     private DateOnly cursor;
     private DateOnly? previous;
     private bool initialized, focus;
@@ -57,13 +110,128 @@
     protected override void OnParametersSet()
     {
         if (Lower > Upper) throw new InvalidOperationException("Min must not exceed Max.");
-        if (!initialized || previous != Value) cursor = Value ?? Today;
+        if (!initialized || previous != Value)
+        {
+            cursor = Value ?? Today;
+            view = View.Days;
+        }
+        if (view == View.Years && (yearCursor < Lower.Year || yearCursor > Upper.Year || Lower.Year == Upper.Year))
+            view = View.Days;
+        if (view == View.Months) monthCursor = First(Clamp(monthCursor));
         initialized = true;
         previous = Value;
         cursor = Clamp(cursor);
     }
 
-    private void ChangeMonth(int delta) => cursor = Clamp(cursor.AddMonths(delta));
+    private (string Year, string Month, bool YearFirst) HeadingParts(DateOnly date)
+    {
+        var format = Locale.MonthFormat;
+        var y = format.IndexOf('y');
+        var m = format.IndexOf('M');
+        if (y < 0 || m < 0)
+            return (date.ToString("yyyy", Locale.Culture), date.ToString("MMMM", Locale.Culture), false);
+
+        // Keep the order and suffixes of the localized year/month format.
+        var split = Math.Max(y, m);
+        string Part(string pattern) => date.ToString(pattern.Length == 1 ? "%" + pattern : pattern, Locale.Culture).Trim();
+        var first = Part(format[..split]);
+        var last = Part(format[split..]);
+        return y < m ? (first, last, true) : (last, first, false);
+    }
+
+    private RenderFragment PeriodButton(View target, string text, string label) => @<button type="button"
+        data-part="@(target == View.Months ? "month-heading" : "heading")" aria-label="@label"
+        aria-expanded="@(target == View.Days ? "true" : "false")" @onclick="() => Show(target)">
+        <span>@text</span>
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="m4 6 4 4 4-4"/>
+        </svg>
+    </button>;
+
+    private void Show(View target)
+    {
+        view = target;
+        if (target == View.Years)
+        {
+            yearCursor = cursor.Year;
+            yearStart = ClampPage(yearCursor - 5);
+        }
+        else if (target == View.Months) monthCursor = month;
+        focus = true;
+    }
+
+    private void ShowMonths(int year)
+    {
+        Show(View.Months);
+        monthCursor = First(Clamp(new DateOnly(year, cursor.Month, 1)));
+    }
+
+    private void ChooseMonth(DateOnly first)
+    {
+        var day = Math.Min(cursor.Day, DateTime.DaysInMonth(first.Year, first.Month));
+        cursor = Clamp(first.AddDays(day - 1));
+        Show(View.Days);
+    }
+
+    private static int ClampPage(int start) => Math.Clamp(start, 1, DateOnly.MaxValue.Year - YearsPerPage + 1);
+
+    private string PageLabel(int direction) => view switch
+    {
+        View.Years => direction < 0 ? Locale.PreviousYears : Locale.NextYears,
+        View.Months => direction < 0 ? Locale.PreviousYear : Locale.NextYear,
+        _ => direction < 0 ? Locale.PreviousMonth : Locale.NextMonth
+    };
+
+    private bool CanPage(int direction) => view switch
+    {
+        View.Years => direction < 0 ? yearStart > Lower.Year : YearEnd < Upper.Year,
+        View.Months => direction < 0 ? monthCursor.Year > Lower.Year : monthCursor.Year < Upper.Year,
+        _ => direction < 0 ? month > Lower : month < First(Upper)
+    };
+
+    private void Page(int direction)
+    {
+        if (!CanPage(direction)) return;
+        if (view == View.Years)
+        {
+            var next = ClampPage(yearStart + direction * YearsPerPage);
+            yearCursor = Math.Clamp(yearCursor + next - yearStart, Lower.Year, Upper.Year);
+            yearStart = next;
+        }
+        else if (view == View.Months) monthCursor = First(Clamp(monthCursor.AddYears(direction)));
+        else cursor = Clamp(cursor.AddMonths(direction));
+    }
+
+    private async Task<int> GridDelta(string key)
+    {
+        var delta = key switch { "ArrowLeft" => -1, "ArrowRight" => 1, "ArrowUp" => -3, "ArrowDown" => 3,
+            "PageUp" => -12, "PageDown" => 12, _ => 0 };
+        return Math.Abs(delta) == 1 && await binding.IsRtlAsync() ? -delta : delta;
+    }
+
+    private async Task NavigateYear(int year, string key)
+    {
+        var delta = await GridDelta(key);
+        if (delta == 0) return;
+        yearCursor = Math.Clamp(year + delta, Lower.Year, Upper.Year);
+        if (yearCursor < yearStart) yearStart = ClampPage(yearStart - YearsPerPage);
+        if (yearCursor > YearEnd) yearStart = ClampPage(yearStart + YearsPerPage);
+        focus = true;
+    }
+
+    private async Task NavigateMonth(DateOnly first, string key)
+    {
+        var delta = await GridDelta(key);
+        if (delta == 0) return;
+        if (Math.Abs(delta) == 12) Page(Math.Sign(delta));
+        else
+        {
+            static int Index(DateOnly date) => (date.Year - 1) * 12 + date.Month - 1;
+            var index = Math.Clamp(Index(first) + delta, Index(Lower), Index(Upper));
+            monthCursor = new DateOnly(index / 12 + 1, index % 12 + 1, 1);
+        }
+        focus = true;
+    }
 
     private Task Choose(DateOnly date)
     {
@@ -71,10 +239,19 @@
         return ValueChanged.InvokeAsync(date);
     }
 
-    private void Navigate(DateOnly date, string key)
+    private async Task Navigate(DateOnly date, KeyboardEventArgs e)
     {
-        var delta = key switch { "ArrowLeft" => -1, "ArrowRight" => 1, "ArrowUp" => -7, "ArrowDown" => 7, _ => 0 };
+        if (e.Key is "PageUp" or "PageDown")
+        {
+            var direction = e.Key == "PageUp" ? -1 : 1;
+            if (e.ShiftKey) cursor = Clamp(date.AddYears(Math.Clamp(date.Year + direction, Lower.Year, Upper.Year) - date.Year));
+            else Page(direction);
+            focus = true;
+            return;
+        }
+        var delta = e.Key switch { "ArrowLeft" => -1, "ArrowRight" => 1, "ArrowUp" => -7, "ArrowDown" => 7, _ => 0 };
         if (delta == 0) return;
+        if (Math.Abs(delta) == 1 && await binding.IsRtlAsync()) delta = -delta;
         cursor = DateOnly.FromDayNumber(Math.Clamp(date.DayNumber + delta, Lower.DayNumber, Upper.DayNumber));
         focus = true;
     }

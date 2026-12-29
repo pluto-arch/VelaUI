@@ -48,7 +48,7 @@
     }
     else
     {
-        <VAppShell Title="@pages[current].Title" @ref="shell">
+        <VAppShell Title="@pages[current].Label">
             <Brand>
                 <svg width="26" height="26" viewBox="0 0 36 36" aria-hidden="true">
                     <path d="M1 26 22 1 15 25Z" fill="currentColor"/>
@@ -57,21 +57,12 @@
                 </svg>
                 <strong class="vb-brand">Vela Studio</strong>
             </Brand>
+            <CollapsedBrand><strong class="vb-brand">V</strong></CollapsedBrand>
             <Navigation>
-                <nav class="vb-navigation" aria-label="应用分区">
-                    <small>工作区</small>
-                    @foreach (var (entry, index) in pages.Select((item, i) => (item, i)))
-                    {
-                        <button type="button" aria-current="@(index == current ? "page" : null)" @onclick="() => Navigate(index)">
-                            <svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none"
-                                 stroke-linejoin="round" stroke-linecap="round" stroke-width="1.6" aria-hidden="true">
-                                <path d="@entry.Icon"/>
-                            </svg>
-                            @entry.Title
-                        </button>
-                    }
-                </nav>
+                <VNavigationMenu Label="应用分区" Items="pages" Current="@pages[current].Href"
+                                 OnSelect="entry => current = Array.IndexOf(pages, entry)" />
             </Navigation>
+            <CollapsedFooter><VAvatar Name="@name" Size="VSize.Small" /></CollapsedFooter>
             <Footer>
                 <div class="vb-inline">
                     <VAvatar Name="@name" Size="VSize.Small" />
@@ -93,15 +84,14 @@
 </div>
 
 @code {
-    VAppShell? shell;
     int current;
     string name = "林夏";
     string? scheme;
     bool signedOut;
-    readonly (string Title, string Icon)[] pages = [
-        ("仪表盘", "M2 2h6v9H2zM12 2h6v5h-6zM2 15h6v3H2zM12 11h6v7h-6z"),
-        ("项目管理", "M2 5q0-2 2-2h4l2 2h6q2 0 2 2v8q0 2-2 2H4q-2 0-2-2zM2 8h16"),
-        ("个人设置", "M2 6h3m4 0h9M2 14h9m4 0h3M5 6a2 2 0 1 1 4 0a2 2 0 1 1-4 0M11 14a2 2 0 1 1 4 0a2 2 0 1 1-4 0")
+    readonly VLink[] pages = [
+        new("仪表盘", "dashboard") { Icon = VNavIcons.Dashboard },
+        new("项目管理", "projects") { Icon = VNavIcons.Folder },
+        new("个人设置", "settings") { Icon = VNavIcons.Settings }
     ];
 
     void Exit()
@@ -110,12 +100,6 @@
         name = "林夏";
         scheme = null;
         signedOut = true;
-    }
-
-    void Navigate(int index)
-    {
-        current = index;
-        shell?.CloseNavigation();
     }
 }
 ```

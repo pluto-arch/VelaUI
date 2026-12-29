@@ -50,8 +50,8 @@
 | `Items` | `IReadOnlyList<VModelOption>` | 必填 | VModelOption(Id, Name, Capabilities, Disabled)，后两项可省略，Id 唯一非空。 |
 | `Value` | `string?` | 空 | 当前条目的 Id，使用 @bind-Value 绑定。 |
 | `ValueChanged` | `EventCallback<string>` | 空 | 选择后回传 Id，父级负责保存选中状态。 |
-| `Label` | `string` | 选择模型 | 可访问名称。 |
-| `Placeholder` | `string` | 请选择模型 | 无可用选择时的提示。 |
+| `Label` | `string?` | 跟随语言（选择模型） | 可访问名称。 |
+| `Placeholder` | `string?` | 跟随语言（请选择模型） | 无可用选择时的提示。 |
 | `Disabled` | `bool` | false | 禁用操作。 |
 | `Details` | `RenderFragment<VModelOption>?` | 空 | 自定义当前项的能力说明。 |
 | `Class` | `string?` | 空 | 追加到根元素的类名。其他未匹配的属性透传到根元素。 |

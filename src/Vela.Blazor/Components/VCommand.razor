@@ -1,8 +1,9 @@
+@inherits VLocalizedComponent
 @implements IAsyncDisposable
 @inject IServiceProvider Services
 
 <div @ref="root" @attributes="Attributes" class="v-command @Class" role="group" aria-label="@Label">
-    <input class="v-input" aria-label="@Label" placeholder="@Placeholder" autocomplete="off"
+    <input class="v-input" aria-label="@Label" placeholder="@(Placeholder ?? Locale.SearchCommands)" autocomplete="off"
            @bind="query" @bind:event="oninput" @bind:after="Reset" @onkeydown="Navigate" />
     <div>
         @{ var active = Active; }
@@ -12,16 +13,16 @@
                     data-active="@(item == active ? "true" : null)" disabled="@item.Disabled"
                     @onclick="() => Execute(item)">@item.Label</button>
         }
-        @if (!Matches.Any()) { <span>@EmptyText</span> }
+        @if (!Matches.Any()) { <span>@(EmptyText ?? Locale.NoCommands)</span> }
     </div>
-    <span class="v-sr" role="status">@(Active?.Label ?? EmptyText)</span>
+    <span class="v-sr" role="status">@(Active?.Label ?? EmptyText ?? Locale.NoCommands)</span>
 </div>
 
 @code {
     [Parameter, EditorRequired] public string Label { get; set; } = "";
     [Parameter, EditorRequired] public IReadOnlyList<VOption> Options { get; set; } = [];
-    [Parameter] public string Placeholder { get; set; } = "搜索命令…";
-    [Parameter] public string EmptyText { get; set; } = "没有匹配的命令";
+    [Parameter] public string? Placeholder { get; set; }
+    [Parameter] public string? EmptyText { get; set; }
     [Parameter] public EventCallback<string> OnSelect { get; set; }
     [Parameter] public string? Class { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }

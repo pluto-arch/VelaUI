@@ -8,7 +8,7 @@
 @inject NavigationManager Navigation
 
 <PageTitle>@PageName · Vela for Blazor</PageTitle>
-<a class="skip" href="@(Navigation.Uri.Split('#')[0] + "#main")">跳到正文</a>
+<a class="skip" href="@(Navigation.Uri.Split('#')[0] + "#main")">@L("跳到正文", "Skip to content")</a>
 <header>
     <div class="frame bar">
         <a class="brand" aria-label="Vela" href="/">
@@ -19,17 +19,18 @@
             </svg>Vela
         </a>
         <nav>
-            <a href="/" aria-current="@(Page == "" ? "page" : null)">概览</a>
-            <a href="start" aria-current="@(Page == "start" ? "page" : null)">快速开始</a>
-            <a href="components" aria-current="@(Page == "components" ? "page" : null)">组件</a>
-            <a href="blocks" aria-current="@(Page == "blocks" ? "page" : null)">模板</a>
-            <a href="design" aria-current="@(Page == "design" ? "page" : null)">设计系统</a>
+            <a href="/" aria-current="@(Page == "" ? "page" : null)">@L("概览", "Overview")</a>
+            <a href="start" aria-current="@(Page == "start" ? "page" : null)">@L("快速开始", "Get started")</a>
+            <a href="components" aria-current="@(Page == "components" ? "page" : null)">@L("组件", "Components")</a>
+            <a href="blocks" aria-current="@(Page == "blocks" ? "page" : null)">@L("模板", "Templates")</a>
+            <a href="design" aria-current="@(Page == "design" ? "page" : null)">@L("设计系统", "Design system")</a>
             <a href="playground" aria-current="@(Page == "playground" ? "page" : null)">Playground</a>
         </nav>
-        <button type="button" id="find" data-ready="@(ready ? "true" : "false")" aria-label="搜索组件" @onclick="Search">
-            <Icon Name="search" /><span>搜索文档…</span><kbd>⌘ K</kbd>
+        <button type="button" id="find" data-ready="@(ready ? "true" : "false")" aria-label="@L("搜索组件", "Search components")" @onclick="Search">
+            <Icon Name="search" /><span>@L("搜索文档…", "Search docs…")</span><kbd>⌘ K</kbd>
         </button>
-        <button type="button" class="icon" aria-label="切换明暗主题" @onclick="ToggleTheme">
+        <LanguageSwitch />
+        <button type="button" class="icon" aria-label="@L("切换明暗主题", "Toggle color scheme")" @onclick="ToggleTheme">
             <Icon Name="@(dark ? "sun" : "moon")" Size="19"/>
         </button>
     </div>
@@ -40,17 +41,18 @@
         <section class="hero">
             <Sea/>
             <div class="headline">
-                <span class="release"><i></i>v0.1.0-preview.9</span>
+                <span class="release"><i></i>v@(Library.Version)</span>
                 <h1>Vela for Blazor<span>.</span></h1>
-                <p>为开发者与 AI Agent 打造的现代极简 Blazor 组件库。</p>
+                <p>@L("为开发者与 AI Agent 打造的现代极简 Blazor 组件库。", "A minimal Blazor component library for developers and AI agents.")</p>
                 <div class="actions">
-                    <VButton OnClick="() => guide = true">快速开始 <Icon Name="arrow"/></VButton>
-                    <a class="browse" href="components"><Icon Name="grid"/>浏览组件</a>
+                    <VButton OnClick="() => guide = true">@L("快速开始", "Get started") <Icon Name="arrow"/></VButton>
+                    <a class="browse" href="components"><Icon Name="grid"/>@L("浏览组件", "Browse components")</a>
+                    <a class="text-link" href="design"><Icon Name="sliders"/>@L("定制主题", "Customize theme")</a>
                 </div>
                 <div class="home-stats">
-                    <a href="components">@Library.All.Length 个组件</a><i></i>
-                    <a href="playground">@Library.All.Sum(x => x.Examples.Length) 处示例</a><i></i>
-                    <a href="blocks">@Library.Templates.Length 个模板</a>
+                    <a href="components">@DocsLanguage.Guides.Length @L("个组件", "components")</a><i></i>
+                    <a href="playground">@DocsLanguage.Guides.Sum(x => x.Examples.Length) @L("处示例", "examples")</a><i></i>
+                    <a href="blocks">@DocsLanguage.Templates.Length @L("个模板", "templates")</a>
                 </div>
             </div>
         </section>
@@ -68,7 +70,7 @@
             @PaletteControl
         </div>
         <div class="gallery" data-filter="@filter">
-            @foreach (var column in Library.Columns)
+            @foreach (var column in DocsLanguage.Columns)
             {
                 <div class="column">
                     @foreach (var block in column)
@@ -76,7 +78,7 @@
                         <VCard @key="block" Class="@($"demo demo-{block.Type.Name}")" hidden="@(filter != Categories[0] && filter != block.Category)">
                             <div class="demo-head">
                                 <h2>@block.Title</h2>
-                                <button class="icon" aria-label="查看@(block.Title)源码" title="查看 Razor 源码" @onclick="() => Source(block)">
+                                <button class="icon" aria-label="@L($"查看{block.Title}源码", $"View {block.Title} source")" title="@L("查看 Razor 源码", "View Razor source")" @onclick="() => Source(block)">
                                     <Icon Name="code" Size="18"/>
                                 </button>
                             </div>
@@ -89,7 +91,7 @@
     }
     else if (Page == "blocks")
     {
-        var template = Library.Templates.FirstOrDefault(t => t.Key.Equals(Selected, StringComparison.OrdinalIgnoreCase)) ?? Library.Templates[0];
+        var template = DocsLanguage.Templates.FirstOrDefault(t => t.Key.Equals(Selected, StringComparison.OrdinalIgnoreCase)) ?? DocsLanguage.Templates[0];
         <BlockGallery Current="template" @key="template.Key" />
     }
     else if (Page == "components")
@@ -105,35 +107,35 @@
     }
     else
     {
-        <Design Theme="theme" ThemeChanged="Apply" Mode="@mode" ModeChanged="SetMode">@PaletteControl</Design>
+        <Design Theme="theme" ThemeChanged="Apply" Reset="ResetTheme" Mode="@mode" ModeChanged="SetMode">@PaletteControl</Design>
     }
 </main>
 
-<VDialog Title="快速开始" @bind-Open="guide" Class="wide">
-    <p>当前为本地预览版。在 Vela 仓库根目录，为应用添加项目引用。</p>
+<VDialog Title="@L("快速开始", "Get started")" @bind-Open="guide" Class="wide">
+    <p>@L("当前为本地预览版。在 Vela 仓库根目录，为应用添加项目引用。", "This is a local preview. Add a project reference from the Vela repository root.")</p>
     <Code Text="@Start.Reference" Language="Shell"/>
-    <p>在应用的 _Imports.razor 中引入命名空间。</p>
+    <p>@L("在应用的 _Imports.razor 中引入命名空间。", "Import the namespace in your app’s _Imports.razor.")</p>
     <Code Text="@("@using Vela.Blazor")"/>
-    <p>在页面 head 中加载样式，随后即可使用组件。</p>
+    <p>@L("在页面 head 中加载样式，随后即可使用组件。", "Load the stylesheet in the page head.")</p>
     <Code Text="@Start.Stylesheet" Language="HTML"/>
-    <Code Text="@("<VButton>保存更改</VButton>")"/>
-    <p>需要点击回调或弹窗时，由宿主开启交互式渲染。MyApp 替换为你的项目路径。</p>
-    <a class="text-link" href="start">完整接入指南与本地 NuGet 安装 <Icon Name="arrow"/></a>
+    <Code Text="@L("<VButton>保存更改</VButton>", "<VButton>Save changes</VButton>")"/>
+    <p>@L("需要点击回调或弹窗时，由宿主开启交互式渲染。MyApp 替换为你的项目路径。", "Enable interactivity for callbacks and dialogs. Replace MyApp with your project path.")</p>
+    <a class="text-link" href="start">@L("完整接入指南与本地 NuGet 安装", "Full setup guide and local NuGet installation") <Icon Name="arrow"/></a>
 </VDialog>
 <SearchDialog @ref="search" />
-<VDialog Title="调整圆角" @bind-Open="customize">
-    <label class="stack">控件圆角 · @theme.Radius px
+<VDialog Title="@L("调整圆角", "Corner radius")" @bind-Open="customize">
+    <label class="stack">@L("控件圆角 ·", "Control radius ·") @theme.Radius px
         <input type="range" min="0" max="18" value="@theme.Radius" @oninput="e => Apply(theme with { Radius = int.Parse(e.Value!.ToString()!) })"/>
     </label>
     <div class="actions">
-        <a class="text-link" href="design">更多设置</a>
-        <VButton Variant="VVariant.Outline" OnClick="() => Apply(new())">恢复默认</VButton>
-        <VButton OnClick="() => customize = false">完成</VButton>
+        <a class="text-link" href="design">@L("更多设置", "More settings")</a>
+        <VButton Variant="VVariant.Outline" OnClick="() => Apply(new())">@L("恢复默认", "Reset defaults")</VButton>
+        <VButton OnClick="() => customize = false">@L("完成", "Done")</VButton>
     </div>
 </VDialog>
 <VDialog Title="@sourceTitle" @bind-Open="showCode" Class="wide">
     <Code Text="@source"/>
-    <details><summary>示例布局样式 · examples.css</summary>
+    <details><summary>@L("示例布局样式 · examples.css", "Example layout · examples.css")</summary>
         <Code Text="@Library.Layout" Language="CSS"/>
     </details>
 </VDialog>
@@ -145,9 +147,9 @@
     [SupplyParameterFromQuery(Name = "example")] public string? Example { get; set; }
     private string PageName => Page switch
     {
-        "components" => $"{active.Name} {active.Title}", "design" => "设计系统", "start" => "快速开始",
-        "blocks" => Library.Templates.FirstOrDefault(x => x.Key == Selected)?.Title ?? "页面模板",
-        "playground" => $"Playground · {active.Name}", _ => "概览"
+        "components" => $"{active.Name} {active.Title}", "design" => L("设计系统", "Design system"), "start" => L("快速开始", "Get started"),
+        "blocks" => DocsLanguage.Templates.FirstOrDefault(x => x.Key == Selected)?.Title ?? L("页面模板", "Page templates"),
+        "playground" => $"Playground · {active.Name}", _ => L("概览", "Overview")
     };
 
     private RenderFragment PaletteControl => @<div class="palette">
@@ -160,47 +162,62 @@
             }
             @if (Page != "design")
             {
-            <button class="icon" aria-label="调整圆角" title="调整圆角" @onclick="() => customize = true"><Icon Name="sliders" Size="18"/></button>
+            <button class="icon" aria-label="@L("调整圆角", "Corner radius")" title="@L("调整圆角", "Corner radius")" @onclick="() => customize = true"><Icon Name="sliders" Size="18"/></button>
             }
         </div>;
 
-    private static readonly string[] Categories = ["全部示例", "AI", "数据", "常用", "进阶", "表单", "交互", "反馈"];
+    private static string[] Categories => [L("全部示例", "All examples"), "AI", L("数据", "Data"), L("常用", "Common"), L("进阶", "Advanced"), L("表单", "Forms"), L("交互", "Interaction"), L("反馈", "Feedback")];
     private string mode = "system";
-    private ThemeSettings theme = new();
+    private VTheme theme = new();
     private SearchDialog? search;
     private string filter = Categories[0], sourceTitle = "", source = "";
     private bool ready, guide, showCode, dark, customize;
-    private Guide active = Library.All[0];
+    private Guide active = DocsLanguage.Guides[0];
 
-    protected override void OnParametersSet() => active = Library.All.FirstOrDefault(x => x.Name.Equals(Selected, StringComparison.OrdinalIgnoreCase)) ?? Library.All[0];
+    protected override void OnParametersSet() => active = DocsLanguage.Guides.FirstOrDefault(x => x.Name.Equals(Selected, StringComparison.OrdinalIgnoreCase)) ?? DocsLanguage.Guides[0];
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender) return;
-        mode = await JS.InvokeAsync<string>("velaDemo.mode");
-        dark = await JS.InvokeAsync<bool>("velaDemo.current");
-        var saved = await JS.InvokeAsync<ThemeSettings?>("velaDemo.settings");
-        if (saved is not null) await Apply(saved);
-        ready = true;
-        StateHasChanged();
+        try
+        {
+            mode = await JS.InvokeAsync<string>("velaDemo.mode");
+            dark = await JS.InvokeAsync<bool>("velaDemo.current");
+            var saved = await JS.InvokeAsync<VTheme?>("velaDemo.settings");
+            if (saved is not null) await Apply(saved);
+            ready = true;
+            StateHasChanged();
+        }
+        catch (JSDisconnectedException) { }
     }
 
     private async Task ToggleTheme()
     {
-        await SetMode(await JS.InvokeAsync<bool>("velaDemo.current") ? "light" : "dark");
+        try { await SetMode(await JS.InvokeAsync<bool>("velaDemo.current") ? "light" : "dark"); }
+        catch (JSDisconnectedException) { }
     }
 
     private async Task SetMode(string value)
     {
         mode = value;
-        await JS.InvokeVoidAsync("velaDemo.theme", mode);
-        dark = await JS.InvokeAsync<bool>("velaDemo.current");
+        try { dark = await JS.InvokeAsync<bool>("velaDemo.theme", mode); }
+        catch (JSDisconnectedException) { }
     }
 
-    private async Task Apply(ThemeSettings options)
+    private Task ResetTheme()
     {
-        theme = options.Normalize();
-        await JS.InvokeVoidAsync("velaDemo.style", theme, theme.Css);
+        mode = "system";
+        return SaveTheme(VTheme.Default, mode);
+    }
+
+    private Task Apply(VTheme options) => SaveTheme(options.Normalize(), null);
+
+    private async Task SaveTheme(VTheme options, string? newMode)
+    {
+        theme = options;
+        // Persist both settings in one browser call, even if navigation immediately follows reset.
+        try { dark = await JS.InvokeAsync<bool>("velaDemo.style", theme, theme.Css, newMode); }
+        catch (JSDisconnectedException) { }
     }
 
     private void Search() => search?.Show();

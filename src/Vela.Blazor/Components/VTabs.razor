@@ -1,6 +1,5 @@
 @implements IAsyncDisposable
 @inject IServiceProvider Services
-@using Microsoft.Extensions.DependencyInjection
 
 <div @attributes="Attributes" class="v-tabs @Class">
     <div @ref="list" role="tablist" aria-label="@Label" data-part="list">
@@ -36,8 +35,7 @@
     private readonly string prefix = $"v-tabs-{Guid.NewGuid():N}";
     private string? active;
     private ElementReference list;
-    private IJSObjectReference? module;
-    private bool disposed;
+    private readonly ElementBinding binding = new();
 
     protected override void OnParametersSet()
     {
@@ -60,21 +58,8 @@
         await ValueChanged.InvokeAsync(item.Value);
     }
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (!firstRender) return;
-        var js = Services.GetRequiredService<IJSRuntime>();
-        var loaded = await js.InvokeAsync<IJSObjectReference>("import", "./_content/Vela.Blazor/tabs.js");
-        if (disposed) { await loaded.DisposeAsync(); return; }
-        module = loaded;
-        await module.InvokeVoidAsync("attach", list);
-    }
+    protected override Task OnAfterRenderAsync(bool firstRender) =>
+        firstRender ? binding.AttachAsync(Services, list, "tabs") : Task.CompletedTask;
 
-    public async ValueTask DisposeAsync()
-    {
-        disposed = true;
-        if (module is null) return;
-        try { await module.DisposeAsync(); }
-        catch (JSDisconnectedException) { }
-    }
+    public ValueTask DisposeAsync() => binding.DisposeAsync();
 }

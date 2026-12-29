@@ -12,13 +12,13 @@ internal static class AiContent
         uri.Scheme is "https" or "http" && uri.UserInfo.Length == 0 && uri.Host.Length > 0
             ? uri : null;
 
-    internal static string Label(this VRunState state) => state switch
+    internal static string Label(this VRunState state, VelaLocale locale) => state switch
     {
-        VRunState.Pending => "等待中",
-        VRunState.Running => "进行中",
-        VRunState.Completed => "已完成",
-        VRunState.Failed => "失败",
-        VRunState.Cancelled => "已取消",
+        VRunState.Pending => locale.Pending,
+        VRunState.Running => locale.Running,
+        VRunState.Completed => locale.Completed,
+        VRunState.Failed => locale.Failed,
+        VRunState.Cancelled => locale.Cancelled,
         _ => throw new ArgumentOutOfRangeException(nameof(state))
     };
 }

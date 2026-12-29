@@ -6,9 +6,30 @@ namespace Vela.Docs;
 
 internal static class BlockDownload
 {
+    private static readonly Lazy<byte[]> Admin = new(AdminArchive);
+
+    public static byte[] AdminArchive()
+    {
+        const string prefix = "AdminBundle/";
+        var assembly = typeof(BlockDownload).Assembly;
+        using var buffer = new MemoryStream();
+        using (var zip = new ZipArchive(buffer, ZipArchiveMode.Create, leaveOpen: true))
+        {
+            foreach (var name in assembly.GetManifestResourceNames().Order(StringComparer.Ordinal))
+            {
+                if (!name.StartsWith(prefix, StringComparison.Ordinal)) continue;
+                using var source = assembly.GetManifestResourceStream(name)!;
+                using var target = zip.CreateEntry(name[prefix.Length..].Replace('\\', '/')).Open();
+                source.CopyTo(target);
+            }
+        }
+        return buffer.ToArray();
+    }
+
     public static IResult Get(string key)
     {
-        var template = Library.Templates.SingleOrDefault(item => item.Key == key);
+        if (key == "VelaAdmin") return Results.File(Admin.Value, "application/zip", "Vela.Admin.zip");
+        var template = DocsLanguage.Templates.SingleOrDefault(item => item.Key == key);
         if (template is null) return Results.NotFound();
 
         using var buffer = new MemoryStream();
@@ -24,14 +45,33 @@ internal static class BlockDownload
                 Add($"VelaBlocks/{file.File}", file.Source);
             Add("VelaBlocks/_Imports.razor", GuidePage.Imports + Environment.NewLine);
             Add("wwwroot/blocks.css", Library.BlockStyles);
-            Add("README.md", $"""
+            Add("README.md", DocsLanguage.IsEnglish ? $"""
+                # Vela · {template.Title}
+
+                {template.Intro}
+
+                ## Use in a Blazor app
+
+                1. Reference Vela.Blazor {Library.Version} and enable static assets and interactive rendering.
+                2. Copy VelaBlocks to your components folder and wwwroot/blocks.css to your app's wwwroot.
+                3. Load _content/Vela.Blazor/vela.css followed by blocks.css in the page head.
+                4. Import the full namespace of VelaBlocks on the page and add `<{template.Component.Name} />`.
+
+                ## Try it
+
+                {template.Usage}
+
+                ## Integration
+
+                {string.Join(Environment.NewLine + Environment.NewLine, template.Files.Select(f => f.Integration))}
+                """ : $"""
                 # Vela · {template.Title}
 
                 {template.Intro}
 
                 ## 在现有 Blazor 应用中使用
 
-                1. 引用 Vela.Blazor 0.1.0-preview.9，启用静态资源和交互式渲染。
+                1. 引用 Vela.Blazor {Library.Version}，启用静态资源和交互式渲染。
                 2. 将 VelaBlocks 放入项目的组件目录，将 wwwroot/blocks.css 放入应用的 wwwroot。
                 3. 在宿主 head 中先引入 _content/Vela.Blazor/vela.css，再引入 blocks.css。
                 4. 在调用页引入 VelaBlocks 所在的完整命名空间，放置 `<{template.Component.Name} />`。

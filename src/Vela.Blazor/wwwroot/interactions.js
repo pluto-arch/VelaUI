@@ -15,6 +15,7 @@ export function attach(root, kind) {
             if (event.key === 'Enter' || root.dataset.busy === 'True') event.preventDefault();
         });
     }
+    if (kind === 'grid') gridResize(root, on);
     if (kind === 'resize') split(root, on);
     if (kind === 'transcript') follow(root, on, lifetime.signal);
     if (kind === 'menubar') toolbar(root, on);
@@ -28,12 +29,25 @@ export function attach(root, kind) {
             if (kind === 'tree' && !event.ctrlKey && !event.altKey && !event.metaKey &&
                 ['Home','End','ArrowUp','ArrowDown','ArrowRight','ArrowLeft',' '].includes(event.key))
                 event.preventDefault();
-            if (kind === 'calendar' && event.target.closest('[data-part=days]') && event.key.startsWith('Arrow'))
-                event.preventDefault();
+            if (kind === 'calendar') {
+                if (event.target.closest('[data-part=days],[data-part=years],[data-part=months]') &&
+                    (event.key.startsWith('Arrow') || ['PageUp','PageDown'].includes(event.key)))
+                    event.preventDefault();
+                // Leave the year or month grid before dismissing a containing picker or dialog.
+                if (event.key === 'Escape' && root.querySelector('[data-part=years],[data-part=months]')) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    root.querySelector('[data-part=heading]').click();
+                }
+            }
             if (kind === 'command' && event.target === root.firstElementChild && ['ArrowDown','ArrowUp','Enter'].includes(event.key))
                 event.preventDefault();
         });
-        return {focus: () => root.querySelector('[tabindex="0"]')?.focus(), dispose};
+        return {
+            focus: () => root.querySelector('[tabindex="0"]')?.focus(),
+            isRtl: () => getComputedStyle(root).direction === 'rtl',
+            dispose
+        };
     }
     return {dispose};
 }
@@ -110,4 +124,50 @@ function follow(root, on, signal) {
     observer.observe(viewport.firstElementChild);
     signal.addEventListener('abort', () => observer.disconnect());
     latest();
+}
+
+// Preview a drag locally and send one change to Blazor. Keyboard input stays native.
+function gridResize(root, on) {
+    let drag;
+    on(root, 'pointerdown', e => {
+        const handle = e.target;
+        if (!handle.matches('input[data-part=resize]') || handle.closest('.v-grid') !== root ||
+            !e.isPrimary || e.button !== 0 || drag) return;
+        e.preventDefault();
+        handle.focus({preventScroll:true});
+        handle.setPointerCapture(e.pointerId);
+        const table = handle.closest('.v-table');
+        drag = {
+            handle, table, id:e.pointerId, x:e.clientX, initial:handle.valueAsNumber,
+            width:parseFloat(table.style.getPropertyValue('--v-grid-width')),
+            dir:getComputedStyle(handle).direction === 'rtl' ? -1 : 1
+        };
+    });
+    function preview(value) {
+        const {handle,table,width,initial} = drag;
+        handle.valueAsNumber = value;
+        handle.closest('th').style.width = handle.value + 'px';
+        table.style.setProperty('--v-grid-width', width + handle.valueAsNumber - initial + 'px');
+    }
+    on(root, 'pointermove', e => {
+        if (drag?.id === e.pointerId) preview(drag.initial + Math.round((e.clientX - drag.x) * drag.dir));
+    });
+    on(root, 'pointercancel', e => {
+        if (drag?.id === e.pointerId) preview(drag.initial);
+    });
+    on(root, 'lostpointercapture', e => {
+        if (drag?.id !== e.pointerId) return;
+        const {handle,initial} = drag;
+        drag = null;
+        if (handle.valueAsNumber !== initial) handle.dispatchEvent(new Event('change', {bubbles:true}));
+    });
+}
+
+export function downloadCsv(name, text) {
+    const url = URL.createObjectURL(new Blob(['\ufeff', text], {type:'text/csv;charset=utf-8'}));
+    const link = document.createElement('a');
+    link.download = name;
+    link.href = url;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
 }

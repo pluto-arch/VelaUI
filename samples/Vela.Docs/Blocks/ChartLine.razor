@@ -1,0 +1,6 @@
+<VChart Kind="VChartKind.Line" Title="每日构建次数" Items="runs" Comparison="previous"
+        SeriesName="本周" ComparisonName="上周" Max="80" Unit=" 次" />
+@code {
+    private static readonly VDataPoint[] runs = [new("周一",32),new("周二",52),new("周三",39),new("周四",66),new("周五",72)];
+    private static readonly VDataPoint[] previous = [new("周一",24),new("周二",33),new("周三",48),new("周四",42),new("周五",56)];
+}

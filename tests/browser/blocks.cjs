@@ -13,9 +13,13 @@ module.exports = async function blocks({page,visit,audit,shot}) {
   await page.evaluate(()=>sessionStorage.clear()).catch(()=>{});
   await visit('/blocks');
   await stage.locator('.vb-app').waitFor();
+  const [starter] = await Promise.all([page.waitForEvent('download'), page.locator('.admin-download').click()]);
+  assert.equal(starter.suggestedFilename(), 'Vela.Admin.zip');
+  assert.equal(await starter.failure(), null);
   for (const [name,file] of Object.entries({
     AppShell:'WorkspaceApp',Dashboard:'DashboardBlock',Authentication:'AuthBlock',
-    Settings:'SettingsBlock',DataManagement:'ProjectsBlock',AIWorkspace:'AgentWorkspace'
+    Settings:'SettingsBlock',DataManagement:'ProjectsBlock',AIWorkspace:'AgentWorkspace',
+    AdminCenter:'AdminCenter',Analytics:'AnalyticsCenter',AgentConsole:'AgentConsole'
   })) {
     await open(name);
     await stage.waitFor();
@@ -43,15 +47,17 @@ module.exports = async function blocks({page,visit,audit,shot}) {
     }
     await size(1360);
   }
-  console.log('Six templates, narrow layouts and source manifests passed');
+  console.log('Nine templates, narrow layouts and source manifests passed');
 
   await open('AppShell');
   await click('切换侧栏');
-  await stage.locator('[data-part=rail]').waitFor({state:'hidden'});
+  await stage.locator('[data-collapsed=true] [data-part=rail] .v-nav-icon').first().waitFor();
+  await button('项目管理').hover();
+  await stage.locator('.v-nav-panel:popover-open').filter({hasText:'项目管理'}).waitFor();
   await click('切换侧栏');
   await click('窄屏');
   await click('工作区导航');
-  await page.locator('dialog[open] .vb-navigation').waitFor();
+  await page.locator('dialog[open] .v-navigation').waitFor();
   await click('项目管理');
   await close();
   await see('＋ 新建项目');

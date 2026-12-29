@@ -1,12 +1,20 @@
 # Vela for Blazor
 
-面向开发者与 Coding Agent 的 Blazor 基础组件。当前版本为本地预览版 `0.1.0-preview.9`。组件库基于 .NET 10 Razor Class Library，无需 Node、Tailwind、全局 Provider 或在线服务。
+面向开发者与 Coding Agent 的 Blazor 基础组件。当前版本为本地预览版 `0.1.0-preview.13`。组件库基于 .NET 10 Razor Class Library，无需 Node、Tailwind、全局 Provider 或在线服务。
 
 ## 文档站
 
-[快速开始](http://127.0.0.1:5168/start) · [组件目录](http://127.0.0.1:5168/components) · [页面模板](http://127.0.0.1:5168/blocks) · [设计系统](http://127.0.0.1:5168/design) · [Playground](http://127.0.0.1:5168/playground)
+[快速开始](http://127.0.0.1:5168/start) · [组件目录](http://127.0.0.1:5168/components) · [页面模板](http://127.0.0.1:5168/blocks) · [设计系统](http://127.0.0.1:5168/design) · [Playground](http://127.0.0.1:5168/playground) · [路由工作区](http://127.0.0.1:5168/workspace/projects)
 
 按 Ctrl + K 或 ⌘ K 搜索组件、参数、示例和模板。每个示例都能在 Playground 中运行、重置和复制链接。片段编辑器支持 16 个组件的常量参数，不执行任意 C# 或 HTML。预览站使用交互式服务器模式，请勿在编辑器中粘贴敏感数据。
+
+## Vela Admin 后台项目模板
+
+[下载完整项目](http://127.0.0.1:5168/blocks/download/VelaAdmin) · [启动说明](samples/Vela.Admin/README.md) · [路由入口](samples/Vela.Admin/Components/Routes.razor) · [主布局](samples/Vela.Admin/Components/Layout/MainLayout.razor)
+
+在仓库根目录运行 `dotnet run --project samples/Vela.Admin`，访问 [后台预览](http://localhost:5178)。四个页面共用一份导航配置。成员详情、搜索和分页都支持地址栏与浏览器历史。管理员可编辑成员和系统设置，只读访客可查看成员与角色。示例使用公开的演示登录入口和隔离的内存数据，接入正式业务前请替换身份验证和数据层。
+
+文档站的页面模板栏目提供 ZIP。也可以运行 `dotnet run --project samples/Vela.Docs -- --export-admin Vela.Admin.zip` 导出。要显示预览入口，启动后台后为文档站设置环境变量 `Vela__AdminPreviewPort=5178`。在解压目录执行 `dotnet new install .` 即可注册 `vela-admin` 模板。
 
 ## 运行与接入
 
@@ -25,7 +33,7 @@ dotnet add MyApp reference src/Vela.Blazor
 
 ```sh
 dotnet pack src/Vela.Blazor -c Release -o artifacts/packages
-dotnet add MyApp package Vela.Blazor --version 0.1.0-preview.9 --no-restore
+dotnet add MyApp package Vela.Blazor --version 0.1.0-preview.13 --no-restore
 dotnet restore MyApp --source ./artifacts/packages --source https://api.nuget.org/v3/index.json
 ```
 
@@ -52,6 +60,31 @@ dotnet restore MyApp --source ./artifacts/packages --source https://api.nuget.or
 }
 ```
 
+## 语言与渲染模式
+
+组件内置简体中文与英语。宿主可用 `CascadingValue` 在交互式根组件内切换 `VelaLocale`。已有中文应用如需固定语言，请显式使用 `VelaLocale.Chinese`。见[语言与日期](docs/localization.md)、[可运行示例](http://127.0.0.1:5168/start#locale)及[渲染模式验证](docs/engineering.md#渲染模式)。
+
+静态 SSR 表单使用 `EditForm`、`FormName` 与 `SupplyParameterFromForm`。用 `VSelect.Items` 传入选项可在校验失败后保留选择。见[禁用 JavaScript 的邀请表单](tests/RenderModes/Invite.razor)。
+
+## 表单与数据维护
+
+- [异步校验](http://127.0.0.1:5168/components?name=VForm#FormAsync)演示工作区标识检查。用 `ValidateAsync` 返回字段或表单错误，`OnValidSubmit` 负责保存。
+- [动态表单](http://127.0.0.1:5168/components?name=VForm#FormMembers)演示增删成员和跨行重复校验。
+- [万行表格](http://127.0.0.1:5168/components?name=VDataGrid#GridWindow)支持横向冻结首列和拖动调宽。设置 `VirtualHeight` 后，本地集合按固定行高渲染。远程数据可用 `ItemsProvider` 分页，或用 `WindowProvider` [按需读取十万行流水](http://127.0.0.1:5168/components?name=VDataGrid#GridStream)。
+- [编辑记录](http://127.0.0.1:5168/components?name=VDataGrid#GridEdit)演示编辑副本、取消、保存和重试。示例使用内存数据。
+
+## 企业应用
+
+[业务场景接入指南](docs/enterprise.md)介绍表单校验、远程取数、CSV 范围和审批状态的处理方式。
+
+| 场景 | 组件 | 可运行示例 |
+| --- | --- | --- |
+| 计划与配额 | [VNumberInput](docs/components/VNumberInput.md) · [VTimePicker](docs/components/VTimePicker.md) | [执行计划](http://127.0.0.1:5168/components?name=VTimePicker#ScheduleRule) |
+| 组织与权限 | [VMultiSelect](docs/components/VMultiSelect.md) · [VCascader](docs/components/VCascader.md) · [VTreeSelect](docs/components/VTreeSelect.md) | [权限配置](http://127.0.0.1:5168/components?name=VMultiSelect#AccessRule) |
+| 项目创建 | [VStepper](docs/components/VStepper.md) | [分步校验](http://127.0.0.1:5168/components?name=VStepper#StepperAsync) |
+| 文档管理 | [VFileManager](docs/components/VFileManager.md) | [跨目录选择与归档](http://127.0.0.1:5168/components?name=VFileManager#FilesManage) |
+| 任务流转 | [VKanban](docs/components/VKanban.md) · [VTimeline](docs/components/VTimeline.md) | [工单历史](http://127.0.0.1:5168/components?name=VKanban#BoardHistory) |
+
 ## 页面模板 Blocks
 
 [打开模板预览](http://127.0.0.1:5168/blocks)。可以切换窄屏、全屏和明暗主题，点击“查看源码”复制文件或下载 ZIP。下载只包含模板、导入声明、公共样式与接入说明，适合合并到已有的 Blazor 项目。页面示例需要交互式渲染。
@@ -64,14 +97,19 @@ dotnet restore MyApp --source ./artifacts/packages --source https://api.nuget.or
 | [身份验证](docs/blocks/Authentication.md) | [AuthBlock](samples/Vela.Docs/Blocks/AuthBlock.razor) | 登录、注册、验证码和找回密码的界面模拟 |
 | [个人设置](docs/blocks/Settings.md) | [SettingsBlock](samples/Vela.Docs/Blocks/SettingsBlock.razor) | 资料验证、设备管理、通知偏好与局部主题 |
 | [项目管理](docs/blocks/DataManagement.md) | [ProjectsBlock](samples/Vela.Docs/Blocks/ProjectsBlock.razor) | 搜索、增删改、跨页多选、批量归档和恢复 |
+| [成员管理](docs/blocks/AdminCenter.md) | [AdminCenter](samples/Vela.Docs/Blocks/AdminCenter.razor) | 添加成员、分配角色、批量启停 |
+| [用量分析](docs/blocks/Analytics.md) | [AnalyticsCenter](samples/Vela.Docs/Blocks/AnalyticsCenter.razor) | 周期与模型筛选、统计、图表和导出 |
+| [Agent 调度台](docs/blocks/AgentConsole.md) | [AgentConsole](samples/Vela.Docs/Blocks/AgentConsole.razor) | 任务队列、人工审批、容量限制和历史记录 |
 
-VAppShell 是包内布局组件。上表的六个模板由应用复制和维护。单独使用时，WorkspaceApp 需要原有的工作区、仪表盘、身份验证、个人设置与项目管理五个文件。其他五个页面均可分别复制。将 [blocks.css](samples/Vela.Docs/wwwroot/blocks.css) 放入应用静态目录，并在 vela.css 后面加载。Vela 的主题变量在模板中继续生效。
+在 Blazor 应用中使用 [Router 与 Layout 接入指南](docs/navigation.md)。[工作区布局](samples/Vela.Docs/Workspace/WorkspaceLayout.razor) 将菜单和面包屑绑定到同一份导航树，支持详情页高亮、折叠图标、悬浮子菜单和移动抽屉。
+
+VAppShell 是包内布局组件。上表的九个模板由应用复制和维护。单独使用时，WorkspaceApp 需要原有的工作区、仪表盘、身份验证、个人设置与项目管理五个文件。其余八个入口页面均可分别复制。将 [blocks.css](samples/Vela.Docs/wwwroot/blocks.css) 放入应用静态目录，并在 vela.css 后面加载。Vela 的主题变量在模板中继续生效。
 
 模板使用内存示例数据。切换工作区分区保留编辑状态，退出、重置或刷新会清空修改。身份页使用演示密码和固定示例验证码，不提供账户认证或邮件服务，请勿输入真实凭据。正式应用需要接入宿主的身份服务、访问控制与持久化。
 
 ## 组件文档
 
-当前预览包含 82 个组件、170 份组件示例和 6 份页面模板。组件文档共 175 处可运行展示。3 个组合示例跨页复用。参见 [shadcn/ui 目录对照与功能边界](docs/shadcn-coverage.md)。
+当前预览包含 92 个组件、201 份组件示例和 9 份页面模板。组件文档共 210 处可运行展示。6 个组合示例跨页复用。参见 [shadcn/ui 目录对照与功能边界](docs/shadcn-coverage.md)。
 
 本地预览站的[组件目录](http://127.0.0.1:5168/components)提供交互示例、可复制的 Razor 源码、参数与事件表、渲染方式和键盘操作说明。下表链接到同一份数据生成的离线文档。
 
@@ -81,6 +119,7 @@ VAppShell 是包内布局组件。上表的六个模板由应用复制和维护�
 | [VButton](docs/components/VButton.md) | 触发操作、提交表单、禁用与加载 |
 | [VCard](docs/components/VCard.md) | 组合信息与局部设置 |
 | [VBadge](docs/components/VBadge.md) | 行内状态和颜色语义 |
+| [VForm](docs/components/VForm.md) | 数据注解、异步校验、动态成员列表、重复提交保护 |
 | [VField](docs/components/VField.md) | 字段标签、提示与校验错误关联 |
 | [VTextInput](docs/components/VTextInput.md) | 文本绑定、只读和禁用状态 |
 | [VSelect](docs/components/VSelect.md) | 原生单选和可空数值绑定 |
@@ -98,7 +137,7 @@ VAppShell 是包内布局组件。上表的六个模板由应用复制和维护�
 | [VDropdownMenu](docs/components/VDropdownMenu.md) | 命令选择、键盘导航、禁用和危险操作 |
 | [VCombobox](docs/components/VCombobox.md) | 本地过滤、单选值绑定与 EditForm 验证 |
 | [VToast](docs/components/VToast.md) | 多条通知、手动关闭、限量与自动过期 |
-| [VTable](docs/components/VTable.md) | 强类型行模板、空状态、排序和自定义单元格 |
+| [VTable](docs/components/VTable.md) | 强类型行模板、空状态、本地与远程虚拟滚动 |
 | [VPagination](docs/components/VPagination.md) | 受控页码、长列表省略、窄屏翻页 |
 
 ## AI Agent 应用组件
@@ -140,7 +179,7 @@ VAppShell 是包内布局组件。上表的六个模板由应用复制和维护�
 
 | 组件 | 适用场景 | 示例 |
 | --- | --- | --- |
-| [VDataGrid](docs/components/VDataGrid.md) | 列排序、搜索、跨页多选、远程分页与失败重试 | [项目概览](samples/Vela.Docs/Blocks/GridBasic.razor) · [多选](samples/Vela.Docs/Blocks/GridSelection.razor) · [远程请求](samples/Vela.Docs/Blocks/GridRemote.razor) |
+| [VDataGrid](docs/components/VDataGrid.md) | 多列排序、筛选、多选、远程分页、固定列、调宽、编辑、虚拟滚动和 CSV 导出 | [项目概览](samples/Vela.Docs/Blocks/GridBasic.razor) · [多选](samples/Vela.Docs/Blocks/GridSelection.razor) · [远程请求](samples/Vela.Docs/Blocks/GridRemote.razor) · [万行表格](samples/Vela.Docs/Blocks/GridWindow.razor) · [编辑](samples/Vela.Docs/Blocks/GridEdit.razor) · [列管理与导出](samples/Vela.Docs/Blocks/GridOperations.razor) · [远程窗口](samples/Vela.Docs/Blocks/GridStream.razor) |
 | [VTreeView](docs/components/VTreeView.md) | 单选树、受控展开、禁用节点和键盘导航 | [文件树](samples/Vela.Docs/Blocks/TreeBasic.razor) · [团队目录](samples/Vela.Docs/Blocks/TreeBound.razor) |
 | [VVirtualList](docs/components/VVirtualList.md) | 固定行高的本地或远程窗口，按需加载 | [一万条日志](samples/Vela.Docs/Blocks/VirtualLocal.razor) · [十万条记录](samples/Vela.Docs/Blocks/VirtualRemote.razor) |
 | [VDateRangePicker](docs/components/VDateRangePicker.md) | 闭区间选择、快捷日期和 EditForm 校验 | [跨月](samples/Vela.Docs/Blocks/RangeBasic.razor) · [预订表单](samples/Vela.Docs/Blocks/RangeForm.razor) · [快捷范围](samples/Vela.Docs/Blocks/RangePreset.razor) |
@@ -183,7 +222,7 @@ VAppShell 是包内布局组件。上表的六个模板由应用复制和维护�
 | [VCommand](docs/components/VCommand.md) · 命令搜索 | 数据与选择 | 在可搜索的列表中查找并执行一条命令。 |
 | [VCarousel](docs/components/VCarousel.md) · 轮播 | 数据与选择 | 按顺序浏览带自定义模板的一组内容。 |
 | [VCalendar](docs/components/VCalendar.md) · 日历 | 数据与选择 | 在页面中直接显示月历，用于预约或选择单个日期。 |
-| [VChart](docs/components/VChart.md) · 条形图 | 数据与选择 | 用水平条形图比较单系列的非负数值。 |
+| [VChart](docs/components/VChart.md) · 图表 | 数据与选择 | 条形、折线、面积、环形与柱线组合图，支持双系列比较和数据点选择。 |
 | [VAlertDialog](docs/components/VAlertDialog.md) · 确认对话框 | 浮层与反馈 | 要求用户确认会产生重要后果的操作。 |
 | [VSheet](docs/components/VSheet.md) · 侧滑面板 | 浮层与反馈 | 从侧边打开详细信息或设置。 |
 | [VDrawer](docs/components/VDrawer.md) · 底部抽屉 | 浮层与反馈 | 从屏幕下方呈现移动端操作或补充信息。 |
@@ -194,7 +233,7 @@ VAppShell 是包内布局组件。上表的六个模板由应用复制和维护�
 | [VTextarea](docs/components/VTextarea.md) · 多行输入 | 表单 | 输入备注、任务说明和其他多行内容。 |
 | [VSlider](docs/components/VSlider.md) · 滑块 | 表单 | 用原生范围控件调整整数设置。 |
 | [VRadioGroup](docs/components/VRadioGroup.md) · 单选组 | 表单 | 从同一组可见选项中选择一个值。 |
-| [VDatePicker](docs/components/VDatePicker.md) · 日期选择 | 表单 | 使用浏览器的日期面板编辑不含时间的日历日期。 |
+| [VDatePicker](docs/components/VDatePicker.md) · 日期选择 | 表单 | 交互模式下使用主题日历，可直接输入日期。 |
 | [VInputOtp](docs/components/VInputOtp.md) · 验证码 | 表单 | 使用一个可粘贴、可自动填充的输入框收集数字验证码。 |
 
 浮层使用现代浏览器的原生 Popover API。启用交互后自动加载 `_content/Vela.Blazor/floating.js`。组合框适合本地数据，搜索词不会覆盖已确认的值。表格只渲染传入的记录，分页器只发出页码变更，数据加载和排序由宿主负责。见[可排序的分页示例](samples/Vela.Docs/Blocks/PagedMembers.razor)。
@@ -208,9 +247,19 @@ dotnet run --project samples/Vela.Docs -- --export-blocks "$PWD/docs/blocks"
 
 输入组件继承 InputBase，使用 @bind-Value 或同时提供 Value、ValueChanged、ValueExpression。EditForm 的验证规则由宿主提供。静态 SSR 只有原生 HTML 的行为，回调、弹窗和即时状态更新需要交互模式。示例源码位于 samples/Vela.Docs/Blocks，布局样式位于 samples/Vela.Docs/wwwroot/examples.css。
 
+## 图表与数据分析
+
+[VChart 示例](http://127.0.0.1:5168/components?name=VChart)包含[双系列折线图](samples/Vela.Docs/Blocks/ChartLine.razor)、[面积图与点选](samples/Vela.Docs/Blocks/ChartArea.razor)、[环形图](samples/Vela.Docs/Blocks/ChartDonut.razor)和[柱线组合图](samples/Vela.Docs/Blocks/ChartCombo.razor)。默认仍绘制条形图。打开[数据分析中心](http://127.0.0.1:5168/blocks?name=Analytics)，切换模型与周期，查看汇总、趋势、占比和明细联动。
+
 ## 主题
 
-[设计系统与主题接入指南](docs/design-system.md)说明变量、作用范围和预览方法。文档站支持成对编辑浅色与深色强调色、布局密度、字号、圆角和键盘焦点描边，可导出 vela-theme.css。
+[设计系统与主题接入指南](docs/design-system.md)说明变量、作用范围和预览方法。[主题编辑器](http://127.0.0.1:5168/design)提供海松、港湾、鸢尾、沙丘四套预设。可成对设置明暗强调色，调整密度、字体、字号、各组件圆角、焦点描边和动效时长，再下载 vela-theme.css。也可在应用中[直接引用预设](samples/Vela.Docs/Blocks/ThemeScope.razor)。
+
+```razor
+<VCard data-vela-theme="system" style="@VTheme.Harbor.Style">
+    <VButton>创建项目</VButton>
+</VCard>
+```
 
 默认跟随系统，局部容器使用 `data-vela-theme="light"`、`"dark"` 或 `"system"`。组件 CSS 放在 vela 层，应用可直接覆盖。使用支持 CSS light-dark() 的现代浏览器。宿主提供字体，主题不会重置 body。
 
@@ -225,9 +274,13 @@ dotnet run --project samples/Vela.Docs -- --export-blocks "$PWD/docs/blocks"
 
 ## 验证
 
+在仓库根目录运行 `bash tests/verify.sh`，检查 Release 构建、bUnit 测试、API 文档及模板。多渲染模式的测试宿主、浏览器配置、提交前检查见[开发与验证指南](docs/engineering.md)。
+
 运行预览站后在 tests/browser 内执行 `npm ci`、`npx playwright install chromium` 和 `npm test`。也可通过 CHROME_PATH 指定现有浏览器，VELA_URL 指定站点，VELA_SHOTS 指定截图目录。浏览器测试包含交互、响应式布局和 axe 扫描，不能替代人工读屏与跨浏览器验收。Node 仅供测试。设置 VELA_SITE_ONLY=1 可单独运行文档站专项测试。执行 node playground.cjs 可以逐项检查所有示例的页面链接、源码一致性与窄屏布局。
 
 在仓库根目录运行 `bash tests/package.sh`，从新建的独立项目还原本地包，编译并渲染。使用 .NET 11 SDK 时传入 `net11.0` 参数。
+
+运行 `bash tests/performance.sh` 可对比万行表格的服务端首屏渲染与分配量，并测量独立 WASM 测试宿主发布后的程序集体积。见[性能基准与使用边界](docs/performance.md)。
 
 ## 随包技能
 

@@ -6,8 +6,8 @@ public record PageBlock(string Key, string Title, Type Component, string Intro, 
 {
     public string Url => $"blocks?name={Key}";
     public string File => Component.Name + ".razor";
-    public string Source => Library.Resource("Blocks." + File);
-    public IEnumerable<PageBlock> Files => Key == "AppShell" ? Library.Templates.Where(t => t.Key is "AppShell" or "Dashboard" or "Authentication" or "Settings" or "DataManagement") : [this];
+    public string Source => DocsLanguage.BlockSource(Component);
+    public IEnumerable<PageBlock> Files => Key == "AppShell" ? DocsLanguage.TemplatesFor(Component).Where(t => t.Key is "AppShell" or "Dashboard" or "Authentication" or "Settings" or "DataManagement") : [this];
 }
 
 public static partial class Library
@@ -37,24 +37,43 @@ public static partial class Library
         new("DataManagement", "数据管理", typeof(ProjectsBlock),
             "在一张项目表中完成筛选、分页、增删改和批量处理。",
             "输入名称、编号或负责人查询。可以跨页勾选并归档、恢复或批量删除。搜索会保留选择，切换状态筛选会清空选择。新增或编辑时检查重名，删除前列出具体项目。",
-            "示例使用内存集合，刷新后恢复。将 Save、Archive 和 Delete 替换为业务请求。远程表格请使用 VDataGrid 的 ItemsProvider，提交成功后调用 RefreshAsync，保留项目的稳定唯一键。")
+            "示例使用内存集合，刷新后恢复。将 Save、Archive 和 Delete 替换为业务请求。远程表格请使用 VDataGrid 的 ItemsProvider，提交成功后调用 RefreshAsync，保留项目的稳定唯一键。"),
+        new("AdminCenter","后台管理",typeof(AdminCenter),
+            "在成员表中管理部门、角色与账号状态。",
+            "新增成员，选择部门与多项角色。勾选成员批量停用，再启用。可用 lin@example.com 检查重复邮箱。",
+            "示例仅修改内存数据，不授予真实权限。接入时替换 Check、Add 和 Set，使用稳定的用户标识并在服务端验证角色和部门。"),
+        new("Analytics","数据分析中心",typeof(AnalyticsCenter),
+            "按模型和周期分析调用次数、费用及明细。",
+            "切换近两周，选择 Swift。对照每周趋势和各模型占比，核对汇总与明细，隐藏不需要的列后导出 CSV。",
+            "Report 生成模拟用量。替换为业务查询并明确时区和币种，保持指标和明细使用同一筛选范围。示例仅导出当前筛选的本地数据。"),
+        new("AgentConsole","Agent 管理平台",typeof(AgentConsole),
+            "查看 Agent 队列、审批受限任务并追踪每次流转。",
+            "添加分析任务并移到执行中。批准发布报告可解除锁定，拒绝则进入已结束。操作记录按时间倒序排列。",
+            "仅模拟本地状态。将 Enqueue、Move、Decide 对接调度服务，在服务端执行权限、并发容量与重复审批检查。操作记录由应用持久化。")
     ];
 
     private static Guide AppShellGuide() =>
         new("VAppShell", "应用外壳", "布局与内容", "将品牌、导航、页面内容和常用操作组织为响应式工作区。",
             "折叠侧栏和抽屉需要交互模式。布局使用 CSS 容器查询，默认以 600 像素为切换点。",
-            "在窄容器里点击导航按钮打开 VSheet，Esc 可关闭。自定义分区切换后，通过 @ref 调用 CloseNavigation() 收起抽屉。可在外壳上覆盖 --vela-sidebar-width、--vela-shell-height 和 --vela-shell-padding。移动端切换时导航模板会重新挂载，状态应放在外层。",
+            "在 LayoutComponentBase 中把 @Body 放入 ChildContent，传 Items 并开启 ShowBreadcrumbs。示例中的 Current 仅用于预览，接入 Router 后省略。折叠时保留图标，悬停或按 Enter 展开。移动抽屉在路由切换后关闭，自定义按钮可调用 CloseNavigation()。用 --vela-sidebar-width、--vela-rail-width、--vela-shell-height 和 --vela-shell-padding 调整布局。",
             [
                 new("Title", "string", "必填", "顶部栏显示的当前页面名。"),
-                new("Navigation", "RenderFragment", "必填", "侧栏导航，可使用 VNavigationMenu 或自定义链接。"),
+                new("Items", "IReadOnlyList<VLink>?", "空", "供侧栏和面包屑共用的导航树。"),
+                new("Current", "string?", "当前地址", "覆盖自动路由匹配。"),
+                new("ShowBreadcrumbs", "bool", "false", "按 Items 生成顶栏路径，未匹配时显示 Title。"),
+                new("CurrentLabel", "string?", "空", "面包屑追加的详情页名。"),
+                new("Navigation", "RenderFragment?", "空", "自定义导航优先于默认菜单。内嵌 VNavigationMenu 自动跟随折叠状态。"),
+                new("CollapsedNavigation", "RenderFragment?", "空", "自定义内容折叠后的替代导航。"),
+                new("CollapsedBrand", "RenderFragment?", "空", "折叠后的品牌图标。"),
+                new("CollapsedFooter", "RenderFragment?", "空", "折叠后的底栏，例如头像。"),
                 new("Brand", "RenderFragment?", "空", "侧栏顶部的品牌区。"),
                 new("Actions", "RenderFragment?", "空", "顶部栏右侧的操作。"),
                 new("Footer", "RenderFragment?", "空", "侧栏底部内容。"),
                 new("Collapsed", "bool?", "空", "桌面侧栏折叠状态。默认内部管理，初始展开。"),
                 new("CollapsedChanged", "EventCallback<bool?>", "空", "使用 @bind-Collapsed 同步桌面侧栏状态。"),
-                new("NavigationLabel", "string", "工作区导航", "移动端按钮、抽屉和侧栏的可访问名称。"),
-                new("ToggleLabel", "string", "切换侧栏", "桌面开关的可访问名称。"), Content, Class
+                new("NavigationLabel", "string?", "跟随语言（工作区导航）", "移动端按钮、抽屉和侧栏的可访问名称。"),
+                new("ToggleLabel", "string?", "跟随语言（切换侧栏）", "桌面开关的可访问名称。"), Content, Class
             ],
-            new("品牌与导航", typeof(ShellBasic), "使用真实链接导航。改变窗口宽度，观察侧栏切换为抽屉。"),
+            new("品牌与导航", typeof(ShellBasic), "折叠后悬停文件夹查看二级菜单。窄屏自动切换为抽屉。"),
             new("受控布局", typeof(ShellBound), "切换收件箱与已归档。移动端选择后自动关闭抽屉。"));
 }

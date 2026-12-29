@@ -1,0 +1,75 @@
+@inherits VLocalizedComponent
+
+<div @attributes="Attributes" class="v-kanban @Class" role="group" aria-label="@Label" aria-busy="@(busy ? "true" : null)">
+    @foreach (var lane in Lanes)
+    {
+        var cards = grouped[lane.Id];
+        <section @key="lane.Id" aria-label="@lane.Title" @ondragover:preventDefault @ondrop="() => Drop(lane.Id)">
+            <div data-part="heading">
+                <strong>@lane.Title</strong>
+                <span>@cards.Count()@(lane.Limit.HasValue ? $" / {lane.Limit}" : "")</span>
+            </div>
+            @if (Full(lane)) { <small>@Locale.FullLane</small> }
+            @foreach (var card in cards)
+            {
+                <article @key="card.Id" draggable="@(CanMove(card) ? "true" : "false")"
+                         @ondragstart="() => dragged = card.Id" @ondragend="() => dragged = null">
+                    @if (CardTemplate is not null) { @CardTemplate(card) }
+                    else
+                    {
+                        <strong>@card.Title</strong>
+                        @if (card.Detail is not null) { <small>@card.Detail</small> }
+                    }
+                    <select class="v-select" data-size="Small" aria-label="@Locale.Format(Locale.MoveCard, card.Title)"
+                            disabled="@(!CanMove(card))" @bind:get="card.LaneId" @bind:set="(string? target) => Move(card, target)">
+                        @foreach (var target in Lanes)
+                        {
+                            <option value="@target.Id" disabled="@(target.Id != card.LaneId && Full(target))"
+                                    selected="@(target.Id == card.LaneId)">@target.Title</option>
+                        }
+                    </select>
+                </article>
+            }
+        </section>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyList<VKanbanLane> Lanes { get; set; } = [];
+    [Parameter, EditorRequired] public IReadOnlyList<VKanbanCard> Items { get; set; } = [];
+    [Parameter] public EventCallback<VKanbanMove> OnMove { get; set; }
+    [Parameter] public RenderFragment<VKanbanCard>? CardTemplate { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    private ILookup<string,VKanbanCard> grouped = default!;
+    private string? dragged;
+    private bool busy;
+    private bool CanMove(VKanbanCard card) => OnMove.HasDelegate && !busy && !card.Locked;
+    private bool Full(VKanbanLane lane) => grouped[lane.Id].Count() >= lane.Limit;
+
+    protected override void OnParametersSet()
+    {
+        ItemKeys.Validate(Lanes.Select(l => l.Id));
+        ItemKeys.Validate(Items.Select(c => c.Id));
+        grouped = Items.ToLookup(c => c.LaneId);
+        if (Lanes.Count == 0 || Lanes.Any(l => l.Limit is <= 0) || grouped.Any(g => !Lanes.Any(l => l.Id == g.Key)))
+            throw new ArgumentException("Use valid lanes with positive limits.");
+    }
+
+    private Task Drop(string target)
+    {
+        var card = Items.FirstOrDefault(c => c.Id == dragged);
+        dragged = null;
+        return card is null ? Task.CompletedTask : Move(card, target);
+    }
+
+    private async Task Move(VKanbanCard card, string? target)
+    {
+        if (!CanMove(card) || target == card.LaneId || Lanes.FirstOrDefault(l => l.Id == target) is not { } lane || Full(lane)) return;
+        busy = true;
+        try { await OnMove.InvokeAsync(new(card.Id, card.LaneId, lane.Id)); }
+        finally { busy = false; }
+    }
+}

@@ -74,12 +74,12 @@
 | `Items` | `IReadOnlyList<VOption>` | 必填 | 传入 VOption(Value, Label, Disabled)。Value 为唯一字符串，按 Label 匹配，Disabled 默认 false。 |
 | `Value` | `string?` | null | 推荐使用 @bind-Value，同时生成回调与字段表达式。 |
 | `ValueChanged` | `EventCallback<string?>` | 空 | 值变更后通知父组件。 |
-| `ValueExpression` | `Expression<Func<string?>>` | 绑定生成 | 关联 EditContext 的字段。手动绑定时必须提供。 |
+| `ValueExpression` | `Expression<Func<string?>>?` | 绑定生成 | 关联 EditContext 的字段。手动绑定时必须提供。 |
 | `DisplayName` | `string?` | 空 | 可读的字段名，供验证或解析错误使用。 |
 | `Size` | `VSize` | Medium | 可选 Small、Medium、Large。 |
 | `AdditionalAttributes` | `属性字典` | 空 | class、disabled、name、aria-* 等传给原生控件。包在 VField 内时由字段提供 id。 |
-| `Placeholder` | `string` | 搜索或选择 | 无选中项时的输入提示。 |
-| `EmptyText` | `string` | 没有匹配项 | 没有结果时的说明。 |
+| `Placeholder` | `string?` | 跟随语言（搜索或选择） | 无选中项时的输入提示。 |
+| `EmptyText` | `string?` | 跟随语言（没有匹配项） | 没有结果时的说明。 |
 | `Disabled` | `bool` | false | 禁用触发控件。 |
 
 ## 渲染与交互

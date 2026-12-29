@@ -1,0 +1,22 @@
+@using System.ComponentModel.DataAnnotations
+
+<VForm TModel="Access" Model="access" OnValidSubmit="Save">
+    <VField Label="可见范围"><VTreeSelect Items="teams" @bind-Value="access.Scope" /></VField>
+    <VField Label="默认分组"><VCascader Items="teams" @bind-Value="access.Team" /></VField>
+    <VField Label="操作权限"><VMultiSelect Options="permissions" @bind-Value="access.Permissions" Searchable="false" /></VField>
+    <div><VButton Type="VButtonType.Submit">应用权限</VButton></div>
+</VForm>
+@if (message is not null) { <p role="status">@message</p> }
+@code {
+    private sealed class Access
+    {
+        [Required(ErrorMessage = "请选择范围")] public string? Scope { get; set; }
+        [Required(ErrorMessage = "请选择分组")] public string? Team { get; set; }
+        [MinLength(1, ErrorMessage = "至少选择一项权限")] public string[] Permissions { get; set; } = [];
+    }
+    private readonly Access access = new();
+    private readonly VTreeNode[] teams = [new("all","全部团队",[new("a","平台组"),new("b","数据组")])];
+    private readonly VOption[] permissions = [new("read","查看"),new("write","编辑")];
+    private string? message;
+    private void Save(Access data) => message = $"已应用 {data.Permissions.Length} 项权限";
+}

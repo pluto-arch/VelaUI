@@ -45,8 +45,8 @@
 | --- | --- | --- | --- |
 | `Trigger` | `RenderFragment?` | 必填 | 单个可聚焦元素。 |
 | `Delay` | `int` | 250 | 鼠标悬停等待毫秒数。 |
-| `Placement` | `VPlacement` | VPlacement.Bottom | 可选 Top 或 Bottom。 |
-| `ChildContent` | `RenderFragment` | 空 | 放在开始和结束标签之间的内容。 |
+| `Placement` | `VPlacement` | Bottom | 可选 Top 或 Bottom。 |
+| `ChildContent` | `RenderFragment?` | 空 | 放在开始和结束标签之间的内容。 |
 | `Class` | `string?` | 空 | 追加到根元素的类名。其他未匹配的属性透传到根元素。 |
 
 ## 渲染与交互

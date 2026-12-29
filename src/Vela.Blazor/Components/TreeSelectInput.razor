@@ -1,0 +1,177 @@
+@typeparam TValue
+@inherits VInputBase<TValue>
+@implements IAsyncDisposable
+@inject IServiceProvider Services
+
+<div @ref="root" class="v-pick v-tree-select">
+    <button @attributes="AdditionalAttributes" type="button" id="@InputId" class="v-select @CssClass" data-size="@Size"
+            aria-haspopup="tree" aria-controls="@panel" aria-expanded="false" aria-invalid="@Invalid" aria-describedby="@DescribedBy"
+            disabled="@Disabled" popovertarget="@panel" @onclick="Prepare">
+        @if (Multiple && keys.Length > 0)
+        {
+            <span data-part="summary"><span>@summary</span><VBadge Tone="VTone.Accent">@keys.Length</VBadge></span>
+        }
+        else { @(summary.Length > 0 ? summary : Placeholder ?? Locale.Choose) }
+    </button>
+    <div id="@panel" popover="auto" class="v-floating" tabindex="-1">
+        @if (session != 0)
+        {
+            @if (Searchable)
+            {
+                <input class="v-input" type="search" placeholder="@Locale.SearchOptions" aria-label="@Locale.SearchOptions"
+                       @bind="search" @bind:event="oninput" @bind:after="Filter" />
+            }
+            <CascadingValue Value="@(new TreeSelection(selected, Multiple, LeafOnly, Searching ? search.Trim() : null))">
+                <VTreeView @key="session" Label="@(Label ?? Field?.Label ?? Locale.Options)" Items="visible" Value="@keys.FirstOrDefault()"
+                           ValueChanged="Choose" ExpandedKeys="@(Searching ? matchesExpanded : expanded)" ExpandedKeysChanged="Expand">
+                    <EmptyContent><span role="status">@(Searching ? Locale.NoMatches : Locale.NoNodes)</span></EmptyContent>
+                </VTreeView>
+            </CascadingValue>
+            <div data-part="actions">
+                <VButton Variant="VVariant.Ghost" Size="VSize.Small" OnClick="Clear" Disabled="@(Disabled || !canClear)">@Locale.Clear</VButton>
+                @if (Multiple)
+                {
+                    <VButton Size="VSize.Small" OnClick="CloseAsync">@Locale.Finish</VButton>
+                }
+            </div>
+        }
+    </div>
+    @if (Multiple)
+    {
+        @foreach (var key in keys)
+        {
+            <input type="hidden" name="@NameAttributeValue" value="@key" disabled="@Disabled" />
+        }
+    }
+    else { <input type="hidden" name="@NameAttributeValue" value="@keys.FirstOrDefault()" disabled="@Disabled" /> }
+</div>
+@if (Message is not null)
+{
+    <span id="@(InputId + "-error")" data-part="error" role="alert">@Message</span>
+}
+
+@code {
+    [Parameter, EditorRequired] public Func<TValue?, string[]> ToKeys { get; set; } = default!;
+    [Parameter, EditorRequired] public Func<string[], TValue> FromKeys { get; set; } = default!;
+    [Parameter, EditorRequired] public IReadOnlyList<VTreeNode> Items { get; set; } = [];
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public string? Placeholder { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public bool LeafOnly { get; set; }
+    [Parameter] public bool Searchable { get; set; }
+    [Parameter] public bool Multiple { get; set; }
+
+    private readonly string panel = $"v-tree-select-{Guid.NewGuid():N}";
+    private readonly ElementBinding binding = new();
+    private ElementReference root;
+    private int session;
+    private bool focus, canClear;
+    private string search = "", summary = "";
+    private string[] expanded = [], matchesExpanded = [], keys = [];
+    private HashSet<string> selected = [];
+    private TreePaths tree = new([]);
+    private IReadOnlyList<VTreeNode> visible = [];
+    private bool Searching => Searchable && !string.IsNullOrWhiteSpace(search);
+
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        tree = new(Items);
+        SyncSelection();
+        Filter();
+    }
+
+    private void SyncSelection()
+    {
+        keys = ToKeys(CurrentValue).Distinct().ToArray();
+        selected = [.. keys];
+        canClear = keys.Any(key => !Locked(key));
+        summary = Multiple
+            ? string.Join(" · ", keys.Select(key => tree.Path(key).LastOrDefault()?.Label ?? key))
+            : string.Join(" / ", tree.Path(keys.FirstOrDefault()).Select(n => n.Label));
+    }
+
+    private bool Locked(string key) => Multiple && tree.Path(key).Any(n => n.Disabled);
+
+    private void Prepare()
+    {
+        if (Disabled) return;
+        search = "";
+        visible = Items;
+        expanded = keys.SelectMany(tree.Path).Where(n => n.Children is { Count: > 0 }).Select(n => n.Key).Distinct().ToArray();
+        session++;
+        focus = true;
+    }
+
+    private void Filter()
+    {
+        visible = Searching ? tree.Filter(Items, search.Trim(), out matchesExpanded) : Items;
+    }
+
+    private void Expand(string[] next)
+    {
+        if (Searching) matchesExpanded = next;
+        else expanded = next;
+    }
+
+    private async Task Choose(string? key)
+    {
+        if (Disabled || key is null) return;
+        var path = tree.Path(key);
+        if (path.Count == 0 || path.Any(n => n.Disabled)) return;
+        if (LeafOnly && path[^1].Children is { Count: > 0 })
+        {
+            var current = Searching ? matchesExpanded : expanded;
+            Expand(current.Contains(key) ? current.Where(k => k != key).ToArray() : [..current, key]);
+            return;
+        }
+        if (Multiple)
+        {
+            Commit(selected.Contains(key) ? keys.Where(k => k != key).ToArray() : [..keys, key]);
+            if (Searching) expanded = expanded.Union(path.SkipLast(1).Select(n => n.Key)).ToArray();
+        }
+        else
+        {
+            Commit([key]);
+            await CloseAsync();
+        }
+    }
+
+    private void Commit(string[] next)
+    {
+        CurrentValue = FromKeys(next);
+        SyncSelection();
+    }
+
+    private async Task Clear()
+    {
+        if (Disabled || !canClear) return;
+        Commit(keys.Where(Locked).ToArray());
+        if (!Multiple) await CloseAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) await binding.AttachAsync(Services, root, "tree-select");
+        if (Disabled && session != 0) await CloseAsync();
+        else if (focus) { focus = false; await binding.FocusAsync(); }
+    }
+
+    private async Task CloseAsync()
+    {
+        focus = false;
+        session = 0;
+        await binding.CloseAsync();
+        StateHasChanged();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        ((IDisposable)this).Dispose();
+        await binding.DisposeAsync();
+    }
+
+    protected override bool TryParseValueFromString(string? value, out TValue result,
+        [System.Diagnostics.CodeAnalysis.NotNullWhen(false)] out string? validationErrorMessage)
+        => throw new NotSupportedException("Tree selection binds node keys directly.");
+}

@@ -1,5 +1,5 @@
-<VDialog Title="搜索组件" @bind-Open="open" Class="doc-search">
-    <input class="v-input" type="search" aria-label="组件名称" placeholder="搜索组件、参数、示例和模板"
+<VDialog Title="@L("搜索组件", "Search components")" @bind-Open="open" Class="doc-search">
+    <input class="v-input" type="search" aria-label="@L("组件名称", "Component name")" placeholder="@L("搜索组件、参数、示例和模板", "Search components, parameters, examples and templates")"
            autocomplete="off" @bind="term" @bind:event="oninput" autofocus />
     <div class="segmented">
         @foreach (var name in Categories)
@@ -13,13 +13,13 @@
         {
             <a href="@item.Url" @onclick="Close"><b>@item.Name</b> <span>@item.Section · @item.Title</span></a>
         }
-        @if (results.Length == 0) { <p>没有匹配的结果，请更换关键词或分类。</p> }
+        @if (results.Length == 0) { <p>@L("没有匹配的结果，请更换关键词或分类。", "No matches. Try another keyword or category.")</p> }
     </div>
-    <div class="search-info"><small role="status">@results.Length 个结果</small><small>↑ ↓ 选择　Enter 打开　Esc 关闭</small></div>
+    <div class="search-info"><small role="status">@results.Length @L("个结果", results.Length == 1 ? "result" : "results")</small><small>@L("↑ ↓ 选择　Enter 打开　Esc 关闭", "↑ ↓ Select · Enter Open · Esc Close")</small></div>
 </VDialog>
 
 @code {
-    private static readonly string[] Categories = ["全部", "组件", "示例", "模板", "指南"];
+    private static string[] Categories => [L("全部", "All"), L("组件", "Components"), L("示例", "Examples"), L("模板", "Templates"), L("指南", "Guides")];
     private bool open;
     private string term = "", category = Categories[0];
 
@@ -33,34 +33,47 @@
 
     private void Close() => open = false;
 
-    private record Entry(string Name, string Title, string Section, string Url, string Extra)
+    private record Entry(string Name, string Title, string Section, string Url, string Extra, string Alternate = "")
     {
-        public string Key { get; } = Normalize(Name + " " + Title + " " + Extra);
+        public string Key { get; } = Normalize(Name + " " + Title + " " + Extra + " " + Alternate);
     }
 
     internal static string Normalize(string text) =>
         string.Concat(text.Where(char.IsLetterOrDigit)).ToLowerInvariant();
 
-    private static readonly Entry[] Index = [
-        new("快速开始", "安装与接入", "指南", "start", "NuGet Install dotnet Blazor SSR"),
-        new("设计系统", "定制主题", "指南", "design", "theme tokens 配色 圆角 CSS"),
-        new("Playground", "在线试验", "指南", "playground", "编辑 预览 代码 在线演练"),
-        .. Library.All.Select(x => new Entry(x.Name, x.Title, "组件", x.Url,
-            $"{x.Group} {x.Aliases} {x.Intro} {string.Join(" ", x.Parameters.Select(p => p.Name))}")),
-        .. Library.Templates.Select(t => new Entry(t.Key, t.Title, "模板", t.Url, t.Intro)),
-        .. Library.All.SelectMany(g => g.Examples.Select(d => new Entry(d.Title, g.Name, "示例",
-            $"{g.Url}#{d.Type.Name}", $"{d.File} {d.Hint}")))
-    ];
+    private Entry[]? index;
+    private static IEnumerable<Entry> BuildIndex()
+    {
+        yield return new(L("快速开始", "Get started"), L("安装与接入", "Installation and setup"), L("指南", "Guides"), "start",
+            "快速开始 安装 接入 多语言 Get started Installation localization NuGet dotnet Blazor SSR");
+        yield return new(L("设计系统", "Design system"), L("定制主题", "Customize theme"), L("指南", "Guides"), "design",
+            "设计系统 定制主题 配色 圆角 design system theme tokens colors radius CSS");
+        yield return new("Playground", L("在线试验", "Online playground"), L("指南", "Guides"), "playground",
+            "编辑 预览 代码 在线演练 Edit Preview Code Try online");
+        foreach (var (g, other) in DocsLanguage.Guides.Zip(DocsLanguage.OtherGuides))
+        {
+            yield return new(g.Name, g.Title, L("组件", "Components"), g.Url,
+                $"{g.Group} {DocsLanguage.SearchAliases(g)} {g.Intro} {other.Group} {other.Intro} {string.Join(" ", g.Parameters.Select(p => p.Name))}", other.Title);
+        }
+        foreach (var (t, other) in DocsLanguage.Templates.Zip(DocsLanguage.OtherTemplates))
+            yield return new(t.Key, t.Title, L("模板", "Templates"), t.Url, $"{t.Intro} {other.Title} {other.Intro}");
+        foreach (var (g, other) in DocsLanguage.Guides.Zip(DocsLanguage.OtherGuides))
+        foreach (var (d, alt) in g.Examples.Zip(other.Examples))
+            yield return new(d.Title, g.Name, L("示例", "Examples"), $"{g.Url}#{d.Type.Name}",
+                $"{d.File} {d.Hint} {alt.Title} {alt.Hint} {g.Title} {other.Title}");
+    }
 
     private IEnumerable<Entry> Results()
     {
+        if (!open) return [];
         var key = Normalize(term);
-        var items = Index.Where(x => category == "全部" || category == x.Section);
+        index ??= BuildIndex().ToArray();
+        var items = index.Where(x => category == L("全部", "All") || category == x.Section);
         if (key.Length == 0) return items;
         var words = term.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(Normalize).ToArray();
         return items.Where(x => x.Key.Contains(key) || words.All(w => x.Key.Contains(w)))
-            .OrderBy(x => Normalize(x.Name) == key || Normalize(x.Title) == key ? 0 :
-                x.Section == "组件" && Normalize(x.Name[1..]) == key ? 1 :
+            .OrderBy(x => Normalize(x.Name) == key || Normalize(x.Title) == key || Normalize(x.Alternate) == key ? 0 :
+                x.Section == L("组件", "Components") && Normalize(x.Name[1..]) == key ? 1 :
                 Normalize(x.Name).Contains(key) || Normalize(x.Title).Contains(key) ? 2 : 3);
     }
 }

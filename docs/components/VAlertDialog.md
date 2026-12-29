@@ -52,10 +52,10 @@
 | `Open` | `bool` | false | 控制模态显示。 |
 | `OpenChanged` | `EventCallback<bool>` | 空 | 使用 @bind-Open 时由 Razor 生成，手动处理时需更新父组件的值。 |
 | `Busy` | `bool` | false | 阻止关闭，操作期间还需禁用自己的提交按钮。 |
-| `CloseLabel` | `string` | 关闭 | 关闭按钮的可访问名称。 |
+| `CloseLabel` | `string?` | 跟随语言（关闭） | 关闭按钮的可访问名称。 |
 | `Description` | `string` | 必填 | 操作影响说明。 |
-| `ConfirmText` | `string` | 确认 | 确认文字。 |
-| `CancelText` | `string` | 取消 | 取消文字。 |
+| `ConfirmText` | `string?` | 跟随语言（确认） | 确认文字。 |
+| `CancelText` | `string?` | 跟随语言（取消） | 取消文字。 |
 | `Danger` | `bool` | false | 强调破坏性操作。 |
 | `OnConfirm` | `EventCallback` | 空 | 仅在确认时执行。 |
 | `Class` | `string?` | 空 | 追加到根元素的类名。其他未匹配的属性透传到根元素。 |

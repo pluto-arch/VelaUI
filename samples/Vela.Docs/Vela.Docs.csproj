@@ -8,6 +8,25 @@
   <ItemGroup>
     <ProjectReference Include="../../src/Vela.Blazor/Vela.Blazor.csproj" />
     <PackageReference Include="Microsoft.Extensions.AI.Abstractions" Version="10.11.1" />
-    <EmbeddedResource Include="Blocks/*.razor;wwwroot/examples.css;wwwroot/blocks.css" />
+    <EmbeddedResource Include="../../tests/RenderModes/Invite.razor" LogicalName="Vela.Docs.StaticInvite.razor" />
+    <EmbeddedResource Include="Routes.razor;Workspace/WorkspaceLayout.razor;Blocks/*.razor;wwwroot/examples.css;wwwroot/blocks.css" />
+  </ItemGroup>
+  <!-- The downloadable starter uses the same source files that the solution builds. -->
+  <ItemGroup>
+    <EmbeddedResource Include="../Vela.Admin/Components/**/*.razor" LogicalName="AdminBundle/samples/Vela.Admin/Components/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../Vela.Admin/Data/*.cs" LogicalName="AdminBundle/samples/Vela.Admin/Data/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../Vela.Admin/wwwroot/*.css;../Vela.Admin/wwwroot/*.svg" LogicalName="AdminBundle/samples/Vela.Admin/wwwroot/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../Vela.Admin/Properties/launchSettings.json" LogicalName="AdminBundle/samples/Vela.Admin/Properties/launchSettings.json" />
+    <EmbeddedResource Include="../Vela.Admin/Program.cs;../Vela.Admin/Vela.Admin.csproj" LogicalName="AdminBundle/samples/Vela.Admin/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../src/Vela.Blazor/Components/*.razor;../../src/Vela.Blazor/Components/*.cs" LogicalName="AdminBundle/src/Vela.Blazor/Components/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../src/Vela.Blazor/VTheme.cs;../../src/Vela.Blazor/Vela.Blazor.csproj" LogicalName="AdminBundle/src/Vela.Blazor/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../src/Vela.Blazor/wwwroot/*.css;../../src/Vela.Blazor/wwwroot/*.js" LogicalName="AdminBundle/src/Vela.Blazor/wwwroot/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../Directory.Build.props;../Vela.Admin/README.md;../../templates/vela-admin/Vela.Admin.slnx" LogicalName="AdminBundle/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../templates/vela-admin/.template.config/template.json" LogicalName="AdminBundle/.template.config/template.json" />
+  </ItemGroup>
+  <Import Project="Localization/Examples.targets" />
+  <ItemGroup>
+    <Content Remove="Localization/**/*.json" />
+    <EmbeddedResource Include="Localization/Guides.en.json" WithCulture="false" />
   </ItemGroup>
 </Project>

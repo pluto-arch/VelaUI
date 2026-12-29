@@ -1,0 +1,11 @@
+<VTable TItem="int" Caption="接口延迟" Items="requests" ColumnCount="2"
+        VirtualHeight="240" RowHeight="40" RowKey="id => id">
+    <Header><th scope="col">请求</th><th scope="col">耗时</th></Header>
+    <RowTemplate>
+        <td>API-@context</td><td>@(context % 120 + 9) ms</td>
+    </RowTemplate>
+</VTable>
+
+@code {
+    private readonly int[] requests = Enumerable.Range(1, 2000).ToArray();
+}

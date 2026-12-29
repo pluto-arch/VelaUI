@@ -1,0 +1,5 @@
+<VField Label="夜间任务" Hint="允许范围从 22 点到次日 6 点">
+    <VTimePicker Seconds Min="@(new TimeOnly(22, 0))" Max="@(new TimeOnly(6, 0))" @bind-Value="time" />
+</VField>
+<p>启动时间 · @(time?.ToString("HH:mm:ss") ?? "未设置")</p>
+@code { private TimeOnly? time = new(23, 15, 30); }

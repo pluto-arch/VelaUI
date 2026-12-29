@@ -6,12 +6,12 @@
     <input @attributes="AdditionalAttributes" class="v-input @CssClass" id="@InputId" name="@((string?)null)"
            role="combobox" aria-expanded="false" aria-controls="@listId" aria-autocomplete="list"
            aria-invalid="@Invalid" aria-describedby="@DescribedBy" data-size="@Size" type="text"
-           autocomplete="off" placeholder="@Placeholder" value="@SelectedLabel" disabled="@Disabled" />
+           autocomplete="off" placeholder="@(Placeholder ?? Locale.SearchOrChoose)" value="@SelectedLabel" disabled="@Disabled" />
     <input type="hidden" name="@NameAttributeValue" value="@CurrentValue" disabled="@Disabled" />
     <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
         <path d="m4 6 4-4 4 4M4 10l4 4 4-4"/>
     </svg>
-    <div popover="auto" id="@listId" role="listbox" aria-label="@(Field?.Label ?? DisplayName ?? Placeholder)"
+    <div popover="auto" id="@listId" role="listbox" aria-label="@(Field?.Label ?? DisplayName ?? Placeholder ?? Locale.SearchOrChoose)"
          class="v-floating" data-part="panel">
         @for (var i = 0; i < Items.Count; i++)
         {
@@ -21,7 +21,7 @@
                  aria-selected="@(option.Value == CurrentValue ? "true" : "false")"
                  @onclick="() => Choose(option)">@option.Label</div>
         }
-        <div data-part="empty" role="option" aria-disabled="true" aria-selected="false" hidden>@EmptyText</div>
+        <div data-part="empty" role="option" aria-disabled="true" aria-selected="false" hidden>@(EmptyText ?? Locale.NoMatches)</div>
     </div>
 </div>
 @if (Message is not null)
@@ -31,8 +31,8 @@
 
 @code {
     [Parameter, EditorRequired] public IReadOnlyList<VOption> Items { get; set; } = [];
-    [Parameter] public string Placeholder { get; set; } = "搜索或选择";
-    [Parameter] public string EmptyText { get; set; } = "没有匹配项";
+    [Parameter] public string? Placeholder { get; set; }
+    [Parameter] public string? EmptyText { get; set; }
     [Parameter] public bool Disabled { get; set; }
 
     private ElementReference root;

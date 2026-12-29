@@ -1,0 +1,6 @@
+<VChart Kind="VChartKind.Combo" Title="订单与目标" Items="orders" SeriesName="订单"
+        Comparison="targets" ComparisonName="目标" Unit=" 单" Max="200" />
+@code {
+    private static readonly VDataPoint[] orders = [new("1 月",84),new("2 月",128),new("3 月",105),new("4 月",162),new("5 月",180)];
+    private static readonly VDataPoint[] targets = [new("1 月",90),new("2 月",110),new("3 月",130),new("4 月",145),new("5 月",170)];
+}

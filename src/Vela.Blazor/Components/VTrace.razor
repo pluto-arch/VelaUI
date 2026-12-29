@@ -1,5 +1,6 @@
+@inherits VLocalizedComponent
 <div @attributes="Attributes" class="v-trace @Class">
-    <div><strong>@Title</strong> @if (Running) { <VSpinner Size="VSize.Small" Label="执行中" /> }</div>
+    <div><strong>@Title</strong> @if (Running) { <VSpinner Size="VSize.Small" Label="@Locale.Executing" /> }</div>
     <ol>
         @foreach (var step in Steps)
         {

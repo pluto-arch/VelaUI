@@ -1,0 +1,24 @@
+@using System.ComponentModel.DataAnnotations
+
+<VForm TModel="Rule" Model="rule" OnValidSubmit="Save">
+    <VField Label="每日额度" Hint="1 到 100 的整数">
+        <VNumberInput @bind-Value="rule.Limit" Min="1" Max="100" Step="1" />
+    </VField>
+    <VField Label="执行时间" Hint="09:00 到 18:00">
+        <VTimePicker @bind-Value="rule.Start" Min="@(new TimeOnly(9,0))" Max="@(new TimeOnly(18,0))" />
+    </VField>
+    <div><VButton Type="VButtonType.Submit">保存计划</VButton></div>
+</VForm>
+@if (saved is not null) { <p role="status">@saved</p> }
+@code {
+    private sealed class Rule
+    {
+        [Required(ErrorMessage = "请填写额度"), Range(1, 100)]
+        public decimal? Limit { get; set; } = 20;
+        [Required(ErrorMessage = "请选择时间")]
+        public TimeOnly? Start { get; set; } = new(9, 30);
+    }
+    private readonly Rule rule = new();
+    private string? saved;
+    private void Save(Rule model) => saved = $"上次保存 · {model.Start:HH:mm} · {model.Limit} 次";
+}

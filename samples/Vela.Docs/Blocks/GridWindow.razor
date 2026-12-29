@@ -1,0 +1,13 @@
+<VDataGrid TItem="int" Caption="构建明细" Items="builds" Columns="columns" RowKey="id => id.ToString()"
+           SearchLabel="查找构建编号" VirtualHeight="288" RowHeight="44" FreezeFirstColumn Resizable />
+@code {
+    private readonly int[] builds = Enumerable.Range(1, 10000).ToArray();
+    private readonly VGridColumn<int>[] columns = [
+        new("id", "构建编号", id => id) { Width = 144 },
+        new("branch", "分支", id => $"release/{id % 20}", Searchable: false) { Width = 220 },
+        new("target", "目标环境", id => id % 2 == 0 ? "预发布" : "开发", Searchable: false),
+        new("tests", "已通过测试", id => 100 + id % 80, Searchable: false),
+        new("duration", "用时（秒）", id => 60 + id % 30, Searchable: false),
+        new("owner", "负责人", id => id % 2 == 0 ? "林夏" : "许言", Searchable: false)
+    ];
+}

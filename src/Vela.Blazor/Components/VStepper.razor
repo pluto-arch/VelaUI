@@ -1,0 +1,75 @@
+@inherits VLocalizedComponent
+@implements IDisposable
+
+<div @attributes="Attributes" class="v-stepper @Class">
+    <ol aria-label="@(Label ?? Locale.Progress)">
+        @for (var i = 0; i < Steps.Count; i++)
+        {
+            var step = i;
+            <li>
+                <button type="button" disabled="@(busy || step >= index)" aria-current="@(step == index ? "step" : null)"
+                        @onclick="() => Back(step)"><span>@(step + 1)</span>@Steps[step]</button>
+            </li>
+        }
+    </ol>
+    <div @key="index">@ChildContent(index)</div>
+    @if (error is not null) { <span role="alert">@error</span> }
+    <div data-part="actions">
+        <VButton Variant="VVariant.Outline" Disabled="@(index == 0 || busy)" OnClick="() => Back(index - 1)">@Locale.Back</VButton>
+        <VButton Loading="@busy" Disabled="@(index == Steps.Count - 1 && !OnFinish.HasDelegate)" OnClick="Advance">
+            @(index == Steps.Count - 1 ? FinishText ?? Locale.Finish : Locale.Next)
+        </VButton>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<string> Steps { get; set; } = [];
+    [Parameter, EditorRequired] public RenderFragment<int> ChildContent { get; set; } = default!;
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public string? FinishText { get; set; }
+    [Parameter] public Func<int, CancellationToken, Task<string?>>? ValidateStep { get; set; }
+    [Parameter] public EventCallback OnFinish { get; set; }
+    [Parameter] public EventCallback<Exception> OnError { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    private int index;
+    private string? error;
+    private bool busy;
+    private CancellationTokenSource? pending;
+    protected override void OnParametersSet()
+    {
+        if (Steps.Count == 0 || Steps.Any(string.IsNullOrWhiteSpace))
+            throw new ArgumentException("Provide one or more step names.");
+        if (index >= Steps.Count) { pending?.Cancel(); index = Steps.Count - 1; error = null; }
+    }
+
+    private void Back(int step)
+    {
+        if (busy || step < 0 || step >= index) return;
+        index = step;
+        error = null;
+    }
+
+    private async Task Advance()
+    {
+        if (busy) return;
+        using var request = new CancellationTokenSource();
+        pending = request;
+        busy = true;
+        error = null;
+        try
+        {
+            var result = ValidateStep is null ? null : await ValidateStep(index, request.Token);
+            if (request.IsCancellationRequested) return;
+            if (result is not null) { error = result; return; }
+            if (index + 1 < Steps.Count) index++;
+            else await OnFinish.InvokeAsync();
+        }
+        catch (Exception) when (request.IsCancellationRequested) { }
+        catch (Exception ex) { error = Locale.StepError; await OnError.InvokeAsync(ex); }
+        finally { pending = null; busy = false; }
+    }
+
+    public void Dispose() => pending?.Cancel();
+}

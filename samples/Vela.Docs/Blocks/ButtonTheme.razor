@@ -1,0 +1,9 @@
+<div class="stack">
+    <div class="wrap" style="--vela-button-radius:999px;--vela-primary:var(--vela-accent)">
+        <VButton OnClick="() => count++">收藏 · @count</VButton>
+        <VButton Variant="VVariant.Outline" OnClick="() => count = 0">清空</VButton>
+    </div>
+    <div><VButton Variant="VVariant.Outline">默认圆角</VButton></div>
+</div>
+
+@code { private int count; }

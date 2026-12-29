@@ -1,1 +1,1 @@
-{"name":"vela-browser-checks","private":true,"scripts":{"test":"node smoke.cjs"},"devDependencies":{"axe-core":"4.14.1","playwright":"1.66.1"}}
+{"name":"vela-browser-checks","private":true,"scripts":{"test":"node smoke.cjs","test:modes":"node modes.cjs","test:playground":"node playground.cjs","test:admin":"node admin.cjs"},"devDependencies":{"axe-core":"4.14.1","playwright":"1.66.1"}}

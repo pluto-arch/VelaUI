@@ -1,0 +1,6 @@
+<VChart Kind="VChartKind.Donut" Title="请求来源" Items="sources" />
+@code {
+    private static readonly VDataPoint[] sources = [
+        new("控制台", 540), new("API", 285), new("自动化", 125), new("其他", 50)
+    ];
+}

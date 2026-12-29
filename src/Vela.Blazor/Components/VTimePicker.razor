@@ -1,0 +1,119 @@
+@inherits VInputBase<TimeOnly?>
+@using System.Globalization
+
+@if (RendererInfo.IsInteractive)
+{
+    <PickerField @ref="picker" Kind="time" Label="@Locale.ChooseTime" Locked="@IsReadOnly" OnOpen="Begin">
+        <Editor Context="panel">
+            <input autocomplete="off" placeholder="@(Seconds ? "HH:mm:ss" : "HH:mm")" @attributes="AdditionalAttributes"
+                   type="text" class="v-input @CssClass" data-size="@Size" id="@InputId" name="@NameAttributeValue"
+                   role="combobox" aria-haspopup="dialog" aria-expanded="false" aria-controls="@panel"
+                   aria-invalid="@Invalid" aria-describedby="@DescribedBy" value="@CurrentValueAsString"
+                   @onchange="e => CurrentValueAsString = e.Value?.ToString()" />
+        </Editor>
+        <ChildContent>
+            <div data-part="clock" dir="ltr">
+                @for (var i = 0; i < (Seconds ? 3 : 2); i++)
+                {
+                    var part = i;
+                    var label = part switch { 0 => Locale.Hour, 1 => Locale.Minute, _ => Locale.Second };
+                    var selected = part switch { 0 => draft.Hour, 1 => draft.Minute, _ => draft.Second };
+                    <div>
+                        <strong>@label</strong>
+                        <div role="listbox" aria-label="@label">
+                            @for (var j = 0; j < (part == 0 ? 24 : 60); j++)
+                            {
+                                var next = Candidate(part, j);
+                                <button type="button" role="option" aria-selected="@(j == selected ? "true" : "false")"
+                                        tabindex="@(j == selected ? 0 : -1)" disabled="@(!next.HasValue)"
+                                        @onclick="() => draft = next ?? draft">@j.ToString("D2", CultureInfo.InvariantCulture)</button>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+            <div data-part="actions">
+                <VButton Size="VSize.Small" Variant="VVariant.Ghost" OnClick="() => Commit(null)">@Locale.Clear</VButton>
+                <VButton Size="VSize.Small" OnClick="() => Commit(draft)" Disabled="@(!Allowed(draft))">@Locale.Apply</VButton>
+            </div>
+        </ChildContent>
+    </PickerField>
+}
+else
+{
+    <input @attributes="AdditionalAttributes" type="time" class="v-input @CssClass" data-size="@Size"
+           id="@InputId" name="@NameAttributeValue" aria-invalid="@Invalid" aria-describedby="@DescribedBy"
+           min="@FormatValueAsString(Min)" max="@FormatValueAsString(Max)" step="@(Seconds ? 1 : 60)"
+           value="@CurrentValueAsString" @onchange="e => CurrentValueAsString = e.Value?.ToString()" />
+}
+@if (Message is not null)
+{
+    <span id="@(InputId + "-error")" data-part="error" role="alert">@Message</span>
+}
+
+@code {
+    [Parameter] public TimeOnly? Min { get; set; }
+    [Parameter] public TimeOnly? Max { get; set; }
+    [Parameter] public bool Seconds { get; set; }
+
+    private PickerField? picker;
+    private TimeOnly draft;
+
+    private bool Allowed(TimeOnly value) => Min > Max
+        ? value >= Min || value <= Max
+        : !(value < Min || value > Max);
+
+    private long Precision => Seconds ? TimeSpan.TicksPerSecond : TimeSpan.TicksPerMinute;
+
+    private void Begin()
+    {
+        draft = CurrentValue ?? Min ?? TimeOnly.MinValue;
+        draft = new TimeOnly(draft.Ticks / Precision * Precision);
+        if (!Allowed(draft)) draft = FirstValid(0, TimeSpan.TicksPerDay) ?? TimeOnly.MinValue;
+    }
+
+    // For a partial hour/minute select a valid representable boundary, including overnight ranges.
+    private TimeOnly? FirstValid(long start, long end)
+    {
+        var first = new TimeOnly(start);
+        if (Allowed(first)) return first;
+        if (Min is not { } min) return null;
+        var lower = (min.Ticks + Precision - 1) / Precision * Precision;
+        if (lower < start || lower >= end) return null;
+        var next = new TimeOnly(lower);
+        return Allowed(next) ? next : null;
+    }
+
+    private TimeOnly? Candidate(int part, int value)
+    {
+        var time = new TimeOnly(part == 0 ? value : draft.Hour, part == 1 ? value : draft.Minute,
+            part == 2 ? value : draft.Second);
+        if (Allowed(time)) return time;
+        if (part == 2) return null;
+        long span = part == 0 ? TimeSpan.TicksPerHour : TimeSpan.TicksPerMinute;
+        var start = time.Ticks / span * span;
+        return FirstValid(start, start + span);
+    }
+
+    private async Task Commit(TimeOnly? value)
+    {
+        if (IsReadOnly || (value.HasValue && !Allowed(value.Value))) return;
+        CurrentValueAsString = FormatValueAsString(value);
+        await picker!.CloseAsync();
+    }
+
+    protected override string? FormatValueAsString(TimeOnly? value) =>
+        value?.ToString(Seconds ? "HH:mm:ss" : "HH:mm", CultureInfo.InvariantCulture);
+
+    protected override bool TryParseValueFromString(string? value, out TimeOnly? result,
+        [System.Diagnostics.CodeAnalysis.NotNullWhen(false)] out string? validationErrorMessage)
+    {
+        var valid = TimeOnly.TryParseExact(value, ["HH:mm", "HH:mm:ss"], CultureInfo.InvariantCulture,
+            DateTimeStyles.None, out var time) && (Seconds || time.Second == 0);
+        // A min after max represents an overnight interval, just like the native input.
+        valid &= Allowed(time);
+        result = valid ? time : null;
+        validationErrorMessage = valid ? null : Locale.TimeError;
+        return valid;
+    }
+}

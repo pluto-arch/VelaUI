@@ -1,0 +1,41 @@
+@page "/"
+@{
+    var rows = Store.Members;
+    var active = rows.Count(m => m.Enabled);
+    var week = Enumerable.Range(-6, 7).Select(i => Team.Today.AddDays(i)).ToArray();
+    var series = week.Select(d => new VDataPoint(d.ToString("MM/dd"), rows.Count(m => m.Joined == d))).ToArray();
+}
+<PageTitle>工作台 · @Store.Options.Name</PageTitle>
+<div class="row">
+    <div><h1 tabindex="-1">工作台</h1><p>查看组织成员与角色分布。</p></div>
+    @if (Store.CanEdit) { <VButton OnClick="() => editor.Show()">＋ 新增成员</VButton> }
+</div>
+
+<div class="metrics">
+    <a href="members"><VCard>
+        <div class="row">成员总数 @VNavIcons.Users</div>
+        <strong>@rows.Length</strong><small>近 7 天新增 @series.Sum(p => p.Value) 人</small>
+    </VCard></a>
+    <a href="members?status=enabled"><VCard>
+        <div class="row">启用成员 @VNavIcons.Dashboard</div>
+        <strong>@active</strong><small>@(rows.Length - active) 名成员已停用</small>
+    </VCard></a>
+    <a href="roles"><VCard>
+        <div class="row">组织角色 @VNavIcons.Folder</div>
+        <strong>@Team.Roles.Length</strong><small>@rows.Count(m => m.Role == Team.Admin) 名管理员</small>
+    </VCard></a>
+</div>
+<div class="charts">
+    <VChart Title="近 7 天新增成员" Kind="VChartKind.Area" Items="series" Unit=" 人" />
+    <VChart Title="角色分布" Kind="VChartKind.Donut" Items="@Team.Roles.Select(r => new VDataPoint(r, rows.Count(m => m.Role == r))).ToArray()" />
+</div>
+<section>
+    <div class="row"><h2>最近加入</h2><a href="members">全部成员 →</a></div>
+    <MemberTable Rows="rows.Take(4)" Caption="最近加入的成员" />
+</section>
+<MemberEditor @ref="editor" />
+
+@code {
+    [CascadingParameter] private Team Store { get; set; } = default!;
+    private MemberEditor editor = default!;
+}

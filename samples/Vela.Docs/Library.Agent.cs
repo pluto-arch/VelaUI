@@ -18,10 +18,10 @@ public static partial class Library
                     value, changed, new("OnCreate", "EventCallback", "空", "绑定后显示新建按钮。"),
                     new("OnRename", "EventCallback<VConversationItem>", "空", "绑定后显示重命名按钮，保存时接收修改后的副本。"),
                     new("Searchable", "bool", "true", "显示本地搜索框。"),
-                    new("Label", "string", "历史会话", "导航区名称。"),
-                    new("SearchLabel", "string", "搜索会话", "搜索框名称。"),
-                    new("CreateText", "string", "新建会话", "新建按钮文字。"),
-                    new("EmptyText", "string", "暂无匹配会话", "没有结果时的提示。"), Class
+                    new("Label", "string?", "跟随语言（历史会话）", "导航区名称。"),
+                    new("SearchLabel", "string?", "跟随语言（搜索会话）", "搜索框名称。"),
+                    new("CreateText", "string?", "跟随语言（新建会话）", "新建按钮文字。"),
+                    new("EmptyText", "string?", "跟随语言（暂无匹配会话）", "没有结果时的提示。"), Class
                 ],
                 new("分组和搜索", typeof(ConversationBasic), "搜索“计划”并选择结果，清空搜索后仍保留选择。"),
                 new("创建和重命名", typeof(ConversationEdit), "新建会话，再点铅笔按钮编辑标题。")),
@@ -29,8 +29,8 @@ public static partial class Library
                 "方向键选择，禁用选项不可选。未选择或选项失效时显示占位提示。示例使用本地模型名，宿主应检查所选 Id 并在服务端匹配实际模型。",
                 [
                     new("Items", "IReadOnlyList<VModelOption>", "必填", "VModelOption(Id, Name, Capabilities, Disabled)，后两项可省略，Id 唯一非空。"),
-                    value, changed, new("Label", "string", "选择模型", "可访问名称。"),
-                    new("Placeholder", "string", "请选择模型", "无可用选择时的提示。"), disabled,
+                    value, changed, new("Label", "string?", "跟随语言（选择模型）", "可访问名称。"),
+                    new("Placeholder", "string?", "跟随语言（请选择模型）", "无可用选择时的提示。"), disabled,
                     new("Details", "RenderFragment<VModelOption>?", "空", "自定义当前项的能力说明。"), Class
                 ],
                 new("切换模型", typeof(ModelBasic), "切换模型，查看对应能力和不可用选项。"),
@@ -40,7 +40,7 @@ public static partial class Library
                 [
                     new("Items", "IReadOnlyList<VOption>", "必填", "VOption(Value, Label, Disabled)，Value 唯一非空。"),
                     new("OnSelect", "EventCallback<string>", "空", "选择后接收 Value。"),
-                    new("Label", "string", "推荐问题", "按钮组名称。"), disabled,
+                    new("Label", "string?", "跟随语言（推荐问题）", "按钮组名称。"), disabled,
                     new("ItemTemplate", "RenderFragment<VOption>?", "空", "替换按钮文字。"), Class
                 ],
                 new("填入草稿", typeof(SuggestionBasic), "选择建议，再修改和发送。"),
@@ -63,7 +63,7 @@ public static partial class Library
                 "Tab 聚焦后用键盘打开文件选择器。每次选择替换上一批，按顺序调用 Upload。VUploadRequest 提供 Id、Name、Size、ContentType、Content、Progress 和 CancellationToken。流仅在回调中有效，请等待写入完成并传递取消令牌，用 Progress.Report 报告 0 至 100。取消当前文件后继续下一项。Accept 和文件元数据仅用于提示，服务端仍需校验内容、限制实际读取量并自行生成存储名。移除列表项不会自动删除服务器文件。",
                 [
                     new("Upload", "Func<VUploadRequest, Task>", "必填", "异步处理文件流，成功返回标记为完成，抛出异常允许重试。"),
-                    new("Label", "string", "选择文件", "选择按钮的名称。"),
+                    new("Label", "string?", "跟随语言（选择文件）", "选择按钮的名称。"),
                     new("Accept", "string?", "空", "原生 accept 提示。"),
                     new("MaxFiles", "int", "1", "单批数量上限，超出时整批拒绝。"),
                     new("MaxBytes", "long", "5242880", "单文件字节上限，超出时该项不进入回调。"),
@@ -78,7 +78,7 @@ public static partial class Library
                 "仅 Pending 且 RequiresApproval 为 true 的步骤可确认，Failed 步骤可重试。操作回调等待期间会禁用其他操作。宿主应更新对应步骤，并在执行端重新验证权限、请求版本和幂等性。界面按钮不授予执行权限。",
                 [
                     new("Items", "IReadOnlyList<VAgentStep>", "必填", "VAgentStep(Id, Title, State, Detail, RequiresApproval)。Id 唯一非空，State 使用 VRunState，后两项可省略。"),
-                    new("Title", "string", "任务进度", "标题，右侧显示完成数和总数。"),
+                    new("Title", "string?", "跟随语言（任务进度）", "标题，右侧显示完成数和总数。"),
                     new("OnDecision", "EventCallback<VAgentDecision>", "空", "接收 StepId、Approved，省略时隐藏批准和拒绝按钮。"),
                     new("OnRetry", "EventCallback<string>", "空", "接收失败的步骤 Id。"), disabled, Class
                 ],

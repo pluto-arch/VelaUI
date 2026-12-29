@@ -2,7 +2,9 @@ const assert = require('node:assert/strict');
 
 module.exports = async function guides({page, visit, audit, shot}) {
   const names = await page.locator('.directory a span').allTextContents();
-  assert.equal(names.length, 82);
+  const docs = require('node:fs').readdirSync(require('node:path').join(__dirname,'../../docs/components'))
+    .filter(name=>name.endsWith('.md')).map(name=>name.slice(0,-3));
+  assert.deepEqual([...names].sort(),docs.sort());
   assert.equal(new Set(names).size, names.length);
   const guide = async name => {
     await visit('/components?name=' + name);

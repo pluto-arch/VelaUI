@@ -1,9 +1,10 @@
+@inherits VLocalizedComponent
 @inject IServiceProvider Services
 
 <div @attributes="Attributes" class="v-code @Class" data-language="@Language" data-wrap="@Wrap.ToString()">
     <div><span>@Caption</span>
-        @if (Title != "代码" && !string.IsNullOrWhiteSpace(Language)) { <small>@Language</small> }
-        <VButton Size="VSize.Small" Variant="VVariant.Ghost" OnClick="Copy">@result</VButton>
+        @if (Title is not null && !string.IsNullOrWhiteSpace(Language)) { <small>@Language</small> }
+        <VButton Size="VSize.Small" Variant="VVariant.Ghost" OnClick="Copy">@(copied switch { true => Locale.Copied, false => Locale.ManualCopy, _ => Locale.Copy })</VButton>
     </div>
     <pre tabindex="0" role="region" aria-label="@Caption"><code>@if (LineNumbers)
     {
@@ -16,7 +17,7 @@
 </div>
 
 @code {
-    [Parameter] public string Title { get; set; } = "代码";
+    [Parameter] public string? Title { get; set; }
     [Parameter, EditorRequired] public string Text { get; set; } = "";
     [Parameter] public string? Language { get; set; }
     [Parameter] public bool LineNumbers { get; set; }
@@ -24,12 +25,12 @@
     [Parameter] public string? Class { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
 
-    private string Caption => Title == "代码" && !string.IsNullOrWhiteSpace(Language) ? Language : Title;
-    private string result = "复制";
+    private string Caption => Title ?? (string.IsNullOrWhiteSpace(Language) ? Locale.Code : Language);
+    private bool? copied;
     private string? previous;
     protected override void OnParametersSet()
     {
-        if (previous != Text) result = "复制";
+        if (previous != Text) copied = null;
         previous = Text;
     }
 
@@ -40,8 +41,8 @@
         {
             var js = (IJSRuntime)Services.GetService(typeof(IJSRuntime))!;
             await js.InvokeVoidAsync("navigator.clipboard.writeText", text);
-            if (Text == text) result = "已复制";
+            if (Text == text) copied = true;
         }
-        catch (JSException) { if (Text == text) result = "请手动复制"; }
+        catch (JSException) { if (Text == text) copied = false; }
     }
 }

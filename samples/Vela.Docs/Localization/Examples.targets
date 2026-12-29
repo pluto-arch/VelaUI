@@ -1,0 +1,49 @@
+<Project>
+  <!-- Compile the same Razor that the English source viewer and downloads expose. -->
+  <UsingTask TaskName="LocalizeExamples" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Inputs ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+      <Catalog ParameterType="System.String" Required="true" />
+      <Destination ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Text.RegularExpressions" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        Directory.CreateDirectory(Destination);
+        var catalog = File.ReadLines(Catalog).Where(line => line.Length > 0)
+            .Select(line => line.Split('\t')).ToDictionary(row => row[0], row => row[1]);
+        // Match complete phrases with mixed text before shorter Chinese segments.
+        var mixed = catalog.Keys.Where(k => Regex.IsMatch(k, @"[a-zA-Z0-9]")).OrderByDescending(k => k.Length);
+        var phrases = new Regex(string.Join("|", mixed.Select(Regex.Escape)) + @"|[一-鿿]+(?:[，。！？、；：“”《》（）…·—]+[一-鿿]+)*[，。！？、；：…]*");
+        foreach (var input in Inputs)
+        {
+            var path = input.GetMetadata("FullPath");
+            var output = Path.Combine(Destination, Path.GetFileName(path));
+            var translated = phrases.Replace(File.ReadAllText(path), match => {
+                string value;
+                if (catalog.TryGetValue(match.Value, out value)) return value;
+                Log.LogError("Missing English example text in {0}: {1}", path, match.Value);
+                return match.Value;
+            }).Replace("（", " (").Replace("）", ")").Replace("、", ", ")
+              .Replace("，", ", ").Replace("。", ".").Replace("：", ": ");
+            if (!File.Exists(output) || File.ReadAllText(output) != translated)
+                File.WriteAllText(output, translated);
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+  <PropertyGroup>
+    <EnglishDir>$(BaseIntermediateOutputPath)$(Configuration)/$(TargetFramework)/EnglishBlocks/</EnglishDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <ExampleInput Include="Blocks/*.razor" />
+    <RazorComponent Include="@(ExampleInput->'$(EnglishDir)%(Filename).razor')" Link="EnglishBlocks/%(Filename).razor" />
+    <EmbeddedResource Include="@(ExampleInput->'$(EnglishDir)%(Filename).razor')" LogicalName="Vela.Docs.EnglishBlocks.%(Filename).razor" />
+  </ItemGroup>
+  <Target Name="GenerateEnglishExamples" BeforeTargets="PrepareForBuild"
+          Inputs="@(ExampleInput);Localization/Examples.en.tsv;Localization/Examples.targets"
+          Outputs="@(ExampleInput->'$(EnglishDir)%(Filename).razor')">
+    <LocalizeExamples Inputs="@(ExampleInput)" Catalog="Localization/Examples.en.tsv" Destination="$(EnglishDir)" />
+  </Target>
+</Project>

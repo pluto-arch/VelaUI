@@ -1,0 +1,7 @@
+<button type="button" class="language-switch" data-docs-language="@(IsEnglish ? "zh-CN" : "en-US")"
+        lang="@(IsEnglish ? "zh-CN" : "en-US")" aria-label="@(IsEnglish ? "切换到中文" : "Switch to English")">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+        <circle cx="12" cy="12" r="9" /><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18" />
+    </svg>
+    @(IsEnglish ? "中文" : "EN")
+</button>

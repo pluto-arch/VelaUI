@@ -1,0 +1,17 @@
+<div class="stack">
+    <div class="wrap">
+        <VButton Variant="VVariant.Outline" aria-pressed="@(english ? "false" : "true")" OnClick="() => english = false">中文</VButton>
+        <VButton Variant="VVariant.Outline" aria-pressed="@(english ? "true" : "false")" OnClick="() => english = true">English</VButton>
+    </div>
+    <CascadingValue Value="@(english ? English : VelaLocale.Chinese)">
+        <section lang="@(english ? "en-US" : "zh-CN")">
+            <VCalendar @bind-Value="date" />
+        </section>
+    </CascadingValue>
+</div>
+
+@code {
+    private static readonly VelaLocale English = VelaLocale.English with { Calendar = "Booking calendar" };
+    private bool english = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en";
+    private DateOnly? date = new(2028, 2, 29);
+}

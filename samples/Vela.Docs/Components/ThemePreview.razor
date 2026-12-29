@@ -1,25 +1,50 @@
 <VCard data-vela-theme="@Mode" Class="theme-sample">
     <div class="between">
-        <span class="sample-mode"><Icon Name="@(Mode == "light" ? "sun" : "moon")"/>@(Mode == "light" ? "浅色" : "深色")</span>
-        <VBadge Tone="VTone.Accent">@(enabled ? "运行中" : "已暂停")</VBadge>
+        <span class="sample-mode"><Icon Name="@(Mode == "light" ? "sun" : "moon")"/>@(Mode == "light" ? L("浅色", "Light") : L("深色", "Dark"))</span>
+        <VBadge Tone="VTone.Accent">@(enabled ? L("运行中", "Running") : L("已暂停", "Paused"))</VBadge>
     </div>
-    <div class="ds-identity">
-        <span class="ds-symbol"><Icon Name="layers" Size="21"/></span>
-        <div><strong>Vela Studio</strong><small>团队工作区</small></div>
-    </div>
-    <VField Id="@($"sample-{Mode}")" Label="项目名称">
-        <VTextInput @bind-Value="name" maxlength="42" />
-    </VField>
-    <label class="between">启用预览<VSwitch @bind-Value="enabled" /></label>
-    <div class="wrap">
-        <VButton Disabled="@(string.IsNullOrWhiteSpace(name))" OnClick="Save">保存更改</VButton>
-        <VButton Variant="VVariant.Outline" OnClick="Reset">还原</VButton>
-    </div>
-    @if (saved) { <span role="status">已保存 @name</span> }
+    @if (View == L("图表", "Charts"))
+    {
+        <VChart Title="@L("近七日调用量", "Calls in the last seven days")" Items="trend" Kind="VChartKind.Area" Unit="@L(" 次", " calls")" Max="800" />
+    }
+    else if (View == L("交互状态", "Interaction states"))
+    {
+        <VField Label="@L("工作区标识", "Workspace ID")" Error="@L("这个标识已被占用", "This ID is taken")">
+            <VTextInput @bind-Value="slug" />
+        </VField>
+        <VField Label="@L("所属团队", "Team")"><VTextInput @bind-Value="team" disabled /></VField>
+        <div class="wrap">
+            <VButton Loading aria-label="@L("正在保存", "Saving")">@L("保存", "Save")</VButton>
+            <VButton Disabled Variant="VVariant.Outline">@L("已禁用", "Disabled")</VButton>
+            <VButton Variant="VVariant.Danger" OnClick="() => removed = !removed">@(removed ? L("撤销", "Undo") : L("移除", "Remove"))</VButton>
+        </div>
+    }
+    else
+    {
+        <div class="ds-identity">
+            <span class="ds-symbol"><Icon Name="layers" Size="21"/></span>
+            <div><strong>Vela Studio</strong><small>@L("团队工作区", "Team workspace")</small></div>
+        </div>
+        <VField Id="@($"sample-{Mode}")" Label="@L("项目名称", "Project name")">
+            <VTextInput @bind-Value="name" maxlength="42" />
+        </VField>
+        <label class="between">@L("启用预览", "Enable preview")<VSwitch @bind-Value="enabled" /></label>
+        <div class="wrap">
+            <VButton Disabled="@(string.IsNullOrWhiteSpace(name))" OnClick="Save">@L("保存更改", "Save changes")</VButton>
+            <VButton Variant="VVariant.Outline" OnClick="Reset">@L("还原", "Restore")</VButton>
+        </div>
+        @if (saved) { <span role="status">@L("已保存", "Saved") @name</span> }
+    }
 </VCard>
 
 @code {
     [Parameter, EditorRequired] public string Mode { get; set; } = "";
+    [Parameter] public string View { get; set; } = L("表单", "Forms");
+    private readonly VDataPoint[] trend = [
+        new(L("一", "Mon"),260),new(L("二", "Tue"),410),new(L("三", "Wed"),362),new(L("四", "Thu"),624),new(L("五", "Fri"),503),new(L("六", "Sat"),572),new(L("日", "Sun"),740)
+    ];
+    private string? slug = "studio", team = "Vela Studio";
+    private bool removed;
     private string? name = "Design System";
     private bool enabled = true, saved;
     private async Task Save() { saved = true; await Task.Delay(1400); saved = false; }

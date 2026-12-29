@@ -16,6 +16,7 @@ foreach (var fragment in new[] {
     "v-prompt", "Write a message", "v-stream", "Live reply", "v-sources", "https://example.org/docs",
     "v-markdown", "<h3>Summary</h3>", "<strong>Hello</strong>", "&lt;script&gt;", "data-language=\"cs\"", "if (a &lt; b)",
     "v-shell", "Vela Studio", "Logs", "Application content",
+    "v-form", "Vela package", "data-window=\"true\"", "data-part=\"resize\"", "data-freeze=\"true\"",
     "v-grid", "<caption>Packages</caption>", "v-tree", "aria-level=\"2\"", "Guide.md",
     "v-virtual", "Window-11", "Window-12", "v-range", "id=\"range\"", "2028-02-28", "2028-03-01",
     "v-textarea", "notes-hint", "value=\"2028-02-29\"", "value=\"001234\"", "type=\"radio\"",

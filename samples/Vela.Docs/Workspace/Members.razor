@@ -1,0 +1,12 @@
+@page "/workspace/members"
+<PageTitle>@L("团队成员 · Vela Studio", "Team members · Vela Studio")</PageTitle>
+<h1 tabindex="-1">@L("团队成员", "Team members")</h1>
+<VCard Class="vb-stack">
+    @foreach (var project in Project.All)
+    {
+        <div class="vb-row">
+            <div class="vb-inline"><VAvatar Name="@project.Owner" />@project.Owner</div>
+            <a class="route-demo-link" href="@($"workspace/projects/{project.Id}")">@project.Name ↗</a>
+        </div>
+    }
+</VCard>

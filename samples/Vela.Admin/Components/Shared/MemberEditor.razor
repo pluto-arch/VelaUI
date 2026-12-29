@@ -1,0 +1,44 @@
+<VDialog Title="@(key is null ? "新增成员" : "编辑成员")" @bind-Open="open">
+    <VForm TModel="MemberDraft" Model="draft" OnValidSubmit="Submit">
+        <VField Label="姓名"><VTextInput @bind-Value="draft.Name" maxlength="30" autofocus /></VField>
+        <VField Label="邮箱"><VTextInput type="email" @bind-Value="draft.Email" maxlength="120" /></VField>
+        <VField Label="角色">
+            <VSelect TValue="string" @bind-Value="draft.Role">
+                @foreach (var role in Team.Roles) { <option value="@role">@role</option> }
+            </VSelect>
+        </VField>
+        <label class="row">启用成员 <VSwitch @bind-Value="draft.Enabled" /></label>
+        @if (error is not null) { <span role="alert">@error</span> }
+        <div class="actions">
+            <VButton Variant="VVariant.Outline" OnClick="() => open = false">取消</VButton>
+            <VButton Type="VButtonType.Submit">保存成员</VButton>
+        </div>
+    </VForm>
+</VDialog>
+
+@code {
+    [CascadingParameter] private Team Store { get; set; } = default!;
+    [Parameter] public EventCallback Saved { get; set; }
+    private MemberDraft draft = new();
+    private bool open;
+    private int? key;
+    private string? error;
+
+    public void Show(Member? member = null)
+    {
+        key = member?.Id;
+        draft = member is null ? new() { Role = Store.Options.DefaultRole }
+            : new() { Name = member.Name, Email = member.Email, Role = member.Role, Enabled = member.Enabled };
+        error = null;
+        open = true;
+        StateHasChanged();
+    }
+
+    private async Task Submit()
+    {
+        error = Store.Save(key, draft);
+        if (error is not null) return;
+        open = false;
+        await Saved.InvokeAsync();
+    }
+}

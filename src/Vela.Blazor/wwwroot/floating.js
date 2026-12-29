@@ -7,6 +7,10 @@ export function attach(root, kind) {
     const on = (target, type, fn, options = {}) =>
         target.addEventListener(type, fn, { ...options, signal: lifetime.signal });
     let point;
+    const navigation = kind === 'navigation';
+    const hint = navigation && panel.dataset.hint === 'True';
+    const picker = kind === 'picker';
+    const limit = picker ? 480 : 320;
     if (kind === 'context') {
         kind = 'menu';
         function show(event, atPointer) {
@@ -37,13 +41,26 @@ export function attach(root, kind) {
             return;
         }
         const gap = 7, margin = 10;
+        if (navigation && root.dataset.side === 'True') {
+            panel.style.maxHeight = Math.max(0, innerHeight - margin * 2) + 'px';
+            const w = panel.offsetWidth;
+            const right = innerWidth - a.right;
+            const rtl = getComputedStyle(root).direction === 'rtl';
+            const left = rtl ? a.left >= w + gap + margin || a.left > right :
+                right < w + gap + margin && a.left > right;
+            const x = left ? a.left - w - gap : a.right + gap;
+            const y = hint ? a.top + (a.height - panel.offsetHeight) / 2 : a.top;
+            panel.style.left = Math.max(margin, Math.min(x, innerWidth - w - margin)) + 'px';
+            panel.style.top = Math.max(margin, Math.min(y, innerHeight - panel.offsetHeight - margin)) + 'px';
+            return;
+        }
         const above = a.top - margin - gap;
         const below = window.innerHeight - a.bottom - margin - gap;
-        if (kind === 'combo') panel.style.width = a.width + 'px';
-        const desired = Math.min(panel.scrollHeight + 2, 320);
+        if (kind === 'combo' || kind === 'tree-select') panel.style.width = a.width + 'px';
+        const desired = Math.min(panel.scrollHeight + 2, limit);
         const up = panel.dataset.placement === 'Top'
             ? above >= desired || above > below : below < desired && above > below;
-        panel.style.maxHeight = Math.max(0, Math.min(up ? above : below, 320)) + 'px';
+        panel.style.maxHeight = Math.max(0, Math.min(up ? above : below, limit)) + 'px';
         const width = panel.offsetWidth;
         const left = kind === 'tooltip' ? a.left + (a.width - width) / 2 :
             getComputedStyle(root).direction === 'rtl' ? a.right - width : a.left;
@@ -58,7 +75,7 @@ export function attach(root, kind) {
     }
     function track() {
         stopTracking();
-        if (kind !== 'tooltip') trigger.setAttribute('aria-expanded', String(visible()));
+        if (!hint && kind !== 'tooltip') trigger.setAttribute('aria-expanded', String(visible()));
         if (!visible()) return;
         tracking = new AbortController();
         const { signal } = tracking;
@@ -72,7 +89,184 @@ export function attach(root, kind) {
     }
     on(panel, 'toggle', track);
     lifetime.signal.addEventListener('abort', stopTracking);
-    if (kind === 'tooltip') {
+    let focusPicker;
+    if (navigation) {
+        let timer, hovered = false;
+        const cancel = () => clearTimeout(timer);
+        function show() {
+            cancel();
+            if (!root.isConnected) return;
+            if (!visible()) panel.showPopover();
+            place();
+        }
+        function dismiss() { cancel(); close(false); }
+        on(root, 'pointerenter', e => {
+            if (e.pointerType !== 'mouse') return;
+            cancel();
+            if (!visible()) timer = setTimeout(() => {
+                hovered = true;
+                show();
+            }, 90);
+        });
+        on(root, 'pointerleave', () => {
+            cancel();
+            // Allow crossing the gap between the rail and its top-layer panel.
+            timer = setTimeout(() => { if (!panel.matches(':focus-within')) dismiss(); }, 200);
+        });
+        on(panel, 'pointerenter', cancel);
+        on(panel, 'toggle', () => { if (!visible()) hovered = false; });
+        on(root, 'focusout', e => {
+            if (e.relatedTarget && !root.contains(e.relatedTarget)) dismiss();
+        });
+        on(root, 'click', e => {
+            if (e.target.closest('a,button[aria-current],button:not([aria-expanded])')) dismiss();
+        });
+        if (hint) on(trigger, 'focus', show);
+        else {
+            const entries = () => [...panel.querySelectorAll('a[href],button:enabled')];
+            on(trigger, 'click', e => {
+                // Position synchronously, before the async native toggle event and first paint.
+                e.preventDefault();
+                if (visible() && e.detail && !hovered) dismiss();
+                else {
+                    show();
+                    if (!e.detail) entries()[0]?.focus();
+                }
+                hovered = false;
+            });
+            on(root, 'keydown', e => {
+                if (e.key === 'Escape' && visible()) {
+                    e.preventDefault();
+                    close();
+                    return;
+                }
+                if (!['ArrowDown','ArrowUp','Home','End'].includes(e.key)) return;
+                e.preventDefault();
+                show();
+                const all = entries(), index = all.indexOf(e.target);
+                const next = e.key === 'Home' ? 0 : e.key === 'End' ? -1 :
+                    e.key === 'ArrowDown' ? (index + 1) % all.length : index <= 0 ? -1 : index - 1;
+                all.at(next)?.focus();
+            });
+        }
+        lifetime.signal.addEventListener('abort', cancel);
+    } else if (kind === 'tree-select') {
+        focusPicker = () => {
+            // The native toggle and Blazor's first tree render may arrive in either order.
+            if (!visible() || !panel.firstElementChild) return;
+            place();
+            const item = panel.querySelector('[role=treeitem][tabindex="0"]');
+            const search = panel.querySelector('input[type=search]');
+            (search ?? item ?? panel).focus({preventScroll:true});
+            item?.scrollIntoView({block:'nearest', inline:'nearest'});
+        };
+        on(panel, 'toggle', focusPicker);
+        on(trigger, 'keydown', event => {
+            if (event.key !== 'ArrowDown' || trigger.disabled || event.isComposing) return;
+            event.preventDefault();
+            if (visible()) focusPicker();
+            else trigger.click();
+        });
+        on(root, 'keydown', event => {
+            if (event.isComposing || !visible()) return;
+            if (event.target.matches('input[type=search]') &&
+                ['ArrowDown', 'ArrowUp', 'Enter'].includes(event.key)) {
+                event.preventDefault();
+                const items = panel.querySelectorAll('[role=treeitem]:not([aria-disabled=true])');
+                const match = panel.querySelector('[data-match=true]:not([aria-disabled=true])');
+                const first = panel.querySelector('[role=treeitem][aria-selected]:not([aria-disabled=true])');
+                if (event.key === 'Enter') {
+                    if (event.target.value.trim()) match?.click();
+                } else {
+                    const target = event.key === 'ArrowUp' ? items[items.length - 1] : match ?? first ?? items[0];
+                    target?.focus();
+                }
+                return;
+            }
+            if (event.key !== 'Escape') return;
+            event.preventDefault();
+            event.stopPropagation();
+            close();
+        });
+        on(root, 'focusout', event => {
+            if (event.relatedTarget && !root.contains(event.relatedTarget)) close(false);
+        });
+    } else if (picker) {
+        const button = root.querySelector(':scope > [data-part=open]') ?? trigger;
+        let editing = false;
+        const current = '[aria-selected=true]:enabled';
+        const columns = () => [...panel.querySelectorAll('[role=listbox]')];
+        function center(column) {
+            const active = column.querySelector(current);
+            if (active) column.scrollTop += active.getBoundingClientRect().top - column.getBoundingClientRect().top
+                - (column.clientHeight - active.offsetHeight) / 2;
+        }
+        focusPicker = () => {
+            if (!visible()) return;
+            place();
+            columns().forEach(center);
+            if (!editing) panel.querySelector('[tabindex="0"]:enabled')?.focus({preventScroll:true});
+        };
+        // WASM may finish rendering before the button's default action opens the popover.
+        on(panel, 'toggle', focusPicker);
+        // A range has a single native popover button. Editable fields also have an icon button.
+        if (button !== trigger) {
+            on(trigger, 'click', event => {
+                if (button.disabled || visible()) return;
+                editing = event.pointerType !== 'touch';
+                button.click();
+            });
+            on(button, 'pointerdown', () => editing = false);
+        }
+        on(trigger, 'keydown', event => {
+            if (event.key !== 'ArrowDown' || button.disabled || event.isComposing) return;
+            event.preventDefault();
+            editing = false;
+            if (visible()) focusPicker();
+            else button.click();
+        });
+        on(root, 'keydown', event => {
+            if (!visible()) return;
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                event.stopPropagation();
+                close();
+                return;
+            }
+            const column = event.target.closest('[role=listbox]');
+            if (!column) return;
+            const items = [...column.querySelectorAll('button:enabled')];
+            const index = items.indexOf(event.target);
+            const all = columns();
+            let target;
+            switch (event.key) {
+                case 'ArrowUp': target = items[Math.max(0, index - 1)]; break;
+                case 'ArrowDown': target = items[Math.min(items.length - 1, index + 1)]; break;
+                case 'Home': target = items[0]; break;
+                case 'End': target = items.at(-1); break;
+                case 'ArrowLeft':
+                case 'ArrowRight':
+                    event.preventDefault();
+                    all[all.indexOf(column) + (event.key === 'ArrowLeft' ? -1 : 1)]?.querySelector(current)?.focus();
+                    return;
+                default: return;
+            }
+            event.preventDefault();
+            target?.focus({preventScroll:true});
+            target?.click();
+        });
+        const observer = new MutationObserver(records => {
+            if (!visible()) return;
+            for (const record of records) {
+                if (record.target.matches(current)) center(record.target.parentElement);
+            }
+        });
+        observer.observe(panel, {subtree:true, attributes:true, attributeFilter:['aria-selected']});
+        lifetime.signal.addEventListener('abort', () => observer.disconnect());
+        on(root, 'focusout', e => {
+            if (e.relatedTarget && !root.contains(e.relatedTarget)) close(false);
+        });
+    } else if (kind === 'tooltip') {
         const original = trigger.getAttribute('aria-describedby');
         trigger.setAttribute('aria-describedby', [original, panel.id].filter(Boolean).join(' '));
         let timer;
@@ -142,7 +336,7 @@ export function attach(root, kind) {
         }
     }
     if (visible()) track();
-    return { close: () => close(), dispose() { lifetime.abort(); close(false); } };
+    return { focus: focusPicker, close: () => close(!navigation), dispose() { lifetime.abort(); close(false); } };
 }
 
 function combobox(root, input, panel, on, visible, place, close, signal) {

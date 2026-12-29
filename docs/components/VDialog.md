@@ -141,8 +141,8 @@
 | `Open` | `bool` | false | 由调用方维护的显示状态。 |
 | `OpenChanged` | `EventCallback<bool>` | 空 | 使用 @bind-Open 时由 Razor 生成，手动处理时需更新父组件的值。 |
 | `Busy` | `bool` | false | 忙碌时阻止内置关闭。 |
-| `CloseLabel` | `string` | 关闭 | 关闭按钮的可访问名称。 |
-| `ChildContent` | `RenderFragment` | 空 | 放在开始和结束标签之间的内容。 |
+| `CloseLabel` | `string?` | 跟随语言（关闭） | 关闭按钮的可访问名称。 |
+| `ChildContent` | `RenderFragment?` | 空 | 放在开始和结束标签之间的内容。 |
 | `Class` | `string?` | 空 | 追加到根元素的类名。其他未匹配的属性透传到根元素。 |
 
 ## 渲染与交互

@@ -5,7 +5,15 @@
 <select @attributes="AdditionalAttributes" id="@InputId" name="@NameAttributeValue"
         class="v-select @CssClass" data-size="@Size" aria-describedby="@DescribedBy"
         aria-invalid="@Invalid" @bind="CurrentValueAsString">
-    @ChildContent
+    @if (Items is null) { @ChildContent }
+    else
+    {
+        @foreach (var item in Items)
+        {
+            <option value="@item.Value" disabled="@item.Disabled"
+                    selected="@(item.Value == (CurrentValueAsString ?? string.Empty))">@item.Label</option>
+        }
+    }
 </select>
 @if (Message is not null)
 {
@@ -13,8 +21,16 @@
 }
 
 @code {
+    [Parameter] public IReadOnlyList<VOption>? Items { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
     [Parameter] public string? ParsingErrorMessage { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        if (Items is not null && ChildContent is not null)
+            throw new InvalidOperationException("Use either Items or child options.");
+    }
 
     protected override bool TryParseValueFromString(string? value,
         [System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out TValue result,
@@ -25,7 +41,7 @@
             validationErrorMessage = null;
             return true;
         }
-        validationErrorMessage = ParsingErrorMessage ?? $"Invalid value for {DisplayName ?? Field?.Label ?? FieldIdentifier.FieldName}.";
+        validationErrorMessage = ParsingErrorMessage ?? Locale.Format(Locale.InvalidValue, DisplayName ?? Field?.Label ?? FieldIdentifier.FieldName);
         return false;
     }
 }

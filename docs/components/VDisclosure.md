@@ -53,7 +53,7 @@
 | `Name` | `string?` | 空 | 原生互斥组名称，应避免与其他组重名。 |
 | `Open` | `bool` | false | 不绑定时设置初始展开状态，绑定时反映父组件的状态。 |
 | `OpenChanged` | `EventCallback<bool>` | 空 | 使用 @bind-Open 时由 Razor 生成，手动处理时需更新父组件的值。 |
-| `ChildContent` | `RenderFragment` | 空 | 放在开始和结束标签之间的内容。 |
+| `ChildContent` | `RenderFragment?` | 空 | 放在开始和结束标签之间的内容。 |
 | `Class` | `string?` | 空 | 追加到根元素的类名。其他未匹配的属性透传到根元素。 |
 
 ## 渲染与交互

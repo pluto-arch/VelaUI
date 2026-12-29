@@ -1,4 +1,11 @@
-<VNavigationMenu Label="文档导航" Items="@pages" Current="components" />
+<VNavigationMenu Label="文档导航" Items="pages" />
 @code {
-    VLink[] pages = [new("首页", "./"), new("组件", "components"), new("主题", "design")];
+    VLink[] pages = [
+        new("首页", "./") { Icon = VNavIcons.Dashboard },
+        new("文档") {
+            Icon = VNavIcons.Document,
+            Children = [new("组件", "components"), new("主题", "design")]
+        },
+        new("工作区", "workspace") { Icon = VNavIcons.Folder }
+    ];
 }

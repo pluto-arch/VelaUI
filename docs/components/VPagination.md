@@ -85,9 +85,9 @@
 | `PageChanged` | `EventCallback<int>` | 空 | 请求切换时返回新页码，由调用方更新 Page。 |
 | `Size` | `VSize` | Medium | 可选 Small、Medium、Large。 |
 | `Disabled` | `bool` | false | 禁用所有分页按钮。 |
-| `Label` | `string` | 分页 | 导航区域名称，同页使用多组时应区分。 |
-| `PreviousLabel` | `string` | 上一页 | 向前翻页按钮名称。 |
-| `NextLabel` | `string` | 下一页 | 向后翻页按钮名称。 |
+| `Label` | `string?` | 跟随语言（分页） | 导航区域名称，同页使用多组时应区分。 |
+| `PreviousLabel` | `string?` | 跟随语言（上一页） | 向前翻页按钮名称。 |
+| `NextLabel` | `string?` | 跟随语言（下一页） | 向后翻页按钮名称。 |
 | `Class` | `string?` | 空 | 追加到根元素的类名。其他未匹配的属性透传到根元素。 |
 
 ## 渲染与交互

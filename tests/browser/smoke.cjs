@@ -8,7 +8,8 @@ if (output) fs.mkdirSync(output, { recursive: true });
 
 async function main() {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
-  const page = await browser.newPage({viewport: {width: 1360, height: 980}, colorScheme:'light'});
+  const context = await browser.newContext({viewport: {width: 1360, height: 980}, colorScheme:'light'});
+  const page = await context.newPage();
   const errors = [];
   page.setDefaultTimeout(4500);
   page.on('pageerror', error => errors.push(error.message));
@@ -36,7 +37,7 @@ async function main() {
     await page.waitForFunction(() => document.querySelector('#find')?.getAttribute('data-ready') === 'true');
   };
   try {
-    const full = !process.env.VELA_ADVANCED_ONLY && !process.env.VELA_COMMON_ONLY &&
+    const full = !process.env.VELA_LOCALIZATION_ONLY && !process.env.VELA_NAVIGATION_ONLY && !process.env.VELA_PICKERS_ONLY && !process.env.VELA_VISUAL_ONLY && !process.env.VELA_ENTERPRISE_ONLY && !process.env.VELA_PRODUCTION_ONLY && !process.env.VELA_ADVANCED_ONLY && !process.env.VELA_COMMON_ONLY &&
                  !process.env.VELA_SITE_ONLY && !process.env.VELA_AGENT_ONLY && !process.env.VELA_AI_ONLY && !process.env.VELA_DATA_ONLY && !process.env.VELA_BLOCKS_ONLY;
     if (full) {
       await visit('/');
@@ -137,7 +138,13 @@ async function main() {
     if (full || process.env.VELA_BLOCKS_ONLY) await require("./blocks.cjs")({page,visit,audit,shot});
     if (full || process.env.VELA_AI_ONLY) await require("./ai.cjs")({page,visit,audit,shot});
     if (full || process.env.VELA_AGENT_ONLY) await require("./agent.cjs")({page,visit,audit});
+    if (full || process.env.VELA_PRODUCTION_ONLY) await require("./production.cjs")({page,visit,audit});
+    if (full || process.env.VELA_ENTERPRISE_ONLY) await require("./enterprise.cjs")({page,visit,audit});
     if (full || process.env.VELA_SITE_ONLY) await require("./site.cjs")({page,visit,audit});
+    if (full || process.env.VELA_VISUAL_ONLY) await require("./visual.cjs")({page,visit,audit});
+    if (full || process.env.VELA_PICKERS_ONLY) await require("./pickers.cjs")({page,visit,audit});
+    if (full || process.env.VELA_NAVIGATION_ONLY) await require("./navigation.cjs")({page,url,visit,audit,shot});
+    if (full || process.env.VELA_LOCALIZATION_ONLY) await require("./localization.cjs")({page,visit,url,audit});
     assert.deepEqual(errors, []);
     assert.deepEqual(violations, []);
     console.log('No runtime errors or automated WCAG violations in checked views');

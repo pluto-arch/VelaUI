@@ -1,0 +1,48 @@
+@page "/"
+@using System.ComponentModel.DataAnnotations
+
+<h1>Invite a teammate</h1>
+<VDisclosure Summary="About this form">This example validates a local form without sending email.</VDisclosure>
+<VForm TModel="InvitationModel" Model="Invitation" FormName="invite" ValidateAsync="Check" OnValidSubmit="Submit">
+    <VField Id="email" Label="Email" Hint="Work email">
+        <VTextInput type="email" @bind-Value="Invitation.Email" />
+    </VField>
+    <VField Id="role" Label="Role">
+        <VSelect Items="roles" @bind-Value="Invitation.Role" />
+    </VField>
+    <VField Id="notify" Label="Send notification">
+        <VCheckbox @bind-Value="Invitation.Notify" />
+    </VField>
+    <VButton Type="VButtonType.Submit">Invite</VButton>
+</VForm>
+@if (success)
+{
+    <VAlert Tone="VTone.Success">Invited @Invitation.Email · @Invitation.Role · @(Invitation.Notify ? "notify" : "silent")</VAlert>
+}
+
+@code {
+    [SupplyParameterFromForm(FormName = "invite")]
+    private InvitationModel Invitation { get; set; } = default!;
+    private readonly VOption[] roles = [new("viewer", "Viewer"), new("editor", "Editor")];
+    private bool success;
+
+    protected override void OnInitialized() => Invitation ??= new();
+
+    private static async Task<IReadOnlyList<VFormError>> Check(InvitationModel model, CancellationToken token)
+    {
+        await Task.Delay(50, token);
+        return string.Equals(model.Email?.Trim(), "alex@example.com", StringComparison.OrdinalIgnoreCase)
+            ? [new("Already a member", new FieldIdentifier(model, nameof(model.Email)))] : [];
+    }
+
+    private void Submit() => success = true;
+
+    public sealed class InvitationModel
+    {
+        [Required, EmailAddress(ErrorMessage = "Enter a valid email")]
+        public string? Email { get; set; }
+        [Required, RegularExpression("viewer|editor")]
+        public string Role { get; set; } = "viewer";
+        public bool Notify { get; set; }
+    }
+}

@@ -152,11 +152,11 @@
 
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `Label` | `string` | 对话记录 | 对话及滚动区的可访问名称。 |
+| `Label` | `string?` | 跟随语言（对话记录） | 对话及滚动区的可访问名称。 |
 | `MaxHeight` | `int` | 420 | 历史区最大高度，单位为像素，最小 80。 |
-| `JumpText` | `string` | 回到最新 | 滚动至最新消息的按钮文字。 |
+| `JumpText` | `string?` | 跟随语言（回到最新） | 滚动至最新消息的按钮文字。 |
 | `Header` | `RenderFragment?` | 空 | 不随历史滚动的标题和操作。 |
-| `ChildContent` | `RenderFragment` | 空 | 放在开始和结束标签之间的内容。 |
+| `ChildContent` | `RenderFragment?` | 空 | 放在开始和结束标签之间的内容。 |
 | `Empty` | `bool` | false | 显式进入空状态。未提供正文时也显示空状态。 |
 | `EmptyContent` | `RenderFragment?` | 空 | 欢迎语和推荐提问。 |
 | `Status` | `string?` | 空 | 常驻的 role=status 区域，避免逐字播报。 |

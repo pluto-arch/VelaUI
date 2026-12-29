@@ -1,0 +1,27 @@
+@if (!finished)
+{
+    <VStepper Steps="steps" ValidateStep="Check" OnFinish="() => finished = true" FinishText="确认创建">
+        @if (context == 0)
+        {
+            <VField Label="项目代号"><VTextInput @bind-Value="name" /></VField>
+        }
+        else if (context == 1)
+        {
+            <VField Label="部署环境">
+                <VSelect Items="environments" @bind-Value="environment" />
+            </VField>
+        }
+        else { <p>即将创建 @name · @environment</p> }
+    </VStepper>
+}
+else { <VAlert Tone="VTone.Success">已创建 @name</VAlert> }
+
+@code {
+    private readonly string[] steps = ["命名","环境","确认"];
+    private readonly VOption[] environments = [new("dev","开发"),new("test","测试")];
+    private string? name;
+    private string environment = "dev";
+    private bool finished;
+    private static string? Missing(string? value) => string.IsNullOrWhiteSpace(value) ? "请填写项目代号" : null;
+    private Task<string?> Check(int index, CancellationToken token) => Task.FromResult(index == 0 ? Missing(name) : null);
+}

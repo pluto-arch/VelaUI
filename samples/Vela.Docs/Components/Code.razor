@@ -3,17 +3,17 @@
 <div class="snippet" data-wrap="@(wrap ? "true" : "false")">
     <div class="code-bar">
         <span>@Language</span>
-        <button class="plain-tool" type="button" title="自动换行" aria-label="代码自动换行"
+        <button class="plain-tool" type="button" title="@L("自动换行", "Wrap lines")" aria-label="@L("代码自动换行", "Wrap code lines")"
                 aria-pressed="@(wrap ? "true" : "false")" @onclick="() => wrap = !wrap"><Icon Name="wrap"/></button>
         <button class="plain-tool" type="button" aria-label="@caption" @onclick="Copy"><Icon Name="copy"/><span aria-live="polite">@caption</span></button>
     </div>
-    <pre tabindex="0" aria-label="@($"{Language} 源码")" role="region"><code>@highlighted</code></pre>
+    <pre tabindex="0" aria-label="@L($"{Language} 源码", $"{Language} source")" role="region"><code>@highlighted</code></pre>
 </div>
 
 @code {
     [Parameter, EditorRequired] public string Text { get; set; } = "";
     [Parameter] public string Language { get; set; } = "Razor";
-    private string caption = "复制";
+    private string caption = L("复制", "Copy");
     private int version;
     private bool wrap = true;
     private string? previous;
@@ -24,20 +24,20 @@
         if (previous == Text) return;
         previous = Text;
         highlighted = Syntax.Highlight(Text);
-        caption = "复制";
+        caption = L("复制", "Copy");
         version++;
     }
 
     private async Task Copy()
     {
         var id = ++version;
-        var status = "已复制";
+        var status = L("已复制", "Copied");
         try { await JS.InvokeVoidAsync("velaDemo.copy", Text); }
-        catch (JSException) { status = "请手动复制"; }
+        catch (JSException) { status = L("请手动复制", "Copy manually"); }
         if (id != version) return;
         caption = status;
         StateHasChanged();
         await Task.Delay(1600);
-        if (id == version) caption = "复制";
+        if (id == version) caption = L("复制", "Copy");
     }
 }

@@ -1,0 +1,91 @@
+@namespace RenderModes.Client
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Web
+@using Vela.Blazor
+
+<h1 data-renderer="@RendererInfo.Name">Vela · @RendererInfo.Name</h1>
+<CascadingValue Value="locale">
+    <section lang="@locale.Culture.Name" data-vela-theme="light">
+        <VButton OnClick="() => count++">Count @count</VButton>
+        <VButton Variant="VVariant.Outline" OnClick="SwitchLanguage">中文 / English</VButton>
+        <VButton Variant="VVariant.Outline" OnClick="() => open = true">Open dialog</VButton>
+        <VDialog Title="Test" @bind-Open="open">
+            <VField Id="note" Label="Note"><VTextInput @bind-Value="note" autofocus /></VField>
+        </VDialog>
+        <VButton Variant="VVariant.Ghost" OnClick="() => mounted = !mounted">Toggle controls</VButton>
+        @if (mounted)
+        {
+            <VPopover Label="Details">Popover body</VPopover>
+            <VTabs Label="Sections" Items="tabs">
+                <p>Panel @context.Label</p>
+            </VTabs>
+            <VCalendar @bind-Value="date" />
+            <VAgentSteps Items="steps" OnDecision="Decide" />
+            <VStreamingText Stream="chunks" />
+        }
+        <VForm TModel="Project" Model="project" ValidateAsync="Check" OnValidSubmit="() => saved = project.Name">
+            <VField Label="Project name"><VTextInput @bind-Value="project.Name" /></VField>
+            <VButton Type="VButtonType.Submit">Save project</VButton>
+        </VForm>
+        @if (saved is not null) { <p>Saved @saved</p> }
+        <VField Label="Budget"><VNumberInput Min="0" Step="0.5m" @bind-Value="budget" /></VField>
+        <p>Budget @budget</p>
+        <VField Label="Due date"><VDatePicker @bind-Value="due" /></VField>
+        <VField Label="Start time"><VTimePicker @bind-Value="time" /></VField>
+        <p>Plan @due?.ToString("yyyy-MM-dd") @time?.ToString("HH:mm")</p>
+        <VButton OnClick="() => remote = !remote">Toggle provider</VButton>
+        <VDataGrid TItem="int" Caption="Versions" Items="@(remote ? null : versions)" WindowProvider="@(remote ? Fetch : null)" RowKey="v => v.ToString()"
+                   Columns="columns" Searchable="false" Resizable VirtualHeight="192" />
+        <VChart Title="Requests" Kind="VChartKind.Area" Items="points" OnSelect="p => selected = p.Label"
+                data-vela-theme="dark" style="@VTheme.Harbor.Style" />
+        @if (selected is not null) { <p>Point @selected</p> }
+        <output>@count · @decision · @starts</output>
+    </section>
+</CascadingValue>
+
+@code {
+    private sealed class Project { public string? Name { get; set; } }
+    private readonly Project project = new();
+    private string? saved;
+    private readonly VDataPoint[] points = [new("Mon", 12), new("Tue", 24)];
+    private string? selected;
+    private decimal? budget;
+    private DateOnly? due = new(2028, 2, 28);
+    private TimeOnly? time = new(9, 30);
+    private bool remote;
+    private async Task<VGridResult<int>> Fetch(VGridWindow window, CancellationToken token)
+    {
+        await Task.Delay(10, token);
+        var sorted = window.Sorts.FirstOrDefault()?.Descending == true ? versions.Reverse() : versions;
+        return new(sorted.Skip(window.StartIndex).Take(window.Count).ToArray(), versions.Length);
+    }
+
+    private readonly int[] versions = Enumerable.Range(1, 500).ToArray();
+    private readonly VGridColumn<int>[] columns = [new("id","Version", v => v)];
+    private static async Task<IReadOnlyList<VFormError>> Check(Project model, CancellationToken token)
+    {
+        await Task.Delay(20, token);
+        return model.Name == "used" ? [new("Name taken")] : [];
+    }
+
+    private VelaLocale locale = VelaLocale.English;
+    private int count, starts;
+    private bool open, mounted = true;
+    private string? note, decision;
+    private DateOnly? date = new(2028, 2, 29);
+    private readonly VTab[] tabs = [new("a", "One"), new("b", "Two"), new("c", "Three")];
+    private readonly VAgentStep[] steps = [new("save", "Save", VRunState.Pending, RequiresApproval: true)];
+    private IAsyncEnumerable<string>? chunks;
+
+    protected override void OnInitialized() => chunks = Read();
+
+    private async IAsyncEnumerable<string> Read()
+    {
+        starts++;
+        await Task.Yield();
+        yield return "Stream " + starts;
+    }
+
+    private void Decide(VAgentDecision result) => decision = result.Approved ? "approved" : "rejected";
+    private void SwitchLanguage() => locale = locale == VelaLocale.English ? VelaLocale.Chinese : VelaLocale.English;
+}

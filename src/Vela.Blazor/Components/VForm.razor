@@ -1,0 +1,144 @@
+@typeparam TModel where TModel : class
+@inherits VLocalizedComponent
+@implements IDisposable
+
+<EditForm @key="context" EditContext="@context" OnSubmit="Submit" FormName="@FormName"
+          @attributes="Attributes" class="@($"v-form {Class}")" Context="formContext" novalidate aria-busy="@(busy ? "true" : "false")">
+    <DataAnnotationsValidator />
+    <fieldset disabled="@submitting">
+        @ChildContent
+    </fieldset>
+    @if (busy)
+    {
+        <span role="status">@(submitting ? Locale.Submitting : Locale.Validating)</span>
+    }
+    @foreach (var message in context.GetValidationMessages(context.Field("")))
+    {
+        <span data-part="error" role="alert">@message</span>
+    }
+</EditForm>
+
+@code {
+    [Parameter, EditorRequired] public TModel Model { get; set; } = default!;
+    [Parameter, EditorRequired] public RenderFragment ChildContent { get; set; } = default!;
+    [Parameter] public string? FormName { get; set; }
+    [Parameter] public Func<TModel, CancellationToken, Task<IReadOnlyList<VFormError>>>? ValidateAsync { get; set; }
+    [Parameter] public bool ValidateOnChange { get; set; }
+    [Parameter] public int Debounce { get; set; } = 300;
+    [Parameter] public EventCallback<TModel> OnValidSubmit { get; set; }
+    [Parameter] public EventCallback<Exception> OnError { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    private EditContext context = default!;
+    private ValidationMessageStore messages = default!;
+    private CancellationTokenSource? pending;
+    private bool submitting, disposed;
+    private bool busy => pending is not null || submitting;
+
+    protected override void OnParametersSet()
+    {
+        ArgumentNullException.ThrowIfNull(Model);
+        ArgumentOutOfRangeException.ThrowIfNegative(Debounce);
+        if (ReferenceEquals(Model, context?.Model)) return;
+        Detach();
+        context = new(Model);
+        messages = new(context);
+        context.OnFieldChanged += FieldChanged;
+    }
+
+    private void Detach()
+    {
+        if (context is not null) context.OnFieldChanged -= FieldChanged;
+        CancelValidation();
+        submitting = false;
+    }
+
+    private void CancelValidation()
+    {
+        var previous = pending;
+        pending = null;
+        previous?.Cancel();
+    }
+
+    private void ClearMessages()
+    {
+        messages.Clear();
+        context.NotifyValidationStateChanged();
+    }
+
+    private void FieldChanged(object? sender, FieldChangedEventArgs args)
+    {
+        // An input event may already be in transit when Server disables the fieldset.
+        if (submitting && pending is null) return;
+        CancelValidation();
+        ClearMessages();
+        if (!submitting && ValidateOnChange && ValidateAsync is not null)
+            _ = ValidateChange();
+        else StateHasChanged();
+    }
+
+    private async Task ValidateChange()
+    {
+        try { await CheckAsync(true); }
+        catch (Exception ex) { await DispatchExceptionAsync(ex); }
+    }
+
+    private async Task<bool> CheckAsync(bool delayed)
+    {
+        if (ValidateAsync is not { } validate) return true;
+        using var request = new CancellationTokenSource();
+        pending = request;
+        StateHasChanged();
+        try
+        {
+            if (delayed) await Task.Delay(Debounce, request.Token);
+            var errors = await validate(Model, request.Token);
+            if (pending != request) return false;
+            foreach (var error in errors)
+                messages.Add(error.Field ?? context.Field(""), error.Message);
+            context.NotifyValidationStateChanged();
+            return errors.Count == 0;
+        }
+        catch (Exception) when (request.IsCancellationRequested) { return false; }
+        catch (Exception ex)
+        {
+            messages.Add(context.Field(""), Locale.ValidationFailed);
+            context.NotifyValidationStateChanged();
+            await OnError.InvokeAsync(ex);
+            return false;
+        }
+        finally
+        {
+            if (pending == request)
+            {
+                pending = null;
+                StateHasChanged();
+            }
+        }
+    }
+
+    private async Task Submit(EditContext current)
+    {
+        if (submitting || disposed || current != context) return;
+        CancelValidation();
+        ClearMessages();
+        if (!current.Validate()) return;
+        submitting = true;
+        try
+        {
+            if (await CheckAsync(false) && current == context && !disposed && !current.GetValidationMessages().Any())
+                await OnValidSubmit.InvokeAsync(Model);
+        }
+        finally
+        {
+            if (current == context) submitting = false;
+        }
+    }
+
+    public void Dispose()
+    {
+        disposed = true;
+        Detach();
+    }
+}

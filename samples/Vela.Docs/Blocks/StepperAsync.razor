@@ -1,0 +1,22 @@
+<VStepper Steps="steps" ValidateStep="Check" OnFinish="() => sent = true" FinishText="提交申请">
+    @if (context == 0)
+    {
+        <VField Label="资源配额" Hint="剩余 50 个单位">
+            <VNumberInput @bind-Value="units" />
+        </VField>
+    }
+    else { <p>申请 @units 个单位</p> }
+</VStepper>
+@if (sent) { <p role="status">申请已提交</p> }
+
+@code {
+    private readonly string[] steps = ["填写配额","核对"];
+    private decimal? units = 60;
+    private bool sent;
+    private async Task<string?> Check(int index, CancellationToken token)
+    {
+        sent = false;
+        await Task.Delay(300, token);
+        return units is > 0 and <= 50 ? null : "请输入 0 到 50 之间的正数";
+    }
+}

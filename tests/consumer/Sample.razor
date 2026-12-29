@@ -67,6 +67,11 @@
     private readonly string[] steps = ["Choose"];
 }
 
+<VForm Model="formModel" FormName="package-check">
+    <VField Label="Package title"><VTextInput @bind-Value="formModel.Title" /></VField>
+</VForm>
+<VDataGrid Caption="Windowed packages" VirtualHeight="96" RowHeight="48" FreezeFirstColumn Resizable
+           Columns="columns" Items="numbers" RowKey="n => n.ToString()" />
 <VDataGrid Caption="Packages" Columns="columns" Items="numbers" RowKey="n => n.ToString()" PageSize="2" />
 <VTreeView Label="Files" Items="files" ExpandedKeys="expanded" />
 <VVirtualList Label="Events" Items="numbers" Height="88" ItemSize="44">Window-@context</VVirtualList>
@@ -74,6 +79,8 @@
     <VDateRangePicker @bind-Value="period" />
 </VField>
 @code {
+    private sealed class PackageForm { public string? Title { get; set; } = "Vela package"; }
+    private readonly PackageForm formModel = new();
     private readonly int[] numbers = [11, 12, 13];
     private readonly VGridColumn<int>[] columns = [new("id", "Number", n => n)];
     private readonly VTreeNode[] files = [new("folder", "Docs", [new("file", "Guide.md")])];

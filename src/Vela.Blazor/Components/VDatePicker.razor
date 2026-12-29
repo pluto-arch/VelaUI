@@ -1,9 +1,31 @@
 @inherits VInputBase<DateOnly?>
 
-<input @attributes="AdditionalAttributes" id="@InputId" name="@NameAttributeValue"
-       data-size="@Size" aria-invalid="@Invalid" aria-describedby="@DescribedBy" type="date" class="v-input @CssClass"
-       min="@FormatValueAsString(Min)" max="@FormatValueAsString(Max)" value="@CurrentValueAsString"
-       @onchange="e => CurrentValueAsString = e.Value?.ToString()" />
+@if (RendererInfo.IsInteractive)
+{
+    <PickerField @ref="picker" Kind="date" Label="@Locale.ChooseDate" Locked="@IsReadOnly">
+        <Editor Context="panel">
+            <input autocomplete="off" placeholder="yyyy-MM-dd" @attributes="AdditionalAttributes" id="@InputId" name="@NameAttributeValue"
+                   data-size="@Size" aria-invalid="@Invalid" aria-describedby="@DescribedBy" type="text" class="v-input @CssClass"
+                   role="combobox" aria-haspopup="dialog" aria-expanded="false" aria-controls="@panel"
+                   value="@CurrentValueAsString" @onchange="e => CurrentValueAsString = e.Value?.ToString()" />
+        </Editor>
+        <ChildContent>
+            <VCalendar Value="@CurrentValue" ValueChanged="Select" Min="@Min" Max="@Max" />
+            <div data-part="actions">
+                <VButton Size="VSize.Small" Variant="VVariant.Ghost" OnClick="() => Select(null)">@Locale.Clear</VButton>
+                <VButton Size="VSize.Small" Variant="VVariant.Outline" Disabled="@(Today < Min || Today > Max)"
+                         OnClick="() => Select(Today)">@Locale.Today</VButton>
+            </div>
+        </ChildContent>
+    </PickerField>
+}
+else
+{
+    <input @attributes="AdditionalAttributes" id="@InputId" name="@NameAttributeValue"
+           data-size="@Size" aria-invalid="@Invalid" aria-describedby="@DescribedBy" type="date" class="v-input @CssClass"
+           min="@FormatValueAsString(Min)" max="@FormatValueAsString(Max)" value="@CurrentValueAsString"
+           @onchange="e => CurrentValueAsString = e.Value?.ToString()" />
+}
 @if (Message is not null)
 {
     <span id="@(InputId + "-error")" data-part="error" role="alert">@Message</span>
@@ -13,6 +35,22 @@
     [Parameter] public DateOnly? Min { get; set; }
     [Parameter] public DateOnly? Max { get; set; }
 
+    private PickerField? picker;
+    private static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);
+
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        if (Min > Max) throw new ArgumentException("Min must not exceed Max.");
+    }
+
+    private async Task Select(DateOnly? date)
+    {
+        if (IsReadOnly || date < Min || date > Max) return;
+        CurrentValueAsString = FormatValueAsString(date);
+        await picker!.CloseAsync();
+    }
+
     protected override string? FormatValueAsString(DateOnly? value) =>
         value?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
 
@@ -20,9 +58,9 @@
         [System.Diagnostics.CodeAnalysis.NotNullWhen(false)] out string? validationErrorMessage)
     {
         var valid = DateOnly.TryParseExact(value, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture,
-            System.Globalization.DateTimeStyles.None, out var date);
+            System.Globalization.DateTimeStyles.None, out var date) && !(date < Min || date > Max);
         result = valid ? date : null;
-        validationErrorMessage = valid ? null : "请输入有效日期。";
+        validationErrorMessage = valid ? null : Locale.InvalidDate;
         return valid;
     }
 }

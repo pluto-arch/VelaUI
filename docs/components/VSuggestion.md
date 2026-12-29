@@ -53,7 +53,7 @@
 | --- | --- | --- | --- |
 | `Items` | `IReadOnlyList<VOption>` | 必填 | VOption(Value, Label, Disabled)，Value 唯一非空。 |
 | `OnSelect` | `EventCallback<string>` | 空 | 选择后接收 Value。 |
-| `Label` | `string` | 推荐问题 | 按钮组名称。 |
+| `Label` | `string?` | 跟随语言（推荐问题） | 按钮组名称。 |
 | `Disabled` | `bool` | false | 禁用操作。 |
 | `ItemTemplate` | `RenderFragment<VOption>?` | 空 | 替换按钮文字。 |
 | `Class` | `string?` | 空 | 追加到根元素的类名。其他未匹配的属性透传到根元素。 |

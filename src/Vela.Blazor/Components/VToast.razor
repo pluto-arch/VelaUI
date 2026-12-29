@@ -1,13 +1,14 @@
+@inherits VLocalizedComponent
 @implements IDisposable
 
-<div @attributes="Attributes" class="v-toasts @Class" aria-label="@Label" role="region" data-placement="@Placement">
+<div @attributes="Attributes" class="v-toasts @Class" aria-label="@(Label ?? Locale.Notifications)" role="region" data-placement="@Placement">
     @foreach (var item in messages)
     {
         <div @key="item" class="v-toast v-alert" data-tone="@item.Tone" role="@(item.Tone == VTone.Danger ? "alert" : "status")"
              @onmouseenter="() => Pause(item, true)" @onmouseleave="() => Pause(item, false)"
              @onfocusin="() => Focus(item, true)" @onfocusout="() => Focus(item, false)">
             <span>@item.Text</span>
-            <button type="button" aria-label="@CloseLabel" data-part="close" @onclick="() => Remove(item)">
+            <button type="button" aria-label="@(CloseLabel ?? Locale.DismissNotification)" data-part="close" @onclick="() => Remove(item)">
                 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5">
                     <path d="m4 4 8 8M12 4l-8 8"/>
                 </svg>
@@ -20,8 +21,8 @@
     [Parameter] public VPlacement Placement { get; set; }
     [Parameter] public int Duration { get; set; } = 4000;
     [Parameter] public int MaxVisible { get; set; } = 3;
-    [Parameter] public string Label { get; set; } = "通知";
-    [Parameter] public string CloseLabel { get; set; } = "关闭通知";
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public string? CloseLabel { get; set; }
     [Parameter] public string? Class { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
 

@@ -42,7 +42,7 @@
 | `Title` | `string` | 必填 | 主标题。 |
 | `Description` | `string?` | 空 | 补充说明。 |
 | `Media` | `RenderFragment?` | 空 | 视觉标识或图标。 |
-| `ChildContent` | `RenderFragment` | 空 | 放在开始和结束标签之间的内容。 |
+| `ChildContent` | `RenderFragment?` | 空 | 放在开始和结束标签之间的内容。 |
 | `Class` | `string?` | 空 | 追加到根元素的类名。其他未匹配的属性透传到根元素。 |
 
 ## 渲染与交互

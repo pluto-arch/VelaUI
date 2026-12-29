@@ -59,10 +59,10 @@
 | `OnCreate` | `EventCallback` | 空 | 绑定后显示新建按钮。 |
 | `OnRename` | `EventCallback<VConversationItem>` | 空 | 绑定后显示重命名按钮，保存时接收修改后的副本。 |
 | `Searchable` | `bool` | true | 显示本地搜索框。 |
-| `Label` | `string` | 历史会话 | 导航区名称。 |
-| `SearchLabel` | `string` | 搜索会话 | 搜索框名称。 |
-| `CreateText` | `string` | 新建会话 | 新建按钮文字。 |
-| `EmptyText` | `string` | 暂无匹配会话 | 没有结果时的提示。 |
+| `Label` | `string?` | 跟随语言（历史会话） | 导航区名称。 |
+| `SearchLabel` | `string?` | 跟随语言（搜索会话） | 搜索框名称。 |
+| `CreateText` | `string?` | 跟随语言（新建会话） | 新建按钮文字。 |
+| `EmptyText` | `string?` | 跟随语言（暂无匹配会话） | 没有结果时的提示。 |
 | `Class` | `string?` | 空 | 追加到根元素的类名。其他未匹配的属性透传到根元素。 |
 
 ## 渲染与交互

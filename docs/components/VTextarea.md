@@ -39,7 +39,7 @@
 | --- | --- | --- | --- |
 | `Value` | `string?` | null | 推荐使用 @bind-Value，同时生成回调与字段表达式。 |
 | `ValueChanged` | `EventCallback<string?>` | 空 | 值变更后通知父组件。 |
-| `ValueExpression` | `Expression<Func<string?>>` | 绑定生成 | 关联 EditContext 的字段。手动绑定时必须提供。 |
+| `ValueExpression` | `Expression<Func<string?>>?` | 绑定生成 | 关联 EditContext 的字段。手动绑定时必须提供。 |
 | `DisplayName` | `string?` | 空 | 可读的字段名，供验证或解析错误使用。 |
 | `Size` | `VSize` | Medium | 可选 Small、Medium、Large。 |
 | `AdditionalAttributes` | `属性字典` | 空 | class、disabled、name、aria-* 等传给原生控件。包在 VField 内时由字段提供 id。 |

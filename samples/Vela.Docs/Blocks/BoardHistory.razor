@@ -1,0 +1,23 @@
+<div class="stack">
+    <VKanban Label="工单流转" Lanes="lanes" Items="tickets" OnMove="Move">
+        <CardTemplate Context="ticket">
+            <VBadge Tone="VTone.Accent">@ticket.Id</VBadge>
+            <strong>@ticket.Title</strong>
+        </CardTemplate>
+    </VKanban>
+    <VTimeline Label="变更记录" Items="events" Reverse />
+</div>
+
+@code {
+    private readonly VKanbanLane[] lanes = [new("open","待复核"),new("done","已处理")];
+    private readonly VKanbanCard[] tickets = [new("T-18","open","导入成员"),new("T-21","open","排查异常")];
+    private readonly List<VTimelineEvent> events = [new("0","收到两张工单","初始状态")];
+
+    private void Move(VKanbanMove move)
+    {
+        var i = Array.FindIndex(tickets, c => c.Id == move.CardId);
+        tickets[i] = tickets[i] with { LaneId = move.To };
+        var target = lanes.Single(l => l.Id == move.To);
+        events.Add(new(events.Count.ToString(), $"{move.CardId} → {target.Title}", $"变更 {events.Count}", Tone:VTone.Accent));
+    }
+}

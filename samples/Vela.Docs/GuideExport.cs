@@ -39,19 +39,11 @@ internal static class GuideExport
 
     public static void Write(string destination)
     {
+        DocsLanguage.Validate();
         Directory.CreateDirectory(destination);
-        var components = typeof(VButton).Assembly.GetExportedTypes()
-            .Where(t => t.Name.StartsWith('V') && !t.IsAbstract && typeof(IComponent).IsAssignableFrom(t))
-            .ToDictionary(t => t.Name.Split('`')[0]);
+        ValidateContracts();
         foreach (var guide in Library.All)
         {
-            var component = components[guide.Name];
-            var parameters = component.GetProperties().Where(p => p.GetCustomAttribute<ParameterAttribute>() != null);
-            foreach (var p in parameters.Where(p => p.Name != "Attributes"))
-                if (!guide.Parameters.Any(row => row.Name == p.Name))
-                    throw new InvalidOperationException($"Undocumented parameter: {guide.Name}.{p.Name}");
-            components.Remove(guide.Name);
-
             var md = new StringBuilder();
             md.AppendLine("<!-- Generated from Vela.Docs/Library*.cs and Blocks. -->");
             md.AppendLine($"# {guide.Name} · {guide.Title}").AppendLine();
@@ -72,8 +64,67 @@ internal static class GuideExport
             md.AppendLine().AppendLine("## 渲染与交互").AppendLine().AppendLine(guide.Rendering).AppendLine().AppendLine(guide.Usage);
             File.WriteAllText(Path.Combine(destination, guide.Name + ".md"), md.ToString().ReplaceLineEndings("\n"));
         }
-        if (components.Count > 0)
-            throw new InvalidOperationException($"Missing guides: {string.Join(", ", components.Keys)}");
         Console.WriteLine($"Exported {Library.All.Length} guides, {Library.All.Sum(g => g.Examples.Length)} examples.");
     }
+
+    internal static void ValidateContracts()
+    {
+        var components = typeof(VButton).Assembly.GetExportedTypes()
+            .Where(t => t.Name.StartsWith('V') && !t.IsAbstract && typeof(IComponent).IsAssignableFrom(t))
+            .ToDictionary(t => t.Name.Split('`')[0]);
+        var problems = new List<string>();
+        var nullability = new NullabilityInfoContext();
+        foreach (var guide in Library.All)
+        {
+            if (!components.Remove(guide.Name, out var component))
+            {
+                problems.Add($"Unknown or duplicate component: {guide.Name}");
+                continue;
+            }
+            var rows = guide.Parameters.ToDictionary(p => p.Name);
+            var defaults = component.ContainsGenericParameters ? null : Activator.CreateInstance(component);
+            foreach (var property in component.GetProperties())
+            {
+                if (property.GetCustomAttribute<ParameterAttribute>() is not { } attribute) continue;
+                if (attribute.CaptureUnmatchedValues && property.Name == "Attributes") continue;
+                var id = $"{guide.Name}.{property.Name}";
+                if (!rows.Remove(property.Name, out var row))
+                {
+                    problems.Add($"Undocumented: {id}");
+                    continue;
+                }
+                if (attribute.CaptureUnmatchedValues) continue;
+                var type = property.PropertyType;
+                var expected = TypeName(nullability.Create(property));
+                if (expected != row.Type.Replace(" ", ""))
+                    problems.Add($"{id}: expected {expected}, documented {row.Type}");
+                if (defaults is not null && (type.IsEnum || type == typeof(bool) || type == typeof(int)) &&
+                    row.Default != "必填" && !string.Equals(property.GetValue(defaults)?.ToString(), row.Default, StringComparison.OrdinalIgnoreCase))
+                    problems.Add($"{id}: default {property.GetValue(defaults)}, documented {row.Default}");
+            }
+            foreach (var row in rows.Values)
+                if (row.Type != "HTML 属性" && !(row.Type == "泛型参数" && component.GetGenericArguments().Any(t => t.Name == row.Name)))
+                    problems.Add($"Unknown parameter: {guide.Name}.{row.Name}");
+        }
+        problems.AddRange(components.Keys.Select(k => $"Missing guide: {k}"));
+        if (problems.Count > 0) throw new InvalidOperationException(string.Join(Environment.NewLine, problems));
+    }
+
+    private static string TypeName(NullabilityInfo info)
+    {
+        var type = info.Type;
+        var suffix = !type.IsValueType && !type.IsGenericParameter && info.ReadState == NullabilityState.Nullable ? "?" : "";
+        if (info.ElementType is not null) return TypeName(info.ElementType) + "[]" + suffix;
+        if (Nullable.GetUnderlyingType(type) is { } value) return Alias(value) + "?";
+        if (type.IsGenericType)
+            return type.Name.Split('`')[0] + "<" + string.Join(",", info.GenericTypeArguments.Select(TypeName)) + ">" + suffix;
+        return Alias(type) + suffix;
+    }
+
+    private static string Alias(Type type) => type.Name switch
+    {
+        "String" => "string", "Boolean" => "bool", "Int32" => "int", "Int64" => "long",
+        "Double" => "double", "Single" => "float", "Decimal" => "decimal", "Object" => "object",
+        _ => type.Name
+    };
 }

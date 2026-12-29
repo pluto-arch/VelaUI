@@ -1,0 +1,26 @@
+<VFileManager Items="files" @bind-FolderId="folder" @bind-SelectedIds="selected">
+    <Toolbar Context="parent">
+        <VButton Size="VSize.Small" OnClick="() => Add(parent)">新建文档</VButton>
+    </Toolbar>
+    <Actions Context="entry">
+        @if (!entry.IsFolder)
+        {
+            <VButton Variant="VVariant.Ghost" Size="VSize.Small" aria-label="@($"归档 {entry.Name}")"
+                     OnClick="() => Archive(entry)">归档</VButton>
+        }
+    </Actions>
+</VFileManager>
+<p>已选 @selected.Length 项</p>
+
+@code {
+    private readonly List<VFileEntry> files = [new("team","共享目录",IsFolder:true),new("draft","草稿.md")];
+    private string? folder;
+    private string[] selected = [];
+    private int serial;
+    private void Add(string? parent) => files.Add(new(Guid.NewGuid().ToString(), $"文档 {++serial}.md", parent));
+    private void Archive(VFileEntry entry)
+    {
+        files.Remove(entry);
+        selected = selected.Where(id => id != entry.Id).ToArray();
+    }
+}

@@ -15,9 +15,9 @@ public static partial class Library
                 "静态 SSR 可显示历史。跟随滚动、快捷键与状态更新需要交互模式。",
                 "按时间顺序渲染消息，使用稳定的 @key。VMessageScroller 只在接近末尾时跟随，离开末尾后可点击回到最新。宿主管理历史、模型请求与取消，Status 仅播报阶段变化。示例使用两份固定回答，不发送网络请求。接入后端时为每轮请求保留独立的取消令牌。",
                 [
-                    new("Label", "string", "对话记录", "对话及滚动区的可访问名称。"),
+                    new("Label", "string?", "跟随语言（对话记录）", "对话及滚动区的可访问名称。"),
                     new("MaxHeight", "int", "420", "历史区最大高度，单位为像素，最小 80。"),
-                    new("JumpText", "string", "回到最新", "滚动至最新消息的按钮文字。"),
+                    new("JumpText", "string?", "跟随语言（回到最新）", "滚动至最新消息的按钮文字。"),
                     new("Header", "RenderFragment?", "空", "不随历史滚动的标题和操作。"),
                     Content, new("Empty", "bool", "false", "显式进入空状态。未提供正文时也显示空状态。"),
                     new("EmptyContent", "RenderFragment?", "空", "欢迎语和推荐提问。"),
@@ -36,10 +36,10 @@ public static partial class Library
                     new("Busy", "bool", "false", "将发送按钮切换成停止按钮。"),
                     new("Disabled", "bool", "false", "禁用输入和内置操作，自定义工具自行控制。"),
                     new("MaxLength", "int?", "空", "原生 maxlength 上限，按 UTF-16 单元计算。"),
-                    new("Label", "string", "消息", "文本域的可访问名称。"),
-                    new("Placeholder", "string", "输入消息…", "空草稿提示。"),
-                    new("SendLabel", "string", "发送", "发送按钮名称。"),
-                    new("StopLabel", "string", "停止生成", "停止按钮名称。"),
+                    new("Label", "string?", "跟随语言（消息）", "文本域的可访问名称。"),
+                    new("Placeholder", "string?", "跟随语言（输入消息…）", "空草稿提示。"),
+                    new("SendLabel", "string?", "跟随语言（发送）", "发送按钮名称。"),
+                    new("StopLabel", "string?", "跟随语言（停止生成）", "停止按钮名称。"),
                     new("Attachments", "RenderFragment?", "空", "文本域上方的附件预览，文件处理由宿主负责。"),
                     new("Tools", "RenderFragment?", "空", "发送按钮旁的自定义操作。"), Class
                 ],
@@ -48,7 +48,7 @@ public static partial class Library
             new("VThinking", "思考状态", group, "显示任务进度、用时以及可展开的公开摘要。", Native,
                 "聚焦标题后按 Enter 或空格展开。用宿主提供的任务事件和计时结果更新状态。仅展示可公开的进展信息，避免包含模型内部推理、凭据或隐私内容。",
                 [
-                    new("Title", "string", "思考", "摘要标题。"), state with { Default = "Running" },
+                    new("Title", "string?", "跟随语言（思考）", "摘要标题。"), state with { Default = "Running" },
                     new("Duration", "TimeSpan?", "空", "已用时间，显示到十分之一秒。"),
                     open, OpenChanged, Content, Class
                 ],
@@ -79,7 +79,7 @@ public static partial class Library
                 "按传入顺序编号。聚焦摘要按 Enter 或空格展开，Tab 访问链接。无用户信息的绝对 HTTP 或 HTTPS 地址在新标签打开，其他地址仅显示标题。由宿主验证来源与答案的对应关系。",
                 [
                     new("Items", "IReadOnlyList<VSource>", "必填", "每条为 VSource(Title, Url, Description)，摘要可省略。"),
-                    new("Title", "string", "参考来源", "摘要标题，自动追加数量。"), open, OpenChanged,
+                    new("Title", "string?", "跟随语言（参考来源）", "摘要标题，自动追加数量。"), open, OpenChanged,
                     new("EmptyContent", "RenderFragment?", "空", "没有来源时默认不渲染。"), Class
                 ],
                 new("文档引用", typeof(SourcesBasic), "展开来源查看标题、域名和摘要。"),
@@ -93,7 +93,7 @@ public static partial class Library
                     new("Stream", "IAsyncEnumerable<string>?", "空", "非空时按片段追加，优先于 Text 和 Streaming。"),
                     new("OnCompleted", "EventCallback<string>", "空", "当前流自然结束时接收全文。"),
                     new("OnError", "EventCallback<Exception>", "空", "接收流异常，取消或替换不会触发。"),
-                    new("ErrorText", "string", "回答中断，请重试。", "中断时展示给用户的提示。"), Class
+                    new("ErrorText", "string?", "跟随语言（回答中断，请重试。）", "中断时展示给用户的提示。"), Class
                 ],
                 new("逐段更新", typeof(StreamBasic), "追加三个片段，确认结束时隐藏光标。"),
                 new("异步数据流", typeof(StreamRemote), "生成途中可重新生成或清空。模拟中断后可重试。"))

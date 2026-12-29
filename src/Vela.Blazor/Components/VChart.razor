@@ -1,29 +1,241 @@
-<figure @attributes="Attributes" class="v-chart @Class">
+@inherits VLocalizedComponent
+@using System.Globalization
+
+<figure @attributes="Attributes" class="v-chart @Class" data-kind="@Kind">
     <figcaption>@Title</figcaption>
-    @{ var scale = Max ?? Items.Select(p => p.Value).DefaultIfEmpty().Max(); }
-    @foreach (var point in Items)
+    @if (Items.Count == 0)
     {
-        var ratio = scale <= 0 ? 0 : Math.Min(point.Value, scale) / scale * 100;
-        <div>
-            <span>@point.Label</span><strong>@point.Value@Unit</strong>
-            <div aria-hidden="true"><div style="width:@(ratio.ToString(System.Globalization.CultureInfo.InvariantCulture))%"></div></div>
-        </div>
+        @EmptyContent
     }
-    @if (Items.Count == 0) { @EmptyContent }
+    else if (Kind == VChartKind.Bar)
+    {
+        @foreach (var point in Items)
+        {
+            <div>
+                <span>@point.Label</span><strong>@point.Value@Unit</strong>
+                <div aria-hidden="true"><div style="width:@(N(Height(point)))%"></div></div>
+            </div>
+        }
+    }
+    else if (Kind == VChartKind.Donut)
+    {
+        var active = hovered ?? pinned;
+        decimal offset = 0;
+        <section data-part="distribution" aria-label="@Title" @onmouseleave="() => hovered = null">
+            <div data-part="ring">
+                <svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke-width="12">
+                    <circle cx="50" cy="50" r="41" stroke="var(--vela-subtle)" />
+                    @for (var i = 0; i < Items.Count; i++)
+                    {
+                        var index = i;
+                        var percent = Share(index);
+                        if (percent > 0)
+                        {
+                            <circle cx="50" cy="50" r="41" transform="rotate(-90 50 50)" pathLength="100"
+                                    stroke="@Ink(index)" stroke-dasharray="@N(percent) 100" stroke-dashoffset="@N(-offset)"
+                                    stroke-width="@(active == index ? 15 : 12)" opacity="@(active is null || active == index ? "1" : ".48")"
+                                    @onmouseenter="() => hovered = index" @onclick="() => Pin(index)" />
+                        }
+                        offset += percent;
+                    }
+                </svg>
+                <span aria-hidden="true">
+                    @if (active is int at)
+                    {
+                        <small>@Items[at].Label</small><strong>@Percent(at)</strong>
+                    }
+                    else
+                    {
+                        <small>@Locale.ChartTotal</small><strong>@total.ToString("#,0.############################", Locale.Culture)@Unit</strong>
+                    }
+                </span>
+            </div>
+            <div data-part="breakdown">
+                @for (var i = 0; i < Items.Count; i++)
+                {
+                    var index = i;
+                    var point = Items[index];
+                    <button type="button" aria-pressed="@Pressed(index)" data-active="@(index == active ? "true" : null)"
+                            @onmouseenter="() => hovered = index" @onfocus="() => hovered = index" @onblur="() => hovered = null"
+                            @onclick="() => Pin(index)" @onkeydown="e => Clear(e, index)">
+                        <i style="background:@Ink(index)"></i><span>@point.Label</span>
+                        <strong>@Value(point)</strong><small>@Percent(index)</small>
+                    </button>
+                }
+            </div>
+        </section>
+    }
+    else
+    {
+        @if (Comparison is not null || SeriesName is not null)
+        {
+            <section data-part="legend" aria-label="@Title">
+                <span>@Primary</span>
+                @if (Comparison is not null) { <span>@Secondary</span> }
+            </section>
+        }
+        <section data-part="plot" aria-label="@Title">
+            <div data-part="axis" aria-hidden="true">
+                @for (var i = 4; i >= 0; i--)
+                {
+                    <span>@((scale * (i / 4m)).ToString("G4", Locale.Culture))</span>
+                }
+            </div>
+            <div data-part="canvas" dir="ltr" style="--v-count:@Items.Count">
+                <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" fill="none">
+                    @for (var i = 0; i <= 4; i++)
+                    {
+                        <line x1="0" x2="100" y1="@(i * 25)" y2="@(i * 25)" stroke="var(--vela-line)" vector-effect="non-scaling-stroke" />
+                    }
+                    @if (Kind == VChartKind.Area)
+                    {
+                        <defs>
+                            <linearGradient id="@gradient" x1="0" y1="0" x2="0" y2="1">
+                                <stop stop-color="var(--v-series)" stop-opacity=".32" />
+                                <stop offset="1" stop-color="var(--v-series)" stop-opacity=".02" />
+                            </linearGradient>
+                        </defs>
+                        <polygon points="@X(0),100 @Coordinates(Items) @X(Items.Count - 1),100" fill="url(#@gradient)" />
+                    }
+                    @if (Kind == VChartKind.Combo)
+                    {
+                        @for (var i = 0; i < Items.Count; i++)
+                        {
+                            var height = Height(Items[i]);
+                            <rect x="@N((i + .18m) * 100 / Items.Count)" y="@N(100 - height)" rx=".65" ry="1.5"
+                                  width="@N(64m / Items.Count)" height="@N(height)" fill="var(--v-series)" opacity=".78" />
+                        }
+                    }
+                    else
+                    {
+                        <polyline points="@Coordinates(Items)" stroke="var(--v-series)" stroke-width="2.5"
+                                  vector-effect="non-scaling-stroke" stroke-linejoin="round" />
+                    }
+                    @if (Comparison is not null)
+                    {
+                        <polyline points="@Coordinates(Comparison)" stroke="var(--v-compare)" stroke-width="2.25"
+                                  stroke-dasharray="@(Kind == VChartKind.Combo ? null : "5 4")"
+                                  vector-effect="non-scaling-stroke" stroke-linejoin="round" />
+                    }
+                </svg>
+                @for (var i = 0; i < Items.Count; i++)
+                {
+                    var index = i;
+                    var point = Items[index];
+                    var other = Comparison?[index];
+                    <button type="button" aria-label="@Description(index)" aria-pressed="@Pressed(index)"
+                            style="--v-x:@(X(index))%" data-high="@(Height(point) >= 50 ? "true" : null)"
+                            data-dismissed="@(dismissed == index ? "true" : null)"
+                            @onblur="() => dismissed = null" @onmouseleave="() => dismissed = null"
+                            @onclick="() => Pin(index)" @onkeydown="e => Clear(e, index)">
+                        @if (Kind != VChartKind.Combo)
+                        {
+                            <i style="bottom:@(N(Height(point)))%"></i>
+                        }
+                        @if (other is not null)
+                        {
+                            <i style="bottom:@(N(Height(other)))%;background:var(--v-compare)"></i>
+                        }
+                        <span data-part="tip" aria-hidden="true" dir="auto">
+                            <b>@point.Label</b>
+                            <span>@Primary · @Value(point)</span>
+                            @if (other is not null) { <span>@Secondary · @Value(other)</span> }
+                        </span>
+                    </button>
+                }
+                <div data-part="labels" aria-hidden="true">
+                    @for (var i = 0; i < Items.Count; i++)
+                    {
+                        var step = (Items.Count + 6) / 7;
+                        if (i % step == 0) { <span style="left:@(X(i))%;width:@(N(100m * step / Items.Count))%">@Items[i].Label</span> }
+                    }
+                </div>
+                <div data-part="ticks" aria-hidden="true">
+                    @foreach (var i in new[] { 0, Items.Count / 2, Items.Count - 1 }.Distinct())
+                    {
+                        <span style="left:@(X(i))%">@Items[i].Label</span>
+                    }
+                </div>
+            </div>
+        </section>
+        <details data-part="values">
+            <summary>@Locale.ChartData</summary>
+            @for (var i = 0; i < Items.Count; i++) { <div>@Description(i)</div> }
+        </details>
+    }
 </figure>
 
 @code {
     [Parameter, EditorRequired] public string Title { get; set; } = "";
     [Parameter, EditorRequired] public IReadOnlyList<VDataPoint> Items { get; set; } = [];
+    [Parameter] public VChartKind Kind { get; set; }
+    [Parameter] public IReadOnlyList<VDataPoint>? Comparison { get; set; }
+    [Parameter] public string? SeriesName { get; set; }
+    [Parameter] public string? ComparisonName { get; set; }
+    [Parameter] public EventCallback<VDataPoint> OnSelect { get; set; }
     [Parameter] public string? Unit { get; set; }
     [Parameter] public decimal? Max { get; set; }
     [Parameter] public RenderFragment? EmptyContent { get; set; }
     [Parameter] public string? Class { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
 
+    private readonly string gradient = $"v-area-{Guid.NewGuid():N}";
+    private decimal scale, total;
+    private int? pinned, hovered, dismissed;
+    private string? selectedLabel;
+    private string Primary => SeriesName ?? Title;
+    private string Secondary => ComparisonName ?? Locale.ChartComparison;
+    private string Value(VDataPoint p) => p.Value.ToString(Locale.Culture) + Unit;
+    private static string N(decimal value) => value.ToString("0.######", CultureInfo.InvariantCulture);
+    private string X(int index) => N((index + .5m) * 100 / Items.Count);
+    private decimal Height(VDataPoint point) => scale == 0 ? 0 : Math.Min(point.Value, scale) / scale * 100;
+    private decimal Share(int index) => total == 0 ? 0 : Items[index].Value / total * 100;
+    private string Percent(int index) => Share(index).ToString("0.#", Locale.Culture) + "%";
+    private static string Ink(int i) => $"var(--vela-chart-{i % 6 + 1})";
+    private string Coordinates(IReadOnlyList<VDataPoint> data) =>
+        string.Join(" ", data.Select((p, i) => $"{X(i)},{N(100 - Height(p))}"));
+    private string Description(int index) => $"{Items[index].Label} · {Primary} {Value(Items[index])}" +
+        (Comparison is null ? "" : $" · {Secondary} {Value(Comparison[index])}");
+    private string Pressed(int i) => pinned == i ? "true" : "false";
+
+    private Task Pin(int index)
+    {
+        dismissed = pinned == index ? index : null;
+        pinned = pinned == index ? null : index;
+        selectedLabel = pinned.HasValue ? Items[index].Label : null;
+        return pinned.HasValue ? OnSelect.InvokeAsync(Items[index]) : Task.CompletedTask;
+    }
+
+    private void Clear(KeyboardEventArgs e, int index)
+    {
+        if (e.Key == "Escape") { pinned = hovered = null; selectedLabel = null; dismissed = index; }
+    }
+
     protected override void OnParametersSet()
     {
-        if (Max is <= 0 || Items.Any(p => p.Value < 0))
+        if (Max is <= 0 || Items.Any(p => p.Value < 0) || Comparison?.Any(p => p.Value < 0) == true)
             throw new ArgumentException("Chart expects non-negative values and a positive maximum.");
+        if (Kind == VChartKind.Combo && Comparison is null)
+            throw new ArgumentException("A combo chart requires a comparison series.");
+        if (Comparison is not null && (Kind is VChartKind.Bar or VChartKind.Donut ||
+            !Items.Select(p => p.Label).SequenceEqual(Comparison.Select(p => p.Label))))
+            throw new ArgumentException("Use aligned comparison labels with Line, Area or Combo.");
+        if (Kind == VChartKind.Donut && Max.HasValue)
+            throw new ArgumentException("A donut chart uses the sum of the data.");
+        if (pinned is int i && (i >= Items.Count || Items[i].Label != selectedLabel)) pinned = null;
+        if (hovered >= Items.Count) hovered = null;
+        total = Kind == VChartKind.Donut ? Items.Sum(p => p.Value) : 0;
+        var peak = Items.Concat(Comparison ?? []).Select(p => p.Value).DefaultIfEmpty().Max();
+        scale = Max ?? (Kind == VChartKind.Bar ? peak : AxisLimit(peak));
+    }
+
+    // Four equal intervals with a readable step, e.g. a peak of 1410 yields 0, 400, …, 1600.
+    private static decimal AxisLimit(decimal peak)
+    {
+        if (peak == 0) return 1;
+        var step = (decimal)Math.Pow(10, Math.Floor(Math.Log10((double)peak / 4)));
+        if (step == 0 || step > decimal.MaxValue / 40) return peak;
+        var units = Math.Ceiling(peak / step / 4);
+        return 4 * step * units;
     }
 }

@@ -1,0 +1,15 @@
+<VField Label="目标目录">
+    <VTreeSelect Items="folders" Searchable @bind-Value="folder" Placeholder="选择目录" />
+</VField>
+<p>目录键 · @(folder ?? "未选择")</p>
+
+@code {
+    private string? folder;
+    private readonly VTreeNode[] folders = [
+        new("studio", "工作区", [
+            new("design", "设计资源", [new("icons", "图标库"), new("colors", "主题色")]),
+            new("docs", "开发文档", [new("api", "API 参考"), new("guide", "接入指南")])
+        ]),
+        new("archive", "归档", Disabled: true)
+    ];
+}

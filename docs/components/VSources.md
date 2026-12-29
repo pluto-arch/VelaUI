@@ -49,7 +49,7 @@
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `Items` | `IReadOnlyList<VSource>` | 必填 | 每条为 VSource(Title, Url, Description)，摘要可省略。 |
-| `Title` | `string` | 参考来源 | 摘要标题，自动追加数量。 |
+| `Title` | `string?` | 跟随语言（参考来源） | 摘要标题，自动追加数量。 |
 | `Open` | `bool` | false | 原生 details 的初始状态，可用 @bind-Open 交给父级控制。 |
 | `OpenChanged` | `EventCallback<bool>` | 空 | 使用 @bind-Open 时由 Razor 生成，手动处理时需更新父组件的值。 |
 | `EmptyContent` | `RenderFragment?` | 空 | 没有来源时默认不渲染。 |

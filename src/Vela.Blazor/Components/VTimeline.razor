@@ -1,0 +1,25 @@
+@inherits VLocalizedComponent
+
+<ol @attributes="Attributes" class="v-timeline @Class" aria-label="@Label">
+    @foreach (var entry in Reverse ? Items.Reverse() : Items)
+    {
+        <li @key="entry.Id" data-tone="@entry.Tone">
+            <small>@entry.Time</small>
+            <strong>@entry.Title</strong>
+            @if (entry.Description is not null) { <p>@entry.Description</p> }
+            @if (Detail is not null) { @Detail(entry) }
+        </li>
+    }
+    @if (Items.Count == 0) { <li data-part="empty">@Locale.NoData</li> }
+</ol>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyList<VTimelineEvent> Items { get; set; } = [];
+    [Parameter] public bool Reverse { get; set; }
+    [Parameter] public RenderFragment<VTimelineEvent>? Detail { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    protected override void OnParametersSet() => ItemKeys.Validate(Items.Select(i => i.Id));
+}

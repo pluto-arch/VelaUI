@@ -1,0 +1,42 @@
+@inherits VInputBase<decimal?>
+@using System.Globalization
+
+<input @attributes="AdditionalAttributes" type="number" class="v-input @CssClass" data-size="@Size"
+       id="@InputId" name="@NameAttributeValue" aria-invalid="@Invalid" aria-describedby="@DescribedBy"
+       min="@FormatValueAsString(Min)" max="@FormatValueAsString(Max)" step="@(FormatValueAsString(Step) ?? "any")"
+       value="@CurrentValueAsString" @onchange="e => CurrentValueAsString = e.Value?.ToString()" />
+@if (Message is not null)
+{
+    <span id="@(InputId + "-error")" data-part="error" role="alert">@Message</span>
+}
+
+@code {
+    [Parameter] public decimal? Min { get; set; }
+    [Parameter] public decimal? Max { get; set; }
+    [Parameter] public decimal? Step { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        if (Min > Max || Step <= 0) throw new ArgumentException("Invalid range or step.");
+    }
+
+    protected override string? FormatValueAsString(decimal? value) => value?.ToString(CultureInfo.InvariantCulture);
+
+    protected override bool TryParseValueFromString(string? value, out decimal? result,
+        [System.Diagnostics.CodeAnalysis.NotNullWhen(false)] out string? validationErrorMessage)
+    {
+        var valid = decimal.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var number)
+            && !(number < Min || number > Max);
+        if (valid && Step is decimal step)
+        {
+            // Compare residues without overflowing at opposite ends of the decimal range.
+            var a = number % step;
+            var b = (Min ?? 0) % step;
+            valid = a == b || (a > 0 ? a - step : a + step) == b;
+        }
+        result = valid ? number : null;
+        validationErrorMessage = valid ? null : Locale.NumberError;
+        return valid;
+    }
+}

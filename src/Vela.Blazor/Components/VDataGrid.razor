@@ -1,67 +1,144 @@
+@inherits VLocalizedComponent
 @typeparam TItem
 @implements IDisposable
+@implements IAsyncDisposable
+@inject IServiceProvider Services
+@using Microsoft.AspNetCore.Components.Web.Virtualization
 
-<div @attributes="Attributes" class="v-grid @Class">
+<div @ref="root" @attributes="Attributes" class="v-grid @Class"
+     data-sized="@(Sized ? "true" : null)" data-freeze="@(FreezeFirstColumn ? "true" : null)">
     <div data-part="toolbar">
         @if (Searchable)
         {
-            <input type="search" class="v-input" aria-label="@($"{Caption} · {SearchLabel}")" placeholder="@SearchLabel"
+            <input type="search" class="v-input" aria-label="@($"{Caption} · {SearchLabel ?? Locale.SearchRecords}")" placeholder="@(SearchLabel ?? Locale.SearchRecords)"
                    value="@search" @oninput="Filter" />
         }
-        <span role="status">@(loading ? "加载中…" : failed ? "加载失败" : $"共 {total} 条")</span>
+        @if (ColumnPicker)
+        {
+            <VPopover Label="@Locale.Columns">
+                <div class="v-grid-columns">
+                    @foreach (var col in Columns)
+                    {
+                        <label><input type="checkbox" class="v-checkbox" checked="@(!hidden.Contains(col.Key))"
+                                      disabled="@(visible.Count == 1 && visible[0].Key == col.Key)"
+                                      @onchange="() => ToggleColumn(col.Key)" /> @col.Title</label>
+                    }
+                </div>
+            </VPopover>
+        }
+        @if (Exportable)
+        {
+            <VButton Variant="VVariant.Outline" Disabled="@(loading || total == 0)" OnClick="Download">
+                @(Items is null ? Locale.ExportPage : Locale.ExportCsv)
+            </VButton>
+        }
+        <span role="status">@(loading ? Locale.LoadingRecords : failed ? Locale.LoadFailed : Locale.Format(total == 1 ? Locale.Record : Locale.Records, total))</span>
     </div>
-    <VTable TItem="TItem" Caption="@Caption" Items="@rows" RowKey="item => RowKey(item)"
-            Dense="@Dense" ColumnCount="@(Columns.Count + (SelectedKeys is null ? 0 : 1))" aria-busy="@(loading ? "true" : "false")">
+    @if (exportFailed) { <span role="alert">@Locale.ExportFailed</span> }
+    @if (MultiSort && sorts.Count > 0)
+    {
+        <div data-part="priorities" role="group" aria-label="@Locale.Sorting">
+            @foreach (var sort in sorts)
+            {
+                <VBadge>@Columns.Single(c => c.Key == sort.Key).Title · @(sort.Descending ? Locale.Descending : Locale.Ascending)</VBadge>
+            }
+            <VButton Variant="VVariant.Ghost" Size="VSize.Small" OnClick="ResetSort">@Locale.ResetSort</VButton>
+        </div>
+    }
+    <VTable @key="revision" WindowProvider="@Window" TItem="TItem" Caption="@Caption" Items="@rows" RowKey="item => RowKey(item)"
+            Dense="@Dense" ColumnCount="@(visible.Count + (SelectedKeys is null ? 0 : 1) + (EditTemplate is null ? 0 : 1))"
+            VirtualHeight="@VirtualHeight" RowHeight="@RowHeight" style="@TableStyle" aria-busy="@(loading ? "true" : "false")">
         <Header>
             @if (SelectedKeys is not null)
             {
-                <th scope="col">
-                    <input class="v-checkbox" type="checkbox" aria-label="全选本页" disabled="@(loading || rows.Count == 0)"
+                <th scope="col" data-part="selection">
+                    @if (WindowProvider is null)
+                    {
+                        <input class="v-checkbox" type="checkbox" aria-label="@(VirtualHeight.HasValue ? Locale.SelectAllRows : Locale.SelectPage)" disabled="@(loading || rows.Count == 0)"
                            checked="@(rows.Count > 0 && rows.All(IsSelected))" @onchange="e => Select(rows, e)" />
+                    }
+                    else { <span>@Locale.Options</span> }
                 </th>
             }
-            @foreach (var column in Columns)
+            @foreach (var column in visible)
             {
-                <th @key="column.Key" scope="col" aria-sort="@(sortKey == column.Key ? descending ? "descending" : "ascending" : null)">
+                var priority = sorts.FindIndex(s => s.Key == column.Key);
+                <th @key="column.Key" scope="col" style="@(Sized ? $"width:{Width(column)}px" : null)"
+                    data-first="@(column.Key == visible[0].Key ? "true" : null)" aria-sort="@(priority == 0 ? sorts[0].Descending ? "descending" : "ascending" : null)">
                     @if (column.Sortable)
                     {
                         <button type="button" data-part="sort" disabled="@loading" @onclick="() => Sort(column.Key)">
-                            @column.Title <span aria-hidden="true">@(sortKey != column.Key ? "↕" : descending ? "↓" : "↑")</span>
+                            @column.Title <span aria-hidden="true">@(priority < 0 ? "↕" : sorts[priority].Descending ? "↓" : "↑")</span>
+                            @if (MultiSort && priority >= 0) { <small>@(priority + 1)</small> }
                         </button>
                     }
                     else { @column.Title }
+                    @if (Resizable)
+                    {
+                        <input type="range" min="96" max="640" step="1" data-part="resize"
+                               aria-label="@Locale.Format(Locale.ResizeColumn, column.Title)"
+                               value="@Width(column)" @onchange="e => Resize(column, e)" />
+                    }
                 </th>
             }
+            @if (EditTemplate is not null) { <th scope="col" data-part="actions">@Locale.Actions</th> }
         </Header>
         <RowTemplate Context="item">
             @if (SelectedKeys is not null)
             {
-                <td><input class="v-checkbox" type="checkbox" aria-label="@($"选择 {RowKey(item)}")"
+                <td><input class="v-checkbox" type="checkbox" aria-label="@Locale.Format(Locale.SelectRow, RowKey(item))"
                            disabled="@loading" checked="@IsSelected(item)" @onchange="e => Select([item], e)" /></td>
             }
-            @foreach (var column in Columns)
+            @foreach (var column in visible)
             {
                 var value = column.Value(item);
-                <td @key="column.Key">
+                <td @key="column.Key" data-first="@(column.Key == visible[0].Key ? "true" : null)">
                     @if (CellTemplate is null) { @value }
                     else { @CellTemplate(new(item, column, value)) }
+                </td>
+            }
+            @if (EditTemplate is not null)
+            {
+                <td data-part="actions">
+                    <VButton Size="VSize.Small" Variant="VVariant.Outline" Disabled="@loading"
+                             aria-label="@Locale.Format(Locale.EditRow, RowKey(item))" OnClick="() => Edit(item)">@Locale.Edit</VButton>
                 </td>
             }
         </RowTemplate>
         <EmptyContent>
             @if (failed)
             {
-                <VButton Size="VSize.Small" Variant="VVariant.Outline" OnClick="RefreshAsync">重新加载</VButton>
+                <VButton Size="VSize.Small" Variant="VVariant.Outline" OnClick="RefreshAsync">@Locale.Reload</VButton>
             }
-            else if (loading) { <VSpinner Label="加载中" /> }
+            else if (loading) { <VSpinner Label="@Locale.Loading" /> }
             else if (EmptyContent is not null) { @EmptyContent }
-            else { <span>没有匹配的记录</span> }
+            else { <span>@Locale.NoRecords</span> }
         </EmptyContent>
     </VTable>
-    @if (total > PageSize)
+    @if (VirtualHeight is null && total > PageSize)
     {
-        <VPagination Label="@($"{Caption}分页")" Page="page" PageSize="@PageSize" TotalItems="@total"
+        <VPagination Label="@Locale.Format(Locale.PageNavigation, Caption)" Page="page" PageSize="@PageSize" TotalItems="@total"
                      PageChanged="Go" Size="VSize.Small" Disabled="@loading" />
+    }
+    @if (EditTemplate is not null)
+    {
+        <VDialog Open="@(editKey is not null)" OpenChanged="_ => CancelEdit()" Busy="@saving"
+                 Title="@Locale.Format(Locale.EditRow, editKey ?? "")">
+            @if (editKey is not null)
+            {
+                <EditForm Model="@draft" OnValidSubmit="Save" class="v-form" novalidate>
+                    <DataAnnotationsValidator />
+                    <fieldset disabled="@saving">
+                        @EditTemplate(draft)
+                        @if (saveError is not null) { <span role="alert" data-part="error">@saveError</span> }
+                        <div data-part="actions">
+                            <VButton Variant="VVariant.Outline" OnClick="CancelEdit">@Locale.Cancel</VButton>
+                            <VButton Type="VButtonType.Submit" Loading="@saving">@Locale.Save</VButton>
+                        </div>
+                    </fieldset>
+                </EditForm>
+            }
+        </VDialog>
     }
 </div>
 
@@ -71,9 +148,14 @@
     [Parameter, EditorRequired] public Func<TItem, string> RowKey { get; set; } = default!;
     [Parameter] public IReadOnlyList<TItem>? Items { get; set; }
     [Parameter] public Func<VGridQuery, CancellationToken, Task<VGridResult<TItem>>>? ItemsProvider { get; set; }
+    [Parameter] public Func<VGridWindow, CancellationToken, Task<VGridResult<TItem>>>? WindowProvider { get; set; }
+    [Parameter] public bool MultiSort { get; set; }
+    [Parameter] public bool ColumnPicker { get; set; }
+    [Parameter] public bool Exportable { get; set; }
+    [Parameter] public string ExportName { get; set; } = "data.csv";
     [Parameter] public int PageSize { get; set; } = 10;
     [Parameter] public bool Searchable { get; set; } = true;
-    [Parameter] public string SearchLabel { get; set; } = "搜索记录";
+    [Parameter] public string? SearchLabel { get; set; }
     [Parameter] public bool Dense { get; set; }
     [Parameter] public string[]? SelectedKeys { get; set; }
     [Parameter] public EventCallback<string[]> SelectedKeysChanged { get; set; }
@@ -83,39 +165,222 @@
     [Parameter] public string? Class { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
 
+    [Parameter] public bool FreezeFirstColumn { get; set; }
+    [Parameter] public bool Resizable { get; set; }
+    [Parameter] public int? VirtualHeight { get; set; }
+    [Parameter] public int RowHeight { get; set; } = 48;
+    [Parameter] public RenderFragment<TItem>? EditTemplate { get; set; }
+    [Parameter] public Func<TItem, TItem>? CreateDraft { get; set; }
+    [Parameter] public Func<TItem, CancellationToken, Task<string?>>? SaveAsync { get; set; }
+
+    private ElementReference root;
+    private readonly ElementBinding binding = new();
+    private bool attached;
+    private readonly Dictionary<string, int> widths = new();
+    private bool Sized { get; set; }
+    private int Width(VGridColumn<TItem> column) =>
+        Resizable && widths.TryGetValue(column.Key, out var width) ? width : column.Width ?? 160;
+    private string? TableStyle => Sized
+        ? $"--v-grid-width:{visible.Sum(Width) + (SelectedKeys is null ? 0 : 50) + (EditTemplate is null ? 0 : 108)}px"
+        : null;
+
+    private void Resize(VGridColumn<TItem> column, ChangeEventArgs args)
+    {
+        if (int.TryParse(args.Value?.ToString(), out var width))
+            widths[column.Key] = Math.Clamp(width, 96, 640);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!Resizable || attached) return;
+        attached = true;
+        await binding.AttachAsync(Services, root, "grid");
+    }
+
+    private TItem draft = default!;
+    private string? editKey, saveError;
+    private bool saving;
+    private CancellationTokenSource? saveRequest;
+
+    private void Edit(TItem item)
+    {
+        if (saving || loading) return;
+        draft = CreateDraft!(item);
+        if (draft is null || ReferenceEquals(draft, item))
+            throw new InvalidOperationException("CreateDraft must return a separate editable copy.");
+        editKey = RowKey(item);
+        saveError = null;
+    }
+
+    private void CancelEdit()
+    {
+        if (saving) return;
+        editKey = saveError = null;
+        draft = default!;
+    }
+
+    private async Task Save()
+    {
+        if (saving || editKey is null) return;
+        saving = true;
+        saveError = null;
+        using var request = new CancellationTokenSource();
+        saveRequest = request;
+        try
+        {
+            var error = await SaveAsync!(draft, request.Token);
+            if (request.IsCancellationRequested) return;
+            if (error is not null) { saveError = error; return; }
+            editKey = null;
+            draft = default!;
+        }
+        catch (Exception) when (request.IsCancellationRequested) { return; }
+        catch (Exception ex)
+        {
+            saveError = Locale.SaveFailed;
+            await OnError.InvokeAsync(ex);
+            return;
+        }
+        finally
+        {
+            saving = false;
+            saveRequest = null;
+        }
+        await Load();
+    }
+
     private IReadOnlyList<TItem> rows = [];
     private int total, page = 1;
     private string search = "";
-    private string? sortKey;
-    private bool descending, loading, failed;
+    private List<VGridSort> sorts = [];
+    private readonly HashSet<string> hidden = [];
+    private IReadOnlyList<VGridColumn<TItem>> visible = [];
+    private bool loading, failed, exportFailed;
+    private int revision;
+    private int windowRequest;
+    private ItemsProviderDelegate<TItem>? Window => WindowProvider is null ? null : FetchWindow;
     private CancellationTokenSource? pending;
     private Delegate? provider;
     private VGridQuery? lastQuery;
-    private VGridQuery Query => new(page, PageSize, search.Trim(), sortKey, descending);
+    private VGridQuery Query => new(page, PageSize, search.Trim(), sorts.FirstOrDefault()?.Key,
+        sorts.FirstOrDefault()?.Descending ?? false) { Sorts = sorts };
 
     protected override Task OnParametersSetAsync()
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(PageSize, 1);
-        if ((Items is null) == (ItemsProvider is null))
-            throw new InvalidOperationException("Supply either Items or ItemsProvider.");
+        if ((Items is null ? 0 : 1) + (ItemsProvider is null ? 0 : 1) + (WindowProvider is null ? 0 : 1) != 1)
+            throw new InvalidOperationException("Supply exactly one of Items, ItemsProvider or WindowProvider.");
         if (Columns.Count == 0 || Columns.Any(c => string.IsNullOrWhiteSpace(c.Key)) ||
             Columns.Select(c => c.Key).Distinct().Count() != Columns.Count)
             throw new InvalidOperationException("Provide columns with unique, non-empty keys.");
 
-        if (!Searchable) search = "";
-        if (sortKey is not null && !Columns.Any(c => c.Sortable && c.Key == sortKey))
+        if (Columns.Any(c => c.Width is < 96 or > 640))
+            throw new ArgumentOutOfRangeException(nameof(Columns), "Column widths must be 96–640 px.");
+        if (VirtualHeight.HasValue && ItemsProvider is not null)
+            throw new InvalidOperationException("Use paging with ItemsProvider, or WindowProvider for virtual rows.");
+        if (WindowProvider is not null && (VirtualHeight is null || Exportable))
+            throw new InvalidOperationException("WindowProvider requires VirtualHeight and server-side export.");
+        if ((EditTemplate is null) != (CreateDraft is null) || (EditTemplate is null) != (SaveAsync is null))
+            throw new InvalidOperationException("Provide EditTemplate, CreateDraft and SaveAsync together.");
+        if (EditTemplate is null && editKey is not null)
         {
-            sortKey = null;
-            descending = false;
+            saveRequest?.Cancel();
+            editKey = null;
+            draft = default!;
         }
-        if (!Equals(provider, ItemsProvider) || lastQuery?.PageSize != PageSize) page = 1;
-        if (ItemsProvider is not null && Equals(provider, ItemsProvider) && lastQuery == Query)
+        hidden.RemoveWhere(key => !ColumnPicker || Columns.All(c => c.Key != key));
+        UpdateVisible();
+        selected = SelectedKeys?.ToHashSet(StringComparer.Ordinal);
+        if (widths.Count > 0)
+        {
+            foreach (var key in widths.Keys.Where(key => Columns.All(c => c.Key != key)).ToArray())
+                widths.Remove(key);
+        }
+        if (!Searchable) search = "";
+        if (sorts.Any(s => !visible.Any(c => c.Sortable && c.Key == s.Key)) || !MultiSort && sorts.Count > 1)
+            sorts = sorts.Where(s => visible.Any(c => c.Sortable && c.Key == s.Key)).Take(MultiSort ? sorts.Count : 1).ToList();
+        Delegate? source = (Delegate?)ItemsProvider ?? WindowProvider;
+        if (!Equals(provider, source) || lastQuery?.PageSize != PageSize) page = 1;
+        if (source is not null && Equals(provider, source) && lastQuery == Query)
             return Task.CompletedTask;
-        provider = ItemsProvider;
+        provider = source;
         return Load();
     }
 
-    private bool IsSelected(TItem item) => SelectedKeys?.Contains(RowKey(item)) == true;
+    private void UpdateVisible()
+    {
+        if (hidden.Count == Columns.Count) hidden.Clear();
+        visible = hidden.Count == 0 ? Columns : Columns.Where(c => !hidden.Contains(c.Key)).ToArray();
+        Sized = Resizable || visible.Any(c => c.Width.HasValue);
+    }
+
+    private Task ToggleColumn(string key)
+    {
+        if (!hidden.Remove(key) && visible.Count > 1) hidden.Add(key);
+        UpdateVisible();
+        if (!sorts.Any(s => hidden.Contains(s.Key))) return Task.CompletedTask;
+        sorts = sorts.Where(s => !hidden.Contains(s.Key)).ToList();
+        return Go(1);
+    }
+
+    private async Task Download()
+    {
+        if (!Exportable || loading || WindowProvider is not null) return;
+        exportFailed = false;
+        try
+        {
+            var csv = VGridCsv.Write(visible, Items is null ? rows : LocalQuery(Items));
+            var js = (IJSRuntime)Services.GetService(typeof(IJSRuntime))!;
+            await using var module = await js.InvokeAsync<IJSObjectReference>("import", "./_content/Vela.Blazor/interactions.js");
+            await module.InvokeVoidAsync("downloadCsv", ExportName, csv);
+        }
+        catch (JSDisconnectedException) { }
+        catch (Exception ex)
+        {
+            exportFailed = true;
+            await OnError.InvokeAsync(ex);
+        }
+    }
+
+    private async ValueTask<ItemsProviderResult<TItem>> FetchWindow(ItemsProviderRequest request)
+    {
+        var id = ++windowRequest;
+        var token = request.CancellationToken;
+        try
+        {
+            var batch = await WindowProvider!(new(request.StartIndex, request.Count, search.Trim(), sorts), token);
+            token.ThrowIfCancellationRequested();
+            if (id != windowRequest) throw new OperationCanceledException(token);
+            ArgumentOutOfRangeException.ThrowIfNegative(batch.TotalCount);
+            if (batch.Items.Count > request.Count || batch.Items.Count > Math.Max(0, batch.TotalCount - request.StartIndex))
+                throw new InvalidOperationException("Window exceeds requested range.");
+            total = batch.TotalCount;
+            failed = false;
+            return new(batch.Items, total);
+        }
+        catch (Exception) when (token.IsCancellationRequested || id != windowRequest)
+        {
+            return new([], 0);
+        }
+        catch (Exception ex)
+        {
+            failed = true;
+            total = 0;
+            await OnError.InvokeAsync(ex);
+            return new([], 0);
+        }
+        finally
+        {
+            if (id == windowRequest && !token.IsCancellationRequested)
+            {
+                loading = false;
+                StateHasChanged();
+            }
+        }
+    }
+
+    private HashSet<string>? selected;
+    private bool IsSelected(TItem item) => selected?.Contains(RowKey(item)) == true;
 
     private Task Select(IEnumerable<TItem> items, ChangeEventArgs e)
     {
@@ -134,8 +399,17 @@
 
     private Task Sort(string key)
     {
-        descending = sortKey == key && !descending;
-        sortKey = key;
+        var index = sorts.FindIndex(s => s.Key == key);
+        if (!MultiSort) sorts = [new(key, index == 0 && !sorts[0].Descending)];
+        else if (index < 0) sorts = [..sorts, new(key, false)];
+        else if (sorts[index].Descending) sorts = sorts.Where(s => s.Key != key).ToList();
+        else sorts = sorts.Select(s => s.Key == key ? s with { Descending = true } : s).ToList();
+        return Go(1);
+    }
+
+    private Task ResetSort()
+    {
+        sorts = [];
         return Go(1);
     }
 
@@ -155,27 +429,48 @@
 
     private int LastPage => total == 0 ? 1 : (total - 1) / PageSize + 1;
 
-    private void LoadLocal(IEnumerable<TItem> data)
+    private IEnumerable<TItem> LocalQuery(IEnumerable<TItem> data)
     {
         var term = search.Trim();
         if (term.Length > 0)
             data = data.Where(item => Columns.Any(c => c.Searchable &&
                 c.Value(item)?.ToString()?.Contains(term, StringComparison.CurrentCultureIgnoreCase) == true)).ToArray();
+        IOrderedEnumerable<TItem>? ordered = null;
+        foreach (var sort in sorts)
+        {
+            var value = Columns.Single(c => c.Key == sort.Key).Value;
+            ordered = ordered is null
+                ? sort.Descending ? data.OrderByDescending(value) : data.OrderBy(value)
+                : sort.Descending ? ordered.ThenByDescending(value) : ordered.ThenBy(value);
+        }
+        return ordered ?? data;
+    }
+
+    private void LoadLocal(IReadOnlyList<TItem> items)
+    {
+        var data = LocalQuery(items);
         total = data.Count();
         page = Math.Min(page, LastPage);
-        if (sortKey is not null)
-        {
-            var column = Columns.Single(c => c.Key == sortKey);
-            data = descending ? data.OrderByDescending(column.Value) : data.OrderBy(column.Value);
-        }
-        rows = data.Skip((page - 1) * PageSize).Take(PageSize).ToArray();
+        rows = VirtualHeight.HasValue
+            ? data as IReadOnlyList<TItem> ?? data.ToArray()
+            : data.Skip((page - 1) * PageSize).Take(PageSize).ToArray();
     }
 
     private async Task Load(bool debounce = false)
     {
         pending?.Cancel();
+        windowRequest++;
         lastQuery = Query;
         failed = false;
+        if (WindowProvider is not null)
+        {
+            pending = null;
+            revision++;
+            rows = [];
+            total = 0;
+            loading = RendererInfo.IsInteractive;
+            return;
+        }
         if (Items is not null)
         {
             pending = null;
@@ -224,5 +519,16 @@
         }
     }
 
-    public void Dispose() => pending?.Cancel();
+    public void Dispose()
+    {
+        windowRequest++;
+        pending?.Cancel();
+        saveRequest?.Cancel();
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        Dispose();
+        return binding.DisposeAsync();
+    }
 }

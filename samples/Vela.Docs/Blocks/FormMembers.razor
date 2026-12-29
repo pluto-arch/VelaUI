@@ -1,0 +1,47 @@
+@using System.ComponentModel.DataAnnotations
+
+<VForm TModel="TeamModel" @key="revision" Model="team" ValidateAsync="CheckMembers" OnValidSubmit="Save">
+    @foreach (var member in team.Members)
+    {
+        <div class="stack" @key="member">
+            <VField Label="@($"成员 {team.Members.IndexOf(member) + 1} 邮箱")">
+                <VTextInput type="email" @bind-Value="member.Email" />
+            </VField>
+            @if (team.Members.Count > 1)
+            {
+                <div><VButton Size="VSize.Small" Variant="VVariant.Ghost" OnClick="() => Remove(member)">移除成员</VButton></div>
+            }
+        </div>
+    }
+    <div class="wrap">
+        <VButton Variant="VVariant.Outline" OnClick="Add" Disabled="@(team.Members.Count >= 5)">添加成员</VButton>
+        <VButton Type="VButtonType.Submit">检查名单</VButton>
+    </div>
+</VForm>
+@if (result is not null) { <span role="status">上次通过校验 · @result</span> }
+
+@code {
+    private sealed class Member { public string? Email { get; set; } }
+    private sealed class TeamModel { public List<Member> Members { get; } = [new()]; }
+    private readonly TeamModel team = new();
+    private int revision;
+    private string? result;
+
+    private void Add() { team.Members.Add(new()); revision++; }
+    private void Remove(Member member) { team.Members.Remove(member); revision++; }
+    private void Save(TeamModel model) => result = string.Join("、", model.Members.Select(m => m.Email));
+
+    private static Task<IReadOnlyList<VFormError>> CheckMembers(TeamModel model, CancellationToken token)
+    {
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var errors = new List<VFormError>();
+        foreach (var member in model.Members)
+        {
+            var email = member.Email?.Trim() ?? "";
+            var field = new FieldIdentifier(member, nameof(member.Email));
+            if (!new EmailAddressAttribute().IsValid(email)) errors.Add(new("请填写有效邮箱", field));
+            else if (!seen.Add(email)) errors.Add(new("名单中已有该邮箱", field));
+        }
+        return Task.FromResult<IReadOnlyList<VFormError>>(errors);
+    }
+}

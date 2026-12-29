@@ -1,11 +1,16 @@
-<VAppShell Title="项目中心">
-    <Brand><strong>Northwind</strong></Brand>
-    <Navigation>
-        <VNavigationMenu Vertical Label="文档入口" Items="@pages" Current="components" />
-    </Navigation>
+<VAppShell Title="项目中心" Items="pages" ShowBreadcrumbs Current="workspace/projects">
+    <Brand><strong>Vela Studio</strong></Brand>
+    <CollapsedBrand><strong>V</strong></CollapsedBrand>
     <Actions><VAvatar Name="林夏" Size="VSize.Small" /></Actions>
-    <ChildContent><VCard>欢迎进入项目中心。</VCard></ChildContent>
+    <ChildContent><VCard>点击项目链接进入使用 Router 和 Layout 的工作区。</VCard></ChildContent>
 </VAppShell>
 @code {
-    VLink[] pages = [new("概览", "./"), new("组件", "components"), new("页面模板", "blocks")];
+    VLink[] pages = [
+        new("工作概览", "workspace") { Icon = VNavIcons.Dashboard },
+        new("项目空间") {
+            Icon = VNavIcons.Folder,
+            Children = [new("全部项目", "workspace/projects"), new("团队成员", "workspace/members")]
+        },
+        new("个人设置", "workspace/settings") { Icon = VNavIcons.Settings }
+    ];
 }

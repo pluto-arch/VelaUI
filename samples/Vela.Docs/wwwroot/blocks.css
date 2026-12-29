@@ -1,20 +1,17 @@
 /* Optional page templates. Load after vela.css. */
 .vb-app,.vb-page {
   color-scheme:var(--vela-scheme); color:var(--vela-text); background:var(--vela-background);
-  font:inherit; font-size:var(--vela-font); line-height:1.55; overflow-wrap:anywhere; min-width:0;
+  font:inherit; font-family:var(--vela-family,inherit); font-size:var(--vela-font); line-height:1.55; overflow-wrap:anywhere; min-width:0;
 }
 .vb-app,.vb-page,.vb-app *,.vb-page * { box-sizing:border-box }
 .vb-app { --vela-sidebar-width:202px }
 .vb-brand { font-size:17px; letter-spacing:-.035em }
-.vb-navigation { display:grid; gap:4px }
-.vb-navigation small { font-size:12px; padding:4px 12px 8px; color:var(--vela-muted) }
-.vb-navigation button,.vb-download {
+.vb-download {
   display:flex; align-items:center; gap:10px; padding:10px 12px; color:var(--vela-muted);
   background:none; border:0; font:inherit; font-weight:550; border-radius:var(--vela-radius); cursor:pointer;
 }
-.vb-navigation button:hover,.vb-download:hover { background:var(--vela-subtle); color:var(--vela-text) }
-.vb-navigation button[aria-current] { background:color-mix(in srgb,var(--vela-accent) 10%,var(--vela-background)); color:var(--vela-accent) }
-.vb-navigation button:focus-visible,.vb-download:focus-visible { outline:2px solid var(--vela-accent); outline-offset:2px }
+.vb-download:hover { background:var(--vela-subtle); color:var(--vela-text) }
+.vb-download:focus-visible { outline:2px solid var(--vela-accent); outline-offset:2px }
 .vb-page { display:grid; gap:22px; grid-template-columns:minmax(0,1fr); container:vb-page / inline-size }
 .vb-page h2,.vb-page h3,.vb-page p { margin:0 }
 .vb-page h2 { font-weight:660; font-size:clamp(21px,4cqi,26px); letter-spacing:-.03em }
@@ -66,7 +63,7 @@
 .vb-access > .vb-stack { max-width:370px; margin-inline:auto }
 .vb-access h2 + p { margin-top:-10px }
 .vb-access .vb-row { gap:4px }
-.vb-settings { max-width:760px; margin-inline:auto; padding:clamp(6px,2%,22px); border-radius:var(--vela-radius) }
+.vb-settings { width:100%; max-width:760px; margin-inline:auto; padding:clamp(6px,2%,22px); border-radius:var(--vela-radius) }
 .vb-settings .v-tabs > [role=tablist] { max-width:100%; overflow-x:auto }
 .vb-settings .v-tabs [role=tab] { padding-inline:clamp(8px,2cqi,16px) }
 .vb-settings label.vb-row { cursor:pointer }
@@ -160,3 +157,21 @@
   .vb-agent .v-chat { gap:12px; padding:0 }
 }
 .vb-agent-result:focus-visible { outline:2px solid var(--vela-accent); outline-offset:-2px }
+
+.vb-console .vb-metrics .v-card { display:grid; gap:8px; padding:16px }
+.vb-console .vb-metrics strong { font-size:clamp(18px,3cqi,26px); font-variant-numeric:tabular-nums; letter-spacing:-.035em }
+.vb-console .vb-panels h3 { margin-bottom:16px }
+.vb-console > .v-field { width:min(100%,360px) }
+.vb-console .v-grid { min-width:0 }
+.vb-console .v-kanban { gap:14px }
+.vb-console .v-kanban .v-badge { justify-self:start }
+.vb-console .v-kanban section { padding:14px }
+@container vb-page (max-width:560px) {
+  .vb-console .vb-panels,.vb-console .vb-metrics { grid-template-columns:minmax(0,1fr) }
+  .vb-console .vb-metrics .v-card { display:flex; justify-content:space-between; align-items:center }
+}
+.vb-console .vb-insights { grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) }
+.vb-insights .v-chart { padding:20px; --vela-chart-height:146px }
+@container vb-page (max-width:810px) {
+  .vb-console .vb-insights { grid-template-columns:minmax(0,1fr) }
+}

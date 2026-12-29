@@ -1,22 +1,23 @@
+@inherits VLocalizedComponent
 @implements IAsyncDisposable
 @inject IServiceProvider Services
 
 <div @attributes="Attributes" @ref="root" class="v-prompt @Class" data-busy="@Busy.ToString()">
     @Attachments
-    <textarea rows="2" aria-label="@Label" placeholder="@Placeholder" maxlength="@MaxLength"
-              @bind:get="Draft" @bind:set="SetDraft" @bind:event="oninput" disabled="@Disabled" @onkeydown="KeyDown"></textarea>
+    <textarea rows="2" aria-label="@(Label ?? Locale.Message)" placeholder="@(Placeholder ?? Locale.MessageHint)" maxlength="@MaxLength"
+              @bind:get="draft" @bind:set="SetDraft" @bind:event="oninput" disabled="@Disabled" @onkeydown="KeyDown"></textarea>
     <div data-part="toolbar">
         <div data-part="tools">@Tools</div>
         @if (Busy)
         {
             <button type="button" data-part="stop" disabled="@(Disabled || !OnStop.HasDelegate || stopping)"
-                    aria-label="@StopLabel" title="@StopLabel" @onclick="Stop">
+                    aria-label="@(StopLabel ?? Locale.Stop)" title="@(StopLabel ?? Locale.Stop)" @onclick="Stop">
                 <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="4" y="4" width="10" height="10" rx="2" fill="currentColor"/></svg>
             </button>
         }
         else
         {
-            <button type="button" data-part="send" disabled="@(!CanSend)" aria-label="@SendLabel" title="@SendLabel" @onclick="Send">
+            <button type="button" data-part="send" disabled="@(!CanSend)" aria-label="@(SendLabel ?? Locale.Send)" title="@(SendLabel ?? Locale.Send)" @onclick="Send">
                 <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 15V3m-5 5 5-5 5 5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" fill="none"/></svg>
             </button>
         }
@@ -31,10 +32,10 @@
     [Parameter] public bool Busy { get; set; }
     [Parameter] public bool Disabled { get; set; }
     [Parameter] public int? MaxLength { get; set; }
-    [Parameter] public string Label { get; set; } = "消息";
-    [Parameter] public string Placeholder { get; set; } = "输入消息…";
-    [Parameter] public string SendLabel { get; set; } = "发送";
-    [Parameter] public string StopLabel { get; set; } = "停止生成";
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public string? Placeholder { get; set; }
+    [Parameter] public string? SendLabel { get; set; }
+    [Parameter] public string? StopLabel { get; set; }
     [Parameter] public RenderFragment? Attachments { get; set; }
     [Parameter] public RenderFragment? Tools { get; set; }
     [Parameter] public string? Class { get; set; }
@@ -44,11 +45,17 @@
     private readonly ElementBinding binding = new();
     private bool sending, stopping;
     private string? draft;
-    private string? Draft => ValueChanged.HasDelegate ? Value : draft;
     private bool CanSend => !Disabled && !Busy && !sending && OnSend.HasDelegate &&
-        !string.IsNullOrWhiteSpace(Draft) && (MaxLength is null || Draft.Length <= MaxLength);
+        !string.IsNullOrWhiteSpace(draft) && (MaxLength is null || draft.Length <= MaxLength);
 
     protected override void OnInitialized() => draft = Value;
+    protected override void OnParametersSet()
+    {
+        // Keep the latest input during the render queued before the parent echoes Value.
+        // Echoing the old parameter here can overwrite later keystrokes on Server.
+        if (ValueChanged.HasDelegate) draft = Value;
+    }
+
     protected override Task OnAfterRenderAsync(bool firstRender) =>
         firstRender ? binding.AttachAsync(Services, root, "prompt") : Task.CompletedTask;
     public ValueTask DisposeAsync() => binding.DisposeAsync();
@@ -68,7 +75,7 @@
     private async Task Send()
     {
         if (!CanSend) return;
-        var text = Draft!;
+        var text = draft!;
         sending = true;
         try
         {

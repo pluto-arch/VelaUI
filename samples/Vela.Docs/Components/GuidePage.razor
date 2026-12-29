@@ -2,17 +2,18 @@
 @inject IJSRuntime JS
 
 <div class="guide">
-    <aside class="directory" aria-label="组件目录">
-        <input type="search" class="v-input" aria-label="筛选组件目录" placeholder="筛选组件…" @bind="filter" @bind:event="oninput"/>
-        <nav aria-label="组件列表">
-        @if (!Filtered.Any()) { <p role="status">没有匹配的组件</p> }
+    <aside class="directory" aria-label="@L("组件目录", "Component directory")">
+        <input type="search" class="v-input" aria-label="@L("筛选组件目录", "Filter component directory")" placeholder="@L("筛选组件…", "Filter components…")" @bind="filter" @bind:event="oninput"/>
+        <nav aria-label="@L("组件列表", "Component list")">
+        @if (!Filtered.Any()) { <p role="status">@L("没有匹配的组件", "No matching components")</p> }
         @foreach (var group in Filtered.GroupBy(x => x.Group))
         {
             <strong>@group.Key</strong>
             @foreach (var item in group)
             {
-                <a href="@item.Url" aria-current="@(item == Current ? "page" : null)">
-                    <span>@item.Name</span><small>@item.Title</small>
+                <a href="@item.Url" title="@item.Title" aria-current="@(item == Current ? "page" : null)">
+                    <span>@item.Name</span>
+                    @if (!IsEnglish) { <small>@item.Title</small> }
                 </a>
             }
         }
@@ -20,9 +21,9 @@
     </aside>
     <article>
         <div class="guide-bar">
-            <div class="crumb"><Icon Name="grid" Size="15"/> 组件 <span>/</span> @Current.Group</div>
-            <select class="v-select jump" aria-label="组件目录" value="@Current.Name" @onchange="Change">
-                @foreach (var item in Library.All)
+            <div class="crumb"><Icon Name="grid" Size="15"/> @L("组件", "Components") <span>/</span> @Current.Group</div>
+            <select class="v-select jump" aria-label="@L("组件目录", "Component directory")" value="@Current.Name" @onchange="Change">
+                @foreach (var item in DocsLanguage.Guides)
                 {
                     <option value="@item.Name">@item.Name · @item.Title</option>
                 }
@@ -30,7 +31,12 @@
             @ChildContent
         </div>
         <h1>@Current.Name <span>@Current.Title</span></h1>
-        <p class="intro">@Current.Intro</p>
+        <p class="intro">@Current.Intro
+            @if (Current.Name is "VAppShell" or "VNavigationMenu" or "VBreadcrumb" or "VSidebar")
+            {
+                <a class="route-demo-link" href="workspace/projects">@L("体验 Router 与 Layout 联动 ↗", "Explore Router and Layout integration ↗")</a>
+            }
+        </p>
         @foreach (var demo in Current.Examples)
         {
             <section class="lesson" id="@demo.Type.Name" @key="demo">
@@ -39,23 +45,42 @@
                     <a class="text-link" href="@($"playground?name={Current.Name}&example={demo.Type.Name}")"><Icon Name="play" Size="14"/>Playground</a>
                 </div>
                 <p>@demo.Hint</p>
-                <div class="workbench">
+                <div class="workbench" data-compact="@(compact.Contains(demo.Type) ? "true" : null)">
+                    <div class="bench-tools">
+                        <button class="plain-tool" aria-label="@L($"窄屏预览 · {demo.Title}", $"Narrow preview · {demo.Title}")" aria-pressed="@(compact.Contains(demo.Type) ? "true" : "false")"
+                                @onclick="() => Toggle(demo.Type)"><Icon Name="device" Size="15"/>@L("窄屏", "Narrow")</button>
+                        <a href="@($"{Current.Url}#{demo.Type.Name}")" aria-label="@L($"定位示例 · {demo.Title}", $"Link to example · {demo.Title}")"><Icon Name="anchor" Size="15"/></a>
+                    </div>
                     <div class="live">
                         <div class="sample">
                             <DynamicComponent Type="demo.Type" />
                         </div>
                     </div>
                     <details>
-                        <summary><Icon Name="code" /><span>@demo.File</span><b>查看源码</b><i>收起源码</i></summary>
+                        <summary><Icon Name="code" /><span>@demo.File</span><b>@L("查看源码", "View source")</b><i>@L("收起源码", "Hide source")</i></summary>
                         <Code Text="@demo.Source"/>
                     </details>
                 </div>
             </section>
         }
+        @if (Current.Name == "VAppShell")
+        {
+            <section id="layout">
+                <h2>@L("与 Blazor Router 集成", "Blazor Router integration")</h2>
+                <p>@L("在 Routes 中指定默认布局，把路由数据传给布局。布局将页面正文放入 ChildContent，菜单和面包屑共用 pages。项目详情名来自示例模型 Project，接入时换成应用自己的数据。", "Set a default layout in Routes and pass it the route data. Render the page body in ChildContent. Navigation and breadcrumbs share pages. Replace the sample Project model with your own data for detail names.")</p>
+                <p>@L("本站的 Home 同时对应多个文档栏目，因此仅在文档分支按路径设置 key。工作区保留同一个布局实例，切换页面时侧栏状态会保留。", "Home handles several sections. Only documentation routes use a path-based key. Workspace routes share a layout instance so sidebar state survives navigation.")</p>
+                <details class="layout-source"><summary>@L("路由入口 · Routes.razor", "Router entry · Routes.razor")</summary>
+                    <Code Text="@(Library.Resource("Routes.razor"))" />
+                </details>
+                <details class="layout-source"><summary>@L("工作区布局 · WorkspaceLayout.razor", "Workspace layout · WorkspaceLayout.razor")</summary>
+                    <Code Text="@DocsLanguage.LayoutSource" />
+                </details>
+            </section>
+        }
         <section id="api">
-            <h2>参数与事件</h2>
+            <h2>@L("参数与事件", "Parameters and events")</h2>
             <table class="props">
-                <thead><tr><th>参数</th><th>类型</th><th>默认值</th><th>说明</th></tr></thead>
+                <thead><tr><th>@L("参数", "Parameter")</th><th>@L("类型", "Type")</th><th>@L("默认值", "Default")</th><th>@L("说明", "Description")</th></tr></thead>
                 <tbody>
                     @foreach (var parameter in Current.Parameters)
                     {
@@ -70,40 +95,47 @@
             </table>
         </section>
         <section id="usage">
-            <h2>渲染与交互</h2>
+            <h2>@L("渲染与交互", "Rendering and interaction")</h2>
             <p>@Current.Rendering</p>
             <p>@Current.Usage</p>
         </section>
         <section id="imports">
-            <h2>使用示例前</h2>
-            <p>先按 <button type="button" class="launch" @onclick="Start">快速开始</button> 引入组件包与 vela.css。把以下命名空间加入 _Imports.razor。示例中的网格与间距类来自可选的布局样式。</p>
+            <h2>@L("使用示例前", "Before using examples")</h2>
+            <p>@L("先按", "Follow") <button type="button" class="launch" @onclick="Start">@L("快速开始", "Get started")</button> @L("引入组件包与 vela.css。把以下命名空间加入 _Imports.razor。示例中的网格与间距类来自可选的布局样式。", "to install the package and vela.css. Add these namespaces to _Imports.razor. Optional layout styles provide grid and spacing utilities.")</p>
             <Code Text="@Imports"/>
-            <details class="layout-source"><summary>布局样式 · examples.css</summary><Code Text="@Library.Layout" Language="CSS"/></details>
+            <details class="layout-source"><summary>@L("布局样式 · examples.css", "Layout styles · examples.css")</summary><Code Text="@Library.Layout" Language="CSS"/></details>
         </section>
         <div class="neighbors">
             @if (Index > 0)
             {
-                <a href="@Library.All[Index - 1].Url"><Icon Name="back"/> @Library.All[Index - 1].Name</a>
+                <a href="@DocsLanguage.Guides[Index - 1].Url"><Icon Name="back"/> @DocsLanguage.Guides[Index - 1].Name</a>
             }
-            @if (Index < Library.All.Length - 1)
+            @if (Index < DocsLanguage.Guides.Length - 1)
             {
-                <a href="@Library.All[Index + 1].Url">@Library.All[Index + 1].Name <Icon Name="arrow"/></a>
+                <a href="@DocsLanguage.Guides[Index + 1].Url">@DocsLanguage.Guides[Index + 1].Name <Icon Name="arrow"/></a>
             }
         </div>
     </article>
-    <aside class="toc" aria-label="本页内容">
-        <strong>本页内容</strong>
+    <aside class="toc" aria-label="@L("本页内容", "On this page")">
+        <strong>@L("本页内容", "On this page")</strong>
         @foreach (var demo in Current.Examples)
         {
             <a href="@($"{Current.Url}#{demo.Type.Name}")">@demo.Title</a>
         }
-        <a href="@(Current.Url + "#api")">参数与事件</a>
-        <a href="@(Current.Url + "#usage")">渲染与交互</a>
-        <a href="@(Current.Url + "#imports")">使用示例前</a>
+        @if (Current.Name == "VAppShell") { <a href="@(Current.Url + "#layout")">@L("路由集成", "Router integration")</a> }
+        <a href="@(Current.Url + "#api")">@L("参数与事件", "Parameters and events")</a>
+        <a href="@(Current.Url + "#usage")">@L("渲染与交互", "Rendering and interaction")</a>
+        <a href="@(Current.Url + "#imports")">@L("使用示例前", "Before using examples")</a>
     </aside>
 </div>
 
 @code {
+    private readonly HashSet<Type> compact = [];
+    private void Toggle(Type type)
+    {
+        if (!compact.Add(type)) compact.Remove(type);
+    }
+
     [Parameter, EditorRequired] public Guide Current { get; set; } = default!;
     [Parameter] public EventCallback Start { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
@@ -113,11 +145,16 @@
     }
 
     private string filter = "";
-    private IEnumerable<Guide> Filtered => Library.All.Where(g =>
-        SearchDialog.Normalize($"{g.Name} {g.Title} {g.Group} {g.Aliases}").Contains(SearchDialog.Normalize(filter)));
-    private int Index => Array.IndexOf(Library.All, Current);
+    private IEnumerable<Guide> Filtered => string.IsNullOrWhiteSpace(filter) ? DocsLanguage.Guides :
+        DocsLanguage.Guides.Where((g, i) =>
+        {
+            var other = DocsLanguage.OtherGuides[i];
+            return SearchDialog.Normalize($"{g.Name} {g.Title} {g.Group} {DocsLanguage.SearchAliases(g)} {other.Title} {other.Group}")
+                .Contains(SearchDialog.Normalize(filter));
+        });
+    private int Index => Array.IndexOf(DocsLanguage.Guides, Current);
     private void Change(ChangeEventArgs args) =>
-        Navigation.NavigateTo(Library.All.Single(x => x.Name == args.Value?.ToString()).Url);
+        Navigation.NavigateTo(DocsLanguage.Guides.Single(x => x.Name == args.Value?.ToString()).Url);
     internal const string Imports = """
         @using Vela.Blazor
         @using Microsoft.AspNetCore.Components.Forms

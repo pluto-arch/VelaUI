@@ -51,8 +51,8 @@
 | `Index` | `int?` | 空 | 从零开始的索引。 |
 | `IndexChanged` | `EventCallback<int?>` | 空 | 配合 @bind-Index 使用。 |
 | `Loop` | `bool` | false | 首尾循环。 |
-| `PreviousLabel` | `string` | 上一项 | 后退按钮名称。 |
-| `NextLabel` | `string` | 下一项 | 前进按钮名称。 |
+| `PreviousLabel` | `string?` | 跟随语言（上一项） | 后退按钮名称。 |
+| `NextLabel` | `string?` | 跟随语言（下一项） | 前进按钮名称。 |
 | `Class` | `string?` | 空 | 追加到根元素的类名。其他未匹配的属性透传到根元素。 |
 
 ## 渲染与交互

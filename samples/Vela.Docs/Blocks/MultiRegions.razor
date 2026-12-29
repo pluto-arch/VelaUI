@@ -1,0 +1,10 @@
+<VField Label="服务区域" Hint="最多选择两个区域">
+    <VMultiSelect Options="regions" MaxSelected="2" @bind-Value="selected" />
+</VField>
+<p>已选区域 · @selected.Length</p>
+@code {
+    private string[] selected = ["cn"];
+    private readonly VOption[] regions = [
+        new("cn","华东"), new("hk","香港"), new("sg","新加坡"), new("jp","东京", true)
+    ];
+}

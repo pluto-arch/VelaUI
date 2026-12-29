@@ -1,0 +1,5 @@
+@page "/workspace/settings"
+<PageTitle>@L("个人设置 · Vela Studio", "Personal settings · Vela Studio")</PageTitle>
+<h1 tabindex="-1">@L("账户与外观", "Account and appearance")</h1>
+<p>@L("管理你的工作区偏好。演示更改只在当前页面生效。", "Manage workspace preferences. Changes apply only to this demo.")</p>
+@if (IsEnglish) { <Vela.Docs.EnglishBlocks.SettingsBlock HideHeading /> } else { <SettingsBlock HideHeading /> }

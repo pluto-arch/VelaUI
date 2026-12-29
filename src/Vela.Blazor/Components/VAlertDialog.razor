@@ -1,9 +1,10 @@
+@inherits VLocalizedComponent
 <VDialog @attributes="Attributes" Class="@($"v-confirm {Class}")" role="alertdialog" aria-describedby="@id"
-         Title="@Title" Open="@Open" OpenChanged="@OpenChanged" Busy="@(Busy || pending)" CloseLabel="@CloseLabel">
+         Title="@Title" Open="@Open" OpenChanged="@OpenChanged" Busy="@(Busy || pending)" CloseLabel="@(CloseLabel ?? Locale.Close)">
     <div id="@id">@Description</div>
     <div data-part="actions">
-        <VButton Variant="VVariant.Outline" autofocus Disabled="@(Busy || pending)" OnClick="() => OpenChanged.InvokeAsync(false)">@CancelText</VButton>
-        <VButton Variant="@(Danger ? VVariant.Danger : VVariant.Primary)" Loading="@(Busy || pending)" OnClick="Confirm">@ConfirmText</VButton>
+        <VButton Variant="VVariant.Outline" autofocus Disabled="@(Busy || pending)" OnClick="() => OpenChanged.InvokeAsync(false)">@(CancelText ?? Locale.Cancel)</VButton>
+        <VButton Variant="@(Danger ? VVariant.Danger : VVariant.Primary)" Loading="@(Busy || pending)" OnClick="Confirm">@(ConfirmText ?? Locale.Confirm)</VButton>
     </div>
 </VDialog>
 
@@ -12,10 +13,10 @@
     [Parameter] public bool Open { get; set; }
     [Parameter] public EventCallback<bool> OpenChanged { get; set; }
     [Parameter] public bool Busy { get; set; }
-    [Parameter] public string CloseLabel { get; set; } = "关闭";
+    [Parameter] public string? CloseLabel { get; set; }
     [Parameter, EditorRequired] public string Description { get; set; } = "";
-    [Parameter] public string ConfirmText { get; set; } = "确认";
-    [Parameter] public string CancelText { get; set; } = "取消";
+    [Parameter] public string? ConfirmText { get; set; }
+    [Parameter] public string? CancelText { get; set; }
     [Parameter] public bool Danger { get; set; }
     [Parameter] public EventCallback OnConfirm { get; set; }
     [Parameter] public string? Class { get; set; }

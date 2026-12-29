@@ -1,0 +1,5 @@
+<VField Label="每月预算" Hint="0 到 5000，每次增加 0.5">
+    <VNumberInput Min="0" Max="5000" Step="0.5m" @bind-Value="amount" />
+</VField>
+<p>全年预算 · @(amount is null ? "未设置" : (amount.Value * 12).ToString("F2"))</p>
+@code { private decimal? amount = 125.5m; }

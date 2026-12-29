@@ -1,3 +1,4 @@
+@inherits VLocalizedComponent
 <div @attributes="Attributes" class="v-artifact @Class">
     <div data-part="header"><strong>@Title</strong>@Actions</div>
     <VTabs Label="@Title" Items="views" Value="@View" ValueChanged="@ViewChanged">
@@ -27,5 +28,5 @@
     [Parameter] public string? Class { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
 
-    private static readonly VTab[] views = [new("preview", "预览"), new("source", "源码")];
+    private VTab[] views => [new("preview", Locale.Preview), new("source", Locale.Source)];
 }

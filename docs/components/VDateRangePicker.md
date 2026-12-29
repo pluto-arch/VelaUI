@@ -1,7 +1,7 @@
 <!-- Generated from Vela.Docs/Library*.cs and Blocks. -->
 # VDateRangePicker · 日期范围
 
-在同一张月历上选取一段日期，支持跨月、反向选择和同一天。
+在字段下方的月历中选取一段日期，支持跨月、反向选择和同一天。
 
 [本地交互预览](http://127.0.0.1:5168/components?name=VDateRangePicker) · [组件对照表](../shadcn-coverage.md)
 
@@ -15,7 +15,7 @@
 
 ## 闰年与跨月选择
 
-打开统计周期，选取 2 月 29 日和 3 月 2 日，应用后查看包含首尾的天数。 [查看 RangeBasic.razor](../../samples/Vela.Docs/Blocks/RangeBasic.razor)
+点击统计周期，先选 2 月 29 日，再点顶部月份切换到 3 月并选 2 日。点击“应用”查看总天数，或点击面板外部放弃选择。 [查看 RangeBasic.razor](../../samples/Vela.Docs/Blocks/RangeBasic.razor)
 
 ```razor
 <VField Label="统计周期" Hint="@(period is null ? "未选择" : $"共 {period.Days} 天，含首尾两天")">
@@ -132,12 +132,12 @@
 | --- | --- | --- | --- |
 | `Value` | `VDateRange?` | null | 推荐使用 @bind-Value，同时生成回调与字段表达式。 |
 | `ValueChanged` | `EventCallback<VDateRange?>` | 空 | 值变更后通知父组件。 |
-| `ValueExpression` | `Expression<Func<VDateRange?>>` | 绑定生成 | 关联 EditContext 的字段。手动绑定时必须提供。 |
+| `ValueExpression` | `Expression<Func<VDateRange?>>?` | 绑定生成 | 关联 EditContext 的字段。手动绑定时必须提供。 |
 | `DisplayName` | `string?` | 空 | 可读的字段名，供验证或解析错误使用。 |
 | `Size` | `VSize` | Medium | 可选 Small、Medium、Large。 |
 | `AdditionalAttributes` | `属性字典` | 空 | class、aria-* 等传给触发按钮。包在 VField 内时由字段提供 id。 |
-| `Title` | `string` | 日期范围 | 月历名称和默认对话框标题，VField 的标签优先作为标题。 |
-| `Placeholder` | `string` | 选择日期范围 | 未选择时的按钮文字。 |
+| `Title` | `string?` | 跟随语言（日期范围） | 月历与下拉面板的可访问名称。面板优先使用 VField 的标签。 |
+| `Placeholder` | `string?` | 跟随语言（选择日期范围） | 未选择时的按钮文字。 |
 | `Min` | `DateOnly?` | 空 | 最早可选日期。 |
 | `Max` | `DateOnly?` | 空 | 最晚可选日期，不能早于 Min。 |
 | `Disabled` | `bool` | false | 禁止打开和修改。 |
@@ -145,6 +145,6 @@
 
 ## 渲染与交互
 
-继承 InputBase<VDateRange?>，支持交互式 EditForm。使用 VDialog 管理焦点。静态 SSR 只显示当前值，原生提交场景可使用两个 VDatePicker。
+继承 InputBase<VDateRange?>，支持交互式 EditForm。与 VDatePicker 共用主题下拉面板，下方空间不足时可向上展开。静态 SSR 只显示当前值，原生提交场景可使用两个 VDatePicker。
 
-先选一端，再翻月或用方向键移动，按 Enter 或空格确定另一端。点击应用才会回写，取消和 Esc 保留原值，清空会立即写入 null。VDateRange(start, end) 自动按时间排序，Start、End 都包含在内，Days 计算自然日数，Contains(date) 判断日期是否在范围内。Min 和 Max 限制面板选择，宿主仍需校验外部传入的日期。
+点击字段或按向下键打开面板。先选一端，点击年份后选月，或直接点击月份跳转。切换年月时保留已选的第一端。点击日期或按 Enter、空格确定另一端。点击“应用”才会回写。“取消”、点击面板外部或在月历按 Esc 都会保留原值。在年份或月份面板按 Esc 会先返回月历。“清空”立即写入 null。VDateRange(start, end) 自动按时间排序，Start、End 都包含在内，Days 计算自然日数，Contains(date) 判断日期是否在范围内。Min 和 Max 限制面板选择，宿主仍需校验外部传入的日期。

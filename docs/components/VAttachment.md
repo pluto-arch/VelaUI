@@ -45,7 +45,7 @@ else
 | `Info` | `string?` | 空 | 文件大小、类型或状态。 |
 | `Href` | `string?` | 空 | 可选文件地址。 |
 | `OnRemove` | `EventCallback` | 空 | 提供回调后显示移除按钮。 |
-| `RemoveLabel` | `string` | 移除 | 移除操作的可访问名称前缀。 |
+| `RemoveLabel` | `string?` | 跟随语言（移除） | 移除操作的可访问名称前缀。 |
 | `Class` | `string?` | 空 | 追加到根元素的类名。其他未匹配的属性透传到根元素。 |
 
 ## 渲染与交互

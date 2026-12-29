@@ -1,7 +1,7 @@
 <!-- Generated from Vela.Docs/Library*.cs and Blocks. -->
 # VDatePicker · 日期选择
 
-使用浏览器的日期面板编辑不含时间的日历日期。
+使用跟随主题的日历选择日期，也可以直接输入。
 
 [本地交互预览](http://127.0.0.1:5168/components?name=VDatePicker) · [组件对照表](../shadcn-coverage.md)
 
@@ -15,7 +15,7 @@
 
 ## 截止日期
 
-选取日期或清空输入。 [查看 DatePickerBasic.razor](../../samples/Vela.Docs/Blocks/DatePickerBasic.razor)
+切换强调色或深色主题再打开日历，试试今天和清空。 [查看 DatePickerBasic.razor](../../samples/Vela.Docs/Blocks/DatePickerBasic.razor)
 
 ```razor
 <VField Label="截止日期" Hint="@(due?.ToString("yyyy-MM-dd") ?? "尚未安排")">
@@ -44,7 +44,7 @@
 | --- | --- | --- | --- |
 | `Value` | `DateOnly?` | null | 推荐使用 @bind-Value，同时生成回调与字段表达式。 |
 | `ValueChanged` | `EventCallback<DateOnly?>` | 空 | 值变更后通知父组件。 |
-| `ValueExpression` | `Expression<Func<DateOnly?>>` | 绑定生成 | 关联 EditContext 的字段。手动绑定时必须提供。 |
+| `ValueExpression` | `Expression<Func<DateOnly?>>?` | 绑定生成 | 关联 EditContext 的字段。手动绑定时必须提供。 |
 | `DisplayName` | `string?` | 空 | 可读的字段名，供验证或解析错误使用。 |
 | `Size` | `VSize` | Medium | 可选 Small、Medium、Large。 |
 | `AdditionalAttributes` | `属性字典` | 空 | class、disabled、name、aria-* 等传给原生控件。包在 VField 内时由字段提供 id。 |
@@ -55,4 +55,4 @@
 
 静态 SSR 可使用原生表单提交，由宿主提供 FormName 和表单映射。即时回写与客户端校验需要交互模式。
 
-显示格式跟随浏览器区域设置。表单提交使用 yyyy-MM-dd，空值映射为 null。Min 与 Max 是原生约束，业务层仍应校验。需要常驻月历可使用 VCalendar。
+交互模式下点击输入框、日历图标或按向下键打开 VCalendar。点击年份后依次选月、选日，也可点击月份直接跳转。选定日期前输入框保持原值。方向键移动，Enter 选取日期。Esc 从年份或月份面板返回月历，再按一次关闭。手动输入 yyyy-MM-dd，失焦时回写。清空得到 null。Min 和 Max 同时约束输入、日期按钮和今天操作。今天使用当前渲染环境的本地日期。静态 SSR 保留原生 date 输入框，样式由浏览器决定。

@@ -1,0 +1,17 @@
+<div class="stack">
+    <label class="between">最新在前<VSwitch @bind-Value="reverse" /></label>
+    <VTimeline Items="events" Label="部署历史" Reverse="@reverse">
+        <Detail Context="item">
+            @if (item.Id == "check") { <VDisclosure Summary="查看测试结果">全部 36 项通过</VDisclosure> }
+        </Detail>
+    </VTimeline>
+</div>
+
+@code {
+    private bool reverse;
+    private readonly VTimelineEvent[] events = [
+        new("build","开始构建","09:10","版本 2.4.0"),
+        new("check","集成测试","09:13",Tone:VTone.Success),
+        new("deploy","等待上线","09:18","等待负责人确认",VTone.Warning)
+    ];
+}

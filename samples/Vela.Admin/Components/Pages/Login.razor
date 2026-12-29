@@ -1,0 +1,34 @@
+@page "/login"
+@layout PublicLayout
+<PageTitle>登录 · Vela Admin</PageTitle>
+
+<main class="login">
+    <div class="cover">
+        <div class="brand"><Sail />Vela Admin</div>
+        <svg viewBox="0 0 600 560" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+            @for (var i = 0; i < 42; i++)
+            {
+                <path d="@($"M-40 {280+i*6} C180 {710-i*9} 330 {-120+i*11} 680 {160+i*10}")" />
+            }
+        </svg>
+        <small>Vela for Blazor</small>
+    </div>
+    <section>
+        <div>
+            <div class="brand"><Sail />Vela Admin</div>
+            <h1 tabindex="-1">登录管理后台</h1>
+            <p>选择一个演示身份，进入独立的示例工作区。</p>
+            <form method="post" action="account/demo">
+                <AntiforgeryToken />
+                <input type="hidden" name="returnUrl" value="@ReturnUrl" />
+                <VButton Type="VButtonType.Submit" name="profile" value="admin" Size="VSize.Large">以管理员身份进入</VButton>
+                <VButton Type="VButtonType.Submit" name="profile" value="viewer" Variant="VVariant.Outline" Size="VSize.Large">以只读访客身份进入</VButton>
+            </form>
+            <small>仅供演示，请勿填写真实个人信息。退出后数据重置。</small>
+        </div>
+    </section>
+</main>
+
+@code {
+    [SupplyParameterFromQuery(Name = "ReturnUrl")] public string? ReturnUrl { get; set; }
+}

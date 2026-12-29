@@ -24,21 +24,32 @@
 }
 ```
 
-## 自定义分隔符
+## 详情页与分隔符
 
-使用较短的两级路径。 [查看 BreadcrumbCustom.razor](../../samples/Vela.Docs/Blocks/BreadcrumbCustom.razor)
+模拟打开项目 1，点击全部项目可返回列表。 [查看 BreadcrumbCustom.razor](../../samples/Vela.Docs/Blocks/BreadcrumbCustom.razor)
 
 ```razor
-<VBreadcrumb Label="设计文档路径" Items="@path" Separator="›" />
-@code { VLink[] path = [new("设计系统", "design"), new("导航", "")]; }
+@using Microsoft.AspNetCore.Components.Routing
+
+<VBreadcrumb Routes="pages" Current="workspace/projects/1" CurrentLabel="Atlas" Separator="›" />
+@code {
+    VLink[] pages = [
+        new("项目空间") {
+            Children = [new("全部项目", "workspace/projects") { Match = NavLinkMatch.Prefix }]
+        }
+    ];
+}
 ```
 
 ## 参数与事件
 
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `Items` | `IReadOnlyList<VLink>` | 必填 | VLink(Label, Href) 列表，使用受信任的地址。 |
-| `Label` | `string` | 面包屑 | 导航名称。 |
+| `Items` | `IReadOnlyList<VLink>` | [] | 按顺序显示完整路径，最后一项标为当前页。 |
+| `Routes` | `IReadOnlyList<VLink>?` | 空 | 用导航树自动生成路径，优先于 Items。 |
+| `Current` | `string?` | 当前地址 | 覆盖 Routes 的匹配地址。 |
+| `CurrentLabel` | `string?` | 空 | 追加详情名，前面的可导航项保留链接。 |
+| `Label` | `string?` | 跟随语言（面包屑） | 导航名称。 |
 | `Separator` | `string` | / | 路径分隔符。 |
 | `Class` | `string?` | 空 | 追加到根元素的类名。其他未匹配的属性透传到根元素。 |
 
@@ -46,4 +57,4 @@
 
 支持静态 SSR。示例中的 C# 回调与即时状态更新需要交互模式。
 
-末项为当前页面，仅显示文本并标记 aria-current。传入从根到当前页的完整路径。
+静态路径指定 Items。路由模式传入与菜单相同的 Routes，省略 Current 自动跟随地址。无地址的父组显示为文本。详情页使用 NavLinkMatch.Prefix 匹配列表，再通过 CurrentLabel 追加路由参数对应的业务名称。

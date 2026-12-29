@@ -1,0 +1,38 @@
+@inherits LayoutComponentBase
+
+<VAppShell Title="Vela Studio" Items="pages" ShowBreadcrumbs CurrentLabel="@ProjectName"
+           @bind-Collapsed="compact" Class="route-shell">
+    <Brand><a class="route-brand" href="workspace" aria-label="Vela Studio">@(Logo)Vela Studio</a></Brand>
+    <CollapsedBrand><a class="route-brand" href="workspace" aria-label="Vela Studio">@Logo</a></CollapsedBrand>
+    <Actions>
+        <LanguageSwitch />
+        <a class="route-demo-link" href="components?name=VAppShell">@L("返回文档", "Back to docs")</a>
+    </Actions>
+    <Footer><div class="vb-inline"><VAvatar Name="@L("林夏", "Lin Xia")" Size="VSize.Small" />@L("林夏", "Lin Xia")</div></Footer>
+    <CollapsedFooter><VAvatar Name="@L("林夏", "Lin Xia")" Size="VSize.Small" /></CollapsedFooter>
+    <ChildContent><main class="route-page">@Body</main></ChildContent>
+</VAppShell>
+
+@code {
+    private static RenderFragment Logo => @<svg width="25" height="25" viewBox="0 0 36 36" aria-hidden="true">
+        <path d="M1 26 22 1 15 25Z" fill="currentColor"/>
+        <path d="M18 25 25 5 34 22Z" fill="var(--vela-accent)"/>
+        <path d="M1 29Q21 30 35 25Q23 34 9 34Z" fill="currentColor"/>
+    </svg>;
+    [CascadingParameter] private RouteData Route { get; set; } = default!;
+    private bool? compact;
+    private string? ProjectName => Route.RouteValues.TryGetValue("Id", out var id) && id is int key
+        ? Project.Find(key)?.Name ?? L("项目不存在", "Project not found") : null;
+
+    private readonly VLink[] pages = [
+        new(L("工作概览", "Overview"), "workspace") { Icon = VNavIcons.Dashboard },
+        new(L("项目空间", "Projects")) {
+            Icon = VNavIcons.Folder, Expanded = true,
+            Children = [
+                new(L("全部项目", "All projects"), "workspace/projects") { Icon = VNavIcons.Document, Match = NavLinkMatch.Prefix },
+                new(L("团队成员", "Team members"), "workspace/members") { Icon = VNavIcons.Users }
+            ]
+        },
+        new(L("个人设置", "Personal settings"), "workspace/settings") { Icon = VNavIcons.Settings }
+    ];
+}

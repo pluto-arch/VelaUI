@@ -1,0 +1,1073 @@
+可见范围	Visibility
+默认分组	Default group
+操作权限	Permissions
+应用权限	Apply permissions
+请选择范围	Select a scope
+请选择分组	Select a group
+至少选择一项权限	Choose at least one permission
+全部团队	All teams
+平台组	Platform
+数据组	Data
+查看	View
+编辑	Edit
+已应用	Applied
+项权限	permissions
+可以离线使用吗？	Can I use it offline?
+样式和交互脚本随组件包分发。	Styles and scripts ship with the component package.
+如何覆盖主题色？	How do I override the accent color?
+在工作区容器上设置	Set this on the workspace container:
+能使用静态	Can I use static
+吗？	?
+手风琴由浏览器原生处理。	The browser handles accordion behavior natively.
+发货	Shipping
+两个工作日内发出。	Ships within two business days.
+退换	Returns
+保留包装和订单号。	Keep the packaging and order number.
+成员管理	Members
+工作区	Workspace
+组织与权限	Organization and permissions
+新增成员	Add member
+成员总数	Total members
+启用中	Active
+已选择	Selected
+批量启用	Enable selected
+批量停用	Disable selected
+工作区成员	Workspace members
+搜索成员或部门	Search members or departments
+成员邮箱	Member email
+所属部门	Department
+分配角色	Assign roles
+添加至工作区	Add to workspace
+请填写邮箱	Enter an email
+邮箱格式错误	Invalid email
+请选择部门	Choose a department
+请选择角色	Choose a role
+产品	Product
+产品中心	Product team
+设计	Design
+研发	Engineering
+运营	Operations
+审核	Review
+邮箱	Email
+部门	Department
+角色	Role
+状态	Status
+启用	Enable
+停用	Disable
+该成员已存在	This member already exists
+已添加	Added
+已	Updated
+名成员	members
+调度台	Scheduler
+运行队列	Run queue
+人工审批	Approvals
+操作记录	Activity
+添加分析任务	Add analysis task
+任务队列	Task queue
+等待审批	Pending approval
+待审操作	Pending actions
+发布审批	Release approval
+没有待审操作	No pending actions
+待执行	Queued
+执行中	Running
+已结束	Finished
+发布报告	Publish report
+需人工确认	Requires approval
+核对用量	Verify usage
+摘要生成	Generate summary
+允许发布报告	Allow report publication
+仅更新本地任务状态	Local task state only
+创建调度队列	Create queue
+初始状态	Initial state
+操作	Action
+分析任务	Analysis task
+已批准	Approved
+已拒绝	Rejected
+林夏	Lin Xia
+工作区对话	Workspace chat
+今天想完成什么？	What would you like to do?
+选择一项建议，或在下方输入任务。	Choose a suggestion or enter a task below.
+我	You
+查看成果	View result
+已停止生成	Generation stopped
+生成失败，请重新提交。	Generation failed. Please try again.
+任务描述	Task description
+描述任务，或附加一份文档…	Describe a task or attach a document…
+附加文本	Attach text
+成果区	Artifacts
+下载草稿	Download draft
+本周完成任务	Tasks completed this week
+周一至周五分别完成	Monday through Friday:
+项任务	tasks
+执行步骤	Steps
+成果预览	Artifact preview
+生成后可检查	Review the
+源码并导出。	source and export it after generation.
+本地演示	Local demo
+精简	Brief
+详细	Detailed
+已生成	Created a
+草稿，请在成果区检查内容。	draft. Review it in Artifacts.
+整理本周进展，生成一份项目周报。	Summarize this week’s progress in a project report.
+项目周报	Weekly report
+本周完成	Completed
+项任务，比上周多	tasks this week, up by
+项。周报已整理好，可以预览并确认导出。	tasks. Preview the report and approve the export.
+本周进展	This week
+共完成	Completed
+项任务，较上周增长	tasks, an increase of
+交付	Shipped
+个新组件	new components
+编写	Created
+份交互示例	interactive examples
+完成	Done
+项回归检查	regression checks
+下周计划	Next week
+收集首轮反馈，完善移动端体验。	Collect early feedback and refine the mobile experience.
+提取下周待办事项	Extract next week’s tasks
+提取待办	Extract tasks
+整理一份项目周报	Write a weekly project report
+生成周报	Weekly report
+起草一封团队邮件	Draft an email for the team
+起草邮件	Draft email
+会话	Conversation
+今天	Today
+团队会议纪要	Team meeting notes
+新版本发布计划	Release plan
+昨天	Yesterday
+整理本次会议的重点	Summarize the key meeting points
+起草发布邮件	Draft a release email
+新会话	New chat
+附件内容	Attachment content
+草稿	Draft
+正在生成…	Generating…
+生成草稿	Generate draft
+准备下载文件	Prepare download
+批准后显示下载链接，仅保留在当前页面。	Approval reveals a download link on this page only.
+邮件	Email
+团队邮件	Team email
+大家好，本周迭代已完成。请在周三前提交体验反馈。	Hi team, this week’s iteration is complete. Please send feedback by Wednesday.
+待办	Tasks
+下周待办	Next week’s tasks
+汇总用户反馈	Collect feedback
+复测移动端布局	Retest mobile layouts
+整理发布说明	Write release notes
+本周已完成组件开发和示例验证。	Component development and example checks are complete.
+后续安排	Next steps
+周五评审结果，确认下一轮优先级。	Review results on Friday and confirm priorities.
+已读取附件，共	Attachment length:
+个字符。	characters.
+发布预览	Publish preview
+发布预览？	Publish preview?
+团队成员将看到最新内容。	The team will see the latest content.
+发布	Publish
+已发布	Published
+移除草稿	Remove draft
+移除这份草稿？	Remove this draft?
+未保存的修改将丢失。	Unsaved changes will be lost.
+移除	Remove
+草稿已移除	Draft removed
+同步失败	Sync failed
+网络中断，本地更改已保留。	Connection lost. Local changes are safe.
+已重新同步。	Changes synced.
+重试	Retry
+模拟失败	Simulate failure
+保存成功	Saved
+所有更改已同步。	All changes synced.
+存储空间不足	Low storage
+请清理文件后重试。	Free up space and retry.
+用量分析	Usage analytics
+模型调用与费用	Model calls and costs
+统计范围	Period
+模型范围	Models
+未选择时统计全部模型	Leave empty for all models
+全部模型	All models
+总调用次数	Total calls
+费用合计	Total cost
+活跃模型	Active models
+每周调用量	Weekly calls
+次	calls
+各模型调用次数	Calls by model
+用量明细	Usage details
+近两周	Last two weeks
+近四周	Last four weeks
+周次	Week
+模型	Model
+调用次数	Calls
+费用（元	Cost (CNY
+第	Week
+周	wk
+迭代小结	Iteration summary
+个任务。	tasks.
+修复搜索框焦点	Fix search focus
+新增暗色主题	Add dark theme
+构建统计	Build stats
+构建次数	Build count
+图表	Chart
+文本	Text
+主分支	Main branch
+预览分支	Preview branch
+暮色山谷	Valley at dusk
+海上日出	Sunrise at sea
+设计规范	Design guidelines
+重新附加	Reattach
+仅供界面演示，请勿输入真实密码。不会发送邮件或保存凭据。	Demo only. Never enter a real password. No emails are sent or credentials saved.
+进入工作区	Enter workspace
+返回登录	Back to sign in
+显示名称	Display name
+新密码	New password
+密码	Password
+演示密码为	Demo password:
+请输入至少	Enter at least
+位演示字符	sample characters
+验证	Verify
+六位验证码	Six-digit code
+本次演示使用	Demo code:
+注册账户	Register
+忘记密码	Forgot password
+使用验证码登录	Sign in with a code
+创建账户	Create account
+找回密码	Recover password
+设置新密码	Set new password
+验证邮箱	Verify email
+演示完成	Demo complete
+登录工作区	Sign in to workspace
+登录	Sign in
+获取验证码	Get code
+重置密码	Reset password
+继续注册	Continue registration
+请输入有效邮箱	Enter a valid email
+请输入显示名称	Enter a display name
+请输入演示密码	Enter the demo password
+已完成登录演示。	Demo sign-in complete.
+验证码不匹配	Incorrect code
+已完成注册演示。	Demo registration complete.
+已完成验证码登录演示。	Code sign-in complete.
+已完成重置演示，演示密码保持不变。	Reset simulated. Demo password unchanged.
+北岸	North Shore
+海风工作室	Breeze Studio
+文档站预览	Docs preview
+构建成功	Build passed
+进行中	In progress
+已完成	Completed
+待审核	In review
+已失败	Failed
+本周任务	This week’s tasks
+待处理	Pending
+处理中	In progress
+整理反馈	Organize feedback
+表单联调	Form integration
+许言	Xu Yan
+创建项目	Create project
+已锁定	Locked
+工单流转	Ticket workflow
+变更记录	Activity log
+待复核	Needs review
+已处理	Resolved
+导入成员	Import members
+排查异常	Investigate error
+收到两张工单	Received two tickets
+变更	Change
+首页	Home
+组件	Components
+面包屑	Breadcrumb
+项目空间	Projects
+全部项目	All projects
+预览准备好了吗？	Is the preview ready?
+已准备好，可以开始检查。	Yes, you can review it now.
+加入清单	Add to list
+清空	Clear
+缩放控制	Zoom controls
+缩小	Zoom out
+放大	Zoom in
+顺序	Order
+上移	Move up
+下移	Move down
+收藏	Favorite
+默认圆角	Default radius
+主要按钮	Primary
+次要按钮	Secondary
+描边按钮	Outline
+幽灵按钮	Ghost
+删除	Delete
+已禁用	Disabled
+已预览	Previewed
+样式	styles
+已选	Selected
+预约日期	Booking date
+中文	Chinese
+设计系统	Design system
+基础色板、间距和排版规范。	Core colors, spacing and typography.
+项目设置	Project settings
+允许成员编辑	Allow member edits
+封面	Cover
+操作步骤	Steps
+步	steps
+创建	Create
+邀请	Invite
+协作	Collaborate
+配送地区	Delivery area
+区县编号	District ID
+尚未选完	Incomplete
+浙江	Zhejiang
+杭州	Hangzhou
+西湖区	Xihu
+滨江区	Binjiang
+江苏	Jiangsu
+南京	Nanjing
+玄武区	Xuanwu
+服务负载	Service load
+上次查看	Last viewed
+本周访问量	Weekly visits
+直接访问	Direct
+搜索	Search
+推荐	Referral
+订单与目标	Orders and targets
+订单	Orders
+目标	Target
+单	orders
+月	mo
+请求来源	Request sources
+控制台	Console
+自动化	Automation
+其他	Other
+每日构建次数	Daily builds
+本周	This week
+上周	Last week
+周一	Mon
+周二	Tue
+周三	Wed
+周四	Thu
+周五	Fri
+任务完成率	Task completion
+文档	Docs
+开发	Development
+测试	Testing
+组件助手	Component assistant
+助手	Assistant
+新对话	New chat
+想了解哪个组件？	Which component are you exploring?
+如何展示代码？	How do I display code?
+展示代码	Display code
+如何提交消息？	How do I submit a message?
+提交消息	Submit a message
+检索组件文档	Search component docs
+找到	Found
+个示例	examples
+组件参数与事件	Component parameters and events
+向助手提问	Ask the assistant
+试试	Try
+轮	rounds
+用	Use
+展示代码，保留缩进并提供复制按钮。	to show indented code with a copy button.
+接收提问。通过	for questions. Use
+读取原文，生成时设置	to read the original text. During generation set
+再用	and use
+取消请求。	to cancel the request.
+代码	Code
+正在查找示例…	Finding examples…
+正在生成回答…	Generating a response…
+回答已完成	Response complete
+评审记录	Review history
+系统	System
+本轮评审已归档	Review archived
+能用键盘发送消息吗？	Can I send a message with the keyboard?
+按	Press
+发送，	to send and
+换行。	for a new line.
+包含评论	Include comments
+包含附件	Include attachments
+项目标题（必选	Project title (required
+我已阅读并同意使用条款	I agree to the terms of use
+确认	Confirm
+已确认条款。	Terms accepted.
+请先同意使用条款	Accept the terms first
+终端	Terminal
+自动换行	Wrap lines
+示例	Example
+保存	Save
+部署区域	Deployment region
+当前区域代码	Region code
+未选择	None
+搜索部署区域	Search regions
+清除选择	Clear selection
+上海	Shanghai
+北京	Beijing
+广州	Guangzhou
+香港	Hong Kong
+新加坡	Singapore
+负责人	Owner
+按姓名搜索	Search by name
+没有找到这位成员	Member not found
+分配任务	Assign task
+已分配给	Assigned to
+请从列表选择一位成员	Choose a member from the list
+工作区命令	Workspace commands
+上次命令	Last command
+无	None
+新建项目	New project
+归档项目	Archive project
+打开项目	Open project
+打开设置	Open settings
+切换主题	Switch theme
+选择主题	Choose theme
+主题	Theme
+查找主题	Find a theme
+默认	Default
+海洋	Ocean
+石墨	Graphite
+文件操作	File actions
+复制路径	Copy path
+下载	Download
+归档操作	Archive actions
+已归档项目	Archived project
+重命名	Rename
+已查看	Viewed
+当前会话	Current chat
+生成项目周报	Write a project report
+起草邀请邮件	Draft an invitation
+整理迭代计划	Plan the iteration
+每周总结	Weekly summary
+运行概览	Run overview
+工作区内所有自动化任务的运行情况	Automation across the workspace
+统计周期	Reporting period
+导出	Export
+对比前	Compared with the previous
+天	days
+每日运行量	Daily runs
+任务次数	Task count
+最近	Last
+天，单日最低	days, minimum
+次，最高	runs, maximum
+次。明细见下方。	runs. See details below.
+查看每日明细	View daily details
+每日任务	Daily tasks
+日期	Date
+运行	Runs
+失败	Failures
+触发方式	Trigger
+最近动态	Recent activity
+任务运行	Task runs
+成功次数	Successful runs
+失败次数	Failed runs
+定时执行	Scheduled
+手动触发	Manual
+同步组件文档	Sync component docs
+沈川	Shen Chuan
+检查预览环境	Check preview
+等待重试	Waiting for retry
+生成质量报告	Generate quality report
+截止日期	Due date
+尚未安排	Unscheduled
+日至	through
+日	day
+打开对话框	Open dialog
+保存草稿？	Save draft?
+关闭编辑器后，可以在草稿箱中继续编辑。	Continue editing from Drafts after closing the editor.
+取消	Cancel
+保存草稿	Save draft
+草稿已保存（演示	Draft saved (demo
+需要安装	Do I need
+使用组件库只需要	Using the library only requires
+浏览器自动化测试才需要	Only browser automation requires
+怎样启用暗色主题？	How do I enable dark mode?
+在容器上添加	Add this to the container:
+部署详情	Deployment details
+预览环境	Preview environment
+个实例	instances
+最近一次部署成功	Latest deployment succeeded
+收起详情	Hide details
+查看详情	View details
+打开快捷操作	Quick actions
+阅读设置	Reading settings
+紧凑布局	Compact layout
+完成设置	Done
+工作区信息	Workspace info
+团队	Team
+位成员	members
+个项目	projects
+没有匹配的项目	No matching projects
+试试其他关键词，或查看所有项目。	Try other keywords or view all projects.
+清除筛选	Clear filters
+团队项目	Team projects
+暂无成员	No members yet
+邀请同伴加入这个工作区。	Invite someone to join this workspace.
+工作区标识	Workspace ID
+用于项目地址，至少	Used in project URLs. Minimum
+标识太短，请补充字符。	The ID is too short. Add more characters.
+正在预览	Previewing
+设计资料	Design
+使用指南	User guide
+规范	Specification
+标志	Logo
+新建文档	New document
+归档	Archive
+项	items
+共享目录	Shared
+使用	Use
+位小写字母。输入	lowercase letters. Enter
+测试重名。	to test duplicates.
+创建工作区	Create workspace
+已创建工作区	Created workspace
+请输入工作区标识	Enter a workspace ID
+请使用	Use
+位小写字母	lowercase letters
+标识已被使用	This ID is taken
+成员	Members
+移除成员	Remove member
+添加成员	Add member
+检查名单	Check list
+上次通过校验	Last validated
+请填写有效邮箱	Enter a valid email
+名单中已有该邮箱	Duplicate email in this list
+项目概览	Project overview
+搜索项目或负责人	Search projects or owners
+陆遥	Lu Yao
+项目	Project
+任务数	Tasks
+维护项目	Maintain projects
+项目名称	Project name
+名称不能与其他项目重复	Each project needs a unique name
+请输入名称	Enter a name
+编号	ID
+名称	Name
+项目名称重复	Duplicate project name
+发布清单	Release checklist
+平台	Platform
+数据	Data
+任务量	Workload
+项目名	Project name
+搜索任务编号	Search by task ID
+模拟加载失败	Simulate load failure
+任务编号	Task ID
+队列	Queue
+构建	Build
+模拟断线	Simulate disconnect
+发布批次	Release batches
+没有符合条件的批次。	No matching batches.
+清空选择	Clear selection
+批次	Batch
+已就绪	Ready
+检查中	Checking
+远程流水	Remote transactions
+按流水号精确查询	Search by exact transaction ID
+模拟窗口失败	Simulate window failure
+流水号	Transaction ID
+机房	Region
+构建明细	Build details
+查找构建编号	Find build ID
+构建编号	Build ID
+分支	Branch
+目标环境	Target environment
+预发布	Staging
+已通过测试	Tests passed
+用时（秒	Duration (seconds
+维护	Maintenance
+组件与设计系统	Components and design system
+主题文档	Theme docs
+设计变量	Design tokens
+颜色、间距与圆角均可局部覆盖。	Override colors, spacing and corners locally.
+站点域名	Site domain
+保存域名	Save domain
+已保存	Saved
+请输入域名	Enter a domain
+文件名	Filename
+短信验证码	SMS code
+位	digits
+设备配对码	Device pairing code
+下一步	Next
+已准备配对	Ready to pair
+发布动态	Releases
+新版本和迁移说明	New versions and migration notes
+关注	Follow
+管理员	Admin
+切换选项	Change option
+离线模式	Offline mode
+添加按钮	Add a button
+设置	Settings
+控制外观。	controls appearance.
+主操作使用	For primary actions use
+次操作使用	For secondary actions use
+阅读	Read
+原始标签	Raw tags
+无效链接	Invalid link
+和	and
+图片说明	Image description
+只显示文字。	appear as plain text.
+开始整理任务。	Starting task review.
+已连接	Connected
+工作区已切换	Workspace changed
+更多操作	More actions
+项目计划	Project plan
+创建副本	Duplicate
+移动到	Move to
+已创建副本	Copy created
+已归档	Archived
+排序方式	Sort by
+名称升序	Name ascending
+名称降序	Name descending
+编辑器	Editor
+命令	Command
+文件	File
+新建	New
+复制	Copy
+粘贴	Paste
+项目操作	Project actions
+可以关联标签与错误提示。	links labels and error messages.
+有帮助	Helpful
+今天检查哪些页面？	Which pages should we check today?
+先看登录页，再看工作区。	Start with sign-in, then check the workspace.
+已切换到项目文档	Switched to project docs
+怎样显示运行进度？	How do I show progress?
+文档助手	Docs assistant
+表示进度，未知进度时可用	to show progress. For unknown progress use
+已收藏	Saved to favorites
+任务记录	Task history
+完成步骤	Complete step
+追加消息	Append message
+团队会话	Team chat
+最新消息	Latest message
+设计稿已更新。	The design is updated.
+收到，正在核对。	Got it. Reviewing now.
+记得查看深色主题。	Remember to check dark mode.
+快速回答	Quick answers
+长文分析	Long-form analysis
+暂不可用	Unavailable
+图像	Images
+选择写作模型	Choose a writing model
+草稿助手	Draft assistant
+写作	Writing
+审校助手	Review assistant
+校对	Proofreading
+服务区域	Service regions
+最多选择两个区域	Choose up to two regions
+已选区域	Selected regions
+华东	East China
+东京	Tokyo
+文档导航	Docs navigation
+本文目录	On this page
+参数	Parameters
+交互	Interaction
+引用	References
+每月预算	Monthly budget
+到	to
+每次增加	increment
+全年预算	Annual budget
+未设置	Unset
+团队成员	Team members
+姓名	Name
+提交数	Commits
+成员分页	Member pages
+管理	Manage
+搜索结果分页	Search result pages
+页，共	of
+页	pages
+项目详情	Project details
+正常	Healthy
+包含	Includes
+组件与使用示例。当前使用本地预览版。	components and examples. Local preview.
+视图	View
+紧凑	Compact
+舒适	Comfortable
+显示设置	Display settings
+邮件通知	Email notifications
+桌面推送	Desktop alerts
+每周摘要	Weekly digest
+导入文件	Import files
+重新开始	Restart
+继续导入	Continue import
+正在连接…	Connecting…
+正在连接	Connecting
+输入项目名称	Enter project name
+项目模板	Project template
+私有项目	Private project
+私有	Private
+公开	Public
+已模拟创建	Simulated creation of
+请输入项目名称	Enter a project name
+项目管理	Project management
+工作区共有	Workspace total:
+个项目，其中	projects, including
+个正在运行。	active.
+按状态筛选	Filter by status
+项（含其他页	items (across pages
+恢复	Restore
+批量删除	Delete selected
+项目清单	Projects
+搜索项目、编号或负责人	Search by name, ID or owner
+没有匹配的项目。试试其他关键词或新建项目。	No matches. Try another keyword or create a project.
+编辑项目	Edit project
+保存项目	Save project
+个项目？	projects?
+将从演示列表移除	Remove from demo list:
+确认删除	Confirm deletion
+全部	All
+运行中	Running
+项目名称已存在	Project name already exists
+已恢复	Restored
+已删除	Deleted
+撰写消息	Compose message
+换行	new line
+文档提问	Ask about docs
+引用文档	Attach document
+模拟生成中，按	Generating. Press
+停止	Stop
+可以发送消息	Ready to send
+总结这份文档	Summarize this document
+目标平台	Target platform
+补充要求	Additional requirements
+已记录	Recorded
+要构建什么？	What are you building?
+还有其他要求吗？	Any other requirements?
+网站	Website
+移动应用	Mobile app
+需要哪些功能？	Which features do you need?
+项目权限	Project permissions
+角色代码	Role code
+只读	Read only
+同步频率	Sync frequency
+每天	Daily
+每周	Weekly
+关闭	Close
+共	Total
+天，含首尾两天	days, inclusive
+会议室预订	Meeting room booking
+可选	Available
+年	year
+确认预订	Confirm booking
+已预订	Booked
+请先选择预订日期	Choose booking dates first
+近	Last
+报表周期	Report period
+发布记录	Release history
+发布时间	Release date
+所有日期	All dates
+按项目筛选	Filter by project
+部署批次	Deployment batches
+部署日志	Deployment logs
+个批次	batches
+勾选批次查看日志	Select batches to view logs
+节点	Node
+部署完成	Deployment complete
+目录宽度	Directory width
+目录	Directory
+编辑区	Editor
+预览高度	Preview height
+预览	Preview
+输出	Output
+每日额度	Daily quota
+的整数	integer
+执行时间	Run time
+保存计划	Save schedule
+请填写额度	Enter a quota
+请选择时间	Choose a time
+上次保存	Last saved
+版本记录	Version history
+新增工作区	Add workspace
+邀请成员	Invite member
+关联仓库	Connect repository
+开启预览	Enable preview
+发布文档	Publish docs
+文件路径	File path
+默认角色	Default role
+可以修改项目内容。	Can edit projects.
+只能查看项目内容。	Can only view projects.
+查看者	Viewer
+编辑者	Editor
+每页显示	Rows per page
+选择自动时，绑定值为	Automatic binds to
+自动	Automatic
+条	rows
+当前设置	Current setting
+仅项目成员可查看	Project members only
+个人设置	Personal settings
+管理你的工作区偏好。演示更改只在当前页面生效。	Manage workspace preferences. Changes apply only to this demo.
+设置分区	Settings sections
+联系邮箱	Contact email
+个人简介	Bio
+有未保存的修改	Unsaved changes
+撤销	Undo
+保存资料	Save profile
+账户安全	Account security
+新设备登录时验证邮箱	Verify email on new devices
+登录设备	Signed-in devices
+当前设备	Current device
+在线	Online
+上次使用于昨天	Last used yesterday
+移除设备	Remove device
+其他设备已移除（演示	Other device removed (demo
+移除这台设备？	Remove this device?
+此操作仅从演示列表中移除	This only removes the demo entry
+确认移除	Confirm removal
+通知偏好	Notification preferences
+接收邮件通知	Email notifications
+任务失败	Task failures
+已启用	Enabled
+类邮件	email categories
+邮件通知已暂停，保留各项偏好。	Email paused. Preferences retained.
+外观	Appearance
+显示模式	Display mode
+立即切换当前预览的主题，文档站保持原有设置。	Change only this preview. The docs theme stays the same.
+主题预览	Theme preview
+项目列表与对话框使用相同配色。	Project lists and dialogs share a palette.
+可用	Available
+请输入联系邮箱	Enter a contact email
+邮箱格式不正确	Invalid email format
+设计系统与开发工具	Design systems and developer tools
+资料	Profile
+安全	Security
+通知	Notifications
+浅色	Light
+深色	Dark
+跟随系统	System
+资料已保存	Profile saved
+编辑偏好	Edit preferences
+项目中心	Project hub
+点击项目链接进入使用	Open a project to explore the
+的工作区。	workspace.
+工作概览	Overview
+切换分区	Switch section
+个人空间	Personal
+当前分区	Current section
+收件箱	Inbox
+个人计划	Personal plan
+概览	Overview
+切换目录	Toggle directory
+手册	Manual
+小号	Small
+大号	Large
+试试加载状态	Try loading
+工作区就绪	Workspace ready
+已同步文件	Files synced
+模拟加载	Simulate loading
+不透明度	Opacity
+画布缩放	Canvas zoom
+组件参数与渲染	Component API and rendering
+显示本地条目	Show local entry
+项目资料	Project resources
+暂无来源	No sources
+设计记录	Design notes
+仅供参考，无法在线打开	Reference only. Unavailable online.
+正在同步更改…	Syncing changes…
+同步中	Syncing
+加载中	Loading
+导入中	Importing
+提交申请	Submit request
+资源配额	Resource quota
+剩余	Remaining
+个单位	units
+申请	Request
+申请已提交	Request submitted
+填写配额	Enter quota
+核对	Review
+请输入	Enter
+之间的正数	positive number in range
+确认创建	Confirm creation
+项目代号	Project code
+部署环境	Deployment environment
+即将创建	Creating
+已创建	Created
+命名	Name
+环境	Environment
+请填写项目代号	Enter a project code
+读取公开资料	Read public data
+仅在本页模拟保存。	Saving is simulated on this page.
+建立索引	Build index
+连接超时	Connection timed out
+重置	Reset
+追加片段	Append chunk
+流式	Streaming
+回答	response
+已完成。	completed.
+生成回答	Generate reply
+模拟中断	Simulate interruption
+个字符	characters
+可重新生成	Ready to regenerate
+生成中	Generating
+推荐使用	Use
+组合消息	to combine messages
+和输入框。	and a composer.
+已提交	Submitted
+总结最近一周的进度	Summarize last week’s progress
+提取会议中的待办事项	Extract meeting action items
+整理待办	Organize tasks
+快捷指令	Shortcuts
+选择一条指令	Choose a command
+计划	Plan
+检查	Check
+执行	Run
+自动保存	Autosave
+每	Every
+分钟保存一次。	minutes.
+请手动保存更改。	Save changes manually.
+项目状态	Project status
+已上线	Live
+官网	Website
+移动端	Mobile
+文档站	Docs site
+仅看未完成任务	Unfinished tasks only
+任务进度	Task progress
+任务	Task
+进度	Progress
+所有任务都已完成	All tasks completed
+设计评审	Design review
+界面测试	UI tests
+撰写文档	Write docs
+分段加载	Load in batches
+序号	Index
+等待数据	Waiting for data
+接口延迟	API latency
+请求	Request
+耗时	Duration
+项目视图	Project views
+项任务，还有	tasks,
+项待处理。	pending.
+林澈更新了项目说明。	Lin Chen updated the project description.
+动态	Activity
+工作区设置	Workspace settings
+工作区名称	Workspace name
+目前有	Currently
+名成员。	members.
+返回常规设置	Back to general settings
+常规	General
+账单	Billing
+仅预览邀请流程，不会发送邮件。	Invitation preview only. No email will be sent.
+邮箱地址	Email address
+项目角色	Project role
+该成员已在团队中，请更换邮箱。	Already a member. Try another email.
+发送邀请	Send invitation
+所有者	Owner
+请输入邮箱地址	Enter an email address
+请输入有效的邮箱地址	Enter a valid email address
+输入后按	Type and press
+离开输入框。	to leave the field.
+输入名称	Enter a name
+你好，@(string.IsNullOrWhiteSpace(name) ? "访客" : name)。	Hello, @(string.IsNullOrWhiteSpace(name) ? "Guest" : name).
+访客	Guest
+用户编号	User ID
+只读字段可以选中和复制。	Read-only fields support selection and copying.
+所属组织	Organization
+任务说明	Task description
+写下期望的结果…	Describe the expected outcome…
+更新摘要	Release summary
+新增深色模式。	Added dark mode.
+修复触屏布局。	Fixed touch layout.
+港湾	Harbor
+鸢尾	Iris
+整理变更	Collect changes
+已读取三份公开的版本记录，按组件汇总了变更。	Reviewed three public releases and grouped changes by component.
+检查文档	Check docs
+检查示例链接…	Checking example links…
+链接检查完成。	Links checked.
+完成检查	Finish check
+重新检查	Check again
+已展开	Expanded
+已收起	Collapsed
+夜间任务	Overnight task
+允许范围从	Available from
+点到次日	until
+点	the next day
+启动时间	Start time
+最新在前	Newest first
+部署历史	Deployment history
+查看测试结果	View test results
+项通过	passed
+开始构建	Start build
+版本	Version
+集成测试	Integration tests
+等待上线	Awaiting release
+等待负责人确认	Awaiting owner approval
+保存更改	Save changes
+保存通知	Save notifications
+更改已保存	Changes saved
+网络中断，稍后重试	Disconnected. Try again later.
+添加提醒	Add reminder
+清空通知	Clear notifications
+任务提醒	Task reminder
+等待确认	Awaiting confirmation
+已加入收藏	Added to favorites
+尚未收藏	Not a favorite
+按类型筛选	Filter by type
+加粗	Bold
+斜体	Italic
+删除线	Strikethrough
+分页	Pagination
+份示例	examples
+本地索引	Local index
+读取超时	Read timed out
+已读取项目说明	Project description loaded
+仅保存在当前浏览器中	Stored only in this browser
+已保存（演示	Saved (demo
+自动同步	Auto-sync
+已开启	On
+已关闭	Off
+切换自动同步	Toggle auto-sync
+生成预览	Generate preview
+读取项目	Read project
+识别到	Detected a
+组件库。	component library.
+运行构建	Run build
+构建成功，无警告。	Build passed without warnings.
+扫描参数	Scan parameters
+正在核对公开参数和使用示例。	Checking public parameters and examples.
+项目文件	Project files
+当前路径	Current path
+展开全部	Expand all
+收起全部	Collapse all
+团队目录	Team directory
+人	people
+成都	Chengdu
+归属部门	Department
+部门编号	Department ID
+设计组	Design team
+开发组	Development team
+客户支持	Customer support
+运维组	Operations team
+通知对象	Recipients
+可跨部门选择多个小组	Choose teams across departments
+选择接收通知的小组	Choose teams to notify
+个小组	teams
+保存通知对象	Save recipients
+请至少选择一个小组	Select at least one team
+用户研究组	User research
+研发中心	Engineering center
+平台部	Platform division
+后端组	Backend
+前端组	Frontend
+测试组	QA
+目标目录	Target directory
+选择目录	Select directory
+目录键	Directory key
+设计资源	Design assets
+图标库	Icons
+主题色	Theme colors
+开发文档	Developer docs
+参考	Reference
+接入指南	Integration guide
+航行日志	Ship’s log
+清晨六点，我们从北岸出发。	We left the north shore at six in the morning.
+午后转南风，适合返航。	A southerly breeze brought us home in the afternoon.
+主题变量	Theme variables
+强调色	Accent
+圆角	Radius
+选择图片	Choose images
+本地日志	Local logs
+事件	Event
+远程记录	Remote records
+读取第	Loading row
+条…	…
+刷新当前窗口	Refresh current window
+记录	Record
+应用分区	App sections
+退出演示	Exit demo
+仪表盘	Dashboard
+使用 **VButton**，设置 `Variant` 控制外观。	Use **VButton** and set `Variant` to control its appearance.
+使用组件库只需要 .NET。浏览器自动化测试才需要 Node.js。	The library only needs .NET. Node.js is required for browser automation tests.
+6 月 1 日至 7 日	June 1–7
+可选 2027 年 6 月 1 日至 14 日	Available June 1–14, 2027
+1 月	Jan
+2 月	Feb
+3 月	Mar
+4 月	Apr
+5 月	May
+已{(enabled ? "启用" : "停用")} {selected.Length} 名成员	{(enabled ? "Enabled" : "Disabled")} {selected.Length} members

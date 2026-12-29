@@ -110,6 +110,48 @@
 }
 ```
 
+## 固定行高窗口
+
+滚动查看 2,000 条请求。表头固定，浏览器只挂载可见行及邻近行。 [查看 TableWindow.razor](../../samples/Vela.Docs/Blocks/TableWindow.razor)
+
+```razor
+<VTable TItem="int" Caption="接口延迟" Items="requests" ColumnCount="2"
+        VirtualHeight="240" RowHeight="40" RowKey="id => id">
+    <Header><th scope="col">请求</th><th scope="col">耗时</th></Header>
+    <RowTemplate>
+        <td>API-@context</td><td>@(context % 120 + 9) ms</td>
+    </RowTemplate>
+</VTable>
+
+@code {
+    private readonly int[] requests = Enumerable.Range(1, 2000).ToArray();
+}
+```
+
+## 远程窗口
+
+按需读取 5,000 行。通过请求附带的取消令牌终止旧操作。 [查看 TableRemote.razor](../../samples/Vela.Docs/Blocks/TableRemote.razor)
+
+```razor
+@using Microsoft.AspNetCore.Components.Web.Virtualization
+
+<VTable TItem="int" Caption="分段加载" Items="Array.Empty<int>()" ColumnCount="2"
+        WindowProvider="Fetch" VirtualHeight="200" RowHeight="40">
+    <Header><th scope="col">序号</th><th scope="col">队列</th></Header>
+    <RowTemplate><td>@context</td><td>worker-@(context % 8)</td></RowTemplate>
+    <EmptyContent>等待数据</EmptyContent>
+</VTable>
+
+@code {
+    private static async ValueTask<ItemsProviderResult<int>> Fetch(ItemsProviderRequest request)
+    {
+        await Task.Delay(80, request.CancellationToken);
+        var count = Math.Clamp(5000 - request.StartIndex, 0, request.Count);
+        return new(Enumerable.Range(request.StartIndex + 1, count), 5000);
+    }
+}
+```
+
 ## 参数与事件
 
 | 参数 | 类型 | 默认值 | 说明 |
@@ -117,6 +159,9 @@
 | `TItem` | `泛型参数` | 自动推断 | 对应一行的数据类型。 |
 | `Items` | `IEnumerable<TItem>` | 必填 | 当前要渲染的行集合。 |
 | `Caption` | `string` | 必填 | 供辅助技术读取的表格标题。 |
+| `WindowProvider` | `ItemsProviderDelegate<TItem>?` | 空 | 远程虚拟窗口，配合空 Items 和 VirtualHeight。按 StartIndex、Count 取数，静态 SSR 显示空内容。 |
+| `VirtualHeight` | `int?` | 空 | 虚拟窗口高度，单位为像素，至少容纳一行。 |
+| `RowHeight` | `int` | 48 | 虚拟行的像素高度，应能容纳最高手动模板。 |
 | `ColumnCount` | `int` | 必填 | 正整数，空状态横跨的列数。 |
 | `Header` | `RenderFragment` | 必填 | 单行表头模板，建议为列标题设置 scope=col。 |
 | `RowTemplate` | `RenderFragment<TItem>` | 必填 | 通过 Context 访问当前行。 |
@@ -130,4 +175,4 @@
 
 支持静态 SSR。示例中的 C# 回调与即时状态更新需要交互模式。
 
-Header 中写 th，RowTemplate 中写 th 或 td，组件负责生成 tr。表格容器支持横向滚动。行键须唯一、稳定。排序和分页由调用方控制，空数据使用空集合。
+Header 中写 th，RowTemplate 中写 th 或 td，组件负责生成 tr。表格容器支持横向滚动。行键须唯一、稳定。排序和分页由调用方控制，空数据使用空集合。设置 VirtualHeight 后使用固定高度窗口，交互时按需渲染，静态 SSR 仅输出首批行。建议传数组或列表。

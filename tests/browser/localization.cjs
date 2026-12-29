@@ -1,0 +1,84 @@
+const assert = require('node:assert/strict');
+
+module.exports = async function localization({page, visit, url, audit}) {
+  const ready = lang => page.locator(`html[lang="${lang}"] #find[data-ready=true]`).waitFor();
+  const switchLanguage = async lang => {
+    const before = page.url();
+    await page.locator(`button[data-docs-language="${lang}"]`).click();
+    await ready(lang);
+    assert.equal(page.url(), before);
+  };
+  await page.setViewportSize({width:1360,height:900});
+  await visit('/components?name=VDateRangePicker#RangeBasic');
+  await ready('zh-CN');
+  await switchLanguage('en-US');
+  assert.match(await page.title(), /Date range/);
+  await page.getByRole('link',{name:'Get started', exact:true}).first().waitFor();
+  assert.deepEqual(await page.locator('.props thead th').allTextContents(), ['Parameter','Type','Default','Description']);
+  assert.match(await page.locator('#RangeBasic code').first().textContent(), /Reporting period/);
+  await page.locator('#RangeBasic button.v-range').click();
+  await page.getByRole('button',{name:'Next month'}).first().waitFor();
+  await page.keyboard.press('Escape');
+  await page.reload();
+  await ready('en-US');
+  const other = await page.context().newPage();
+  await other.goto(url + '/start');
+  await other.locator('html[lang="en-US"] #find[data-ready=true]').waitFor();
+  await other.close();
+
+  // Read server HTML with the same cookie. This also checks hidden code samples and aria labels.
+  const links = await page.locator('.directory a').evaluateAll(items => items.map(a => a.href));
+  assert.ok(links.length > 0);
+  let count = 0;
+  for (const link of links) {
+    const response = await page.request.get(link);
+    assert.ok(response.ok(), link);
+    const html = (await response.text()).split('<main id="main"')[1];
+    assert.ok(html, link);
+    const decoded = html.replace(/&#x([a-f0-9]+);/ig, (_, hex) => String.fromCodePoint(parseInt(hex,16)));
+    assert.doesNotMatch(decoded, /[一-鿿]|@L\(/, link);
+    assert.match(decoded, /Parameters and events/, link);
+    const examples = decoded.match(/class="lesson"/g);
+    assert.ok(examples, link);
+    count += examples.length;
+    await response.dispose();
+  }
+  console.log(`English SSR checked ${links.length} guides and ${count} examples`);
+
+  await page.locator('.directory input').fill('日期范围');
+  await page.locator('.directory a[href$="VDateRangePicker"]').waitFor();
+  await page.locator('#find').click();
+  const search = page.getByRole('searchbox',{name:'Component name',exact:true});
+  await search.fill('Searchable');
+  await page.locator('.results a[href$="VTreeSelect"]').waitFor();
+  await search.fill('按钮');
+  await page.locator('.results a[href$="VButton"]').click();
+  await page.locator('#ButtonBasic').waitFor();
+  const counter = page.locator('#ButtonBasic .live button').first();
+  await counter.click();
+  await counter.filter({hasText:"Add to list (1)"}).waitFor();
+  await audit('English component guide');
+
+  await visit('/playground?name=VButton');
+  await page.getByRole('button',{name:'Edit snippet'}).click();
+  assert.match(await page.locator('textarea').first().inputValue(), /Workspace ready/);
+  await visit('/blocks?name=Dashboard');
+  await page.getByRole('heading',{name:'Page templates'}).waitFor();
+  await visit('/');
+  for (const width of [320,390,768,1024,1360]) {
+    await page.setViewportSize({width,height:900});
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth), width, 'English home overflow');
+  }
+  const isolated = await page.context().browser().newPage();
+  await isolated.goto(url + '/');
+  assert.equal(await isolated.locator('html').getAttribute('lang'), 'zh-CN');
+  await isolated.close();
+  await switchLanguage('zh-CN');
+  await visit('/components?name=VButton');
+  await ready('zh-CN');
+  await page.locator('#find').click();
+  await page.getByRole('searchbox',{name:'组件名称',exact:true}).fill('date range');
+  await page.locator('.results a[href$="VDateRangePicker"]').filter({hasText:'日期范围'}).click();
+  await page.locator('#RangeBasic').waitFor();
+  console.log('Language switch, preference isolation, bilingual search and interactive examples passed');
+};

@@ -1,0 +1,10 @@
+<VFileManager Items="files" OnOpen="file => preview = file.Name" />
+@if (preview is not null) { <p role="status">正在预览 · @preview</p> }
+
+@code {
+    private string? preview;
+    private readonly VFileEntry[] files = [
+        new("design", "设计资料", IsFolder:true), new("guide", "使用指南.md", Detail:"9 KB"),
+        new("spec", "规范.pdf", "design", Detail:"240 KB"), new("logo", "标志.svg", "design", Detail:"3 KB")
+    ];
+}

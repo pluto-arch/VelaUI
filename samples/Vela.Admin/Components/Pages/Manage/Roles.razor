@@ -1,0 +1,26 @@
+@page "/roles"
+<PageTitle>角色管理 · @Store.Options.Name</PageTitle>
+<div><h1 tabindex="-1">角色管理</h1><p>选择角色查看成员。管理员可以在成员详情中调整分配。</p></div>
+<div class="roles">
+    @foreach (var role in Team.Roles)
+    {
+        var admin = role == Team.Admin;
+        <VCard>
+            <div class="row">
+                <h2>@role</h2>
+                <VBadge>@Store.Members.Count(m => m.Role == role) 人</VBadge>
+            </div>
+            <ul>
+                <li>查看工作台、成员与角色</li>
+                <li>@(admin ? "新增、编辑和删除成员" : "仅可浏览成员资料")</li>
+                <li>@(admin ? "管理系统设置" : "无系统设置权限")</li>
+            </ul>
+            <a href="@($"members?role={Uri.EscapeDataString(role)}")">查看@(role) <span aria-hidden="true">→</span></a>
+        </VCard>
+    }
+</div>
+<small>角色集合由应用定义。演示成员与实际登录身份相互独立。</small>
+
+@code {
+    [CascadingParameter] private Team Store { get; set; } = default!;
+}

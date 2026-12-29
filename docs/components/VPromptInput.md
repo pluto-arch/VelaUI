@@ -63,10 +63,10 @@
 | `Busy` | `bool` | false | 将发送按钮切换成停止按钮。 |
 | `Disabled` | `bool` | false | 禁用输入和内置操作，自定义工具自行控制。 |
 | `MaxLength` | `int?` | 空 | 原生 maxlength 上限，按 UTF-16 单元计算。 |
-| `Label` | `string` | 消息 | 文本域的可访问名称。 |
-| `Placeholder` | `string` | 输入消息… | 空草稿提示。 |
-| `SendLabel` | `string` | 发送 | 发送按钮名称。 |
-| `StopLabel` | `string` | 停止生成 | 停止按钮名称。 |
+| `Label` | `string?` | 跟随语言（消息） | 文本域的可访问名称。 |
+| `Placeholder` | `string?` | 跟随语言（输入消息…） | 空草稿提示。 |
+| `SendLabel` | `string?` | 跟随语言（发送） | 发送按钮名称。 |
+| `StopLabel` | `string?` | 跟随语言（停止生成） | 停止按钮名称。 |
 | `Attachments` | `RenderFragment?` | 空 | 文本域上方的附件预览，文件处理由宿主负责。 |
 | `Tools` | `RenderFragment?` | 空 | 发送按钮旁的自定义操作。 |
 | `Class` | `string?` | 空 | 追加到根元素的类名。其他未匹配的属性透传到根元素。 |

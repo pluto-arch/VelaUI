@@ -1,20 +1,39 @@
-<nav @attributes="Attributes" class="v-breadcrumb @Class" aria-label="@Label">
-    <ol>
-        @for (var i = 0; i < Items.Count; i++)
-        {
-            var item = Items[i];
-            <li>
-                @if (i > 0) { <span aria-hidden="true">@Separator</span> }
-                @if (i == Items.Count - 1) { <span aria-current="page">@item.Label</span> }
-                else { <a href="@item.Href">@item.Label</a> }
-            </li>
-        }
-    </ol>
-</nav>
+@inherits VRouteComponent
+@{
+    var path = Routes is null ? Items : Trail(Routes, Current);
+    var append = !string.IsNullOrWhiteSpace(CurrentLabel);
+}
+@if (path.Count > 0 || append)
+{
+    <nav @attributes="Attributes" class="v-breadcrumb @Class" aria-label="@(Label ?? Locale.Breadcrumb)">
+        <ol>
+            @for (var i = 0; i < path.Count; i++)
+            {
+                var item = path[i];
+                <li>
+                    @if (i > 0) { <span aria-hidden="true">@Separator</span> }
+                    @if (i == path.Count - 1 && !append) { <span aria-current="page">@item.Label</span> }
+                    else if (string.IsNullOrWhiteSpace(item.Href)) { <span>@item.Label</span> }
+                    else { <a href="@item.Href">@item.Label</a> }
+                </li>
+            }
+            @if (append)
+            {
+                <li>
+                    @if (path.Count > 0) { <span aria-hidden="true">@Separator</span> }
+                    <span aria-current="page">@CurrentLabel</span>
+                </li>
+            }
+        </ol>
+    </nav>
+}
 
 @code {
-    [Parameter, EditorRequired] public IReadOnlyList<VLink> Items { get; set; } = [];
-    [Parameter] public string Label { get; set; } = "面包屑";
+    [Parameter] public IReadOnlyList<VLink> Items { get; set; } = [];
+    [Parameter] public IReadOnlyList<VLink>? Routes { get; set; }
+    [Parameter] public string? Current { get; set; }
+    [Parameter] public string? CurrentLabel { get; set; }
+    [Parameter] public string? Label { get; set; }
     [Parameter] public string Separator { get; set; } = "/";
     [Parameter] public string? Class { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }

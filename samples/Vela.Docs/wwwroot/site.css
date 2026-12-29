@@ -3,7 +3,7 @@ body { margin:0; background:var(--vela-background); color:var(--vela-text); font
 body:has(dialog[open]) { overflow:hidden }
 h1,h2,p,pre { margin:0 }
 h2 { font-weight:620; font-size:18px; letter-spacing:-.02em }
-a { text-decoration:none; color:inherit }
+a:where(:not(.v-nav-entry,.v-breadcrumb a)) { text-decoration:none; color:inherit }
 button:where(.icon,.launch,#find,.palette button,.filters button,.snippet button):not(:where(.v-button)) { padding:0; font:inherit; cursor:pointer; background:transparent; border:0; color:inherit }
 a:focus-visible, button:where(.icon,.launch,#find,.palette button,.filters button,.snippet button):not(:where(.v-button)):focus-visible { outline:2px solid var(--vela-accent); outline-offset:3px }
 .frame { width:min(1184px,90%); margin:auto }
@@ -48,7 +48,7 @@ p:not(.v-markdown p),.muted,small { color:var(--vela-muted) }
 .demo-Buttons .wrap { display:grid; grid-template-columns:repeat(3,1fr) }
 .demo-Buttons .v-button { padding-inline:6px }
 .column { display:grid; gap:20px; min-width:0 }
-.gallery:not([data-filter="进阶"],[data-filter="常用"],[data-filter="数据"]):has(.demo[hidden]) .column { display:contents }
+.gallery:not([data-filter="进阶"],[data-filter="常用"],[data-filter="数据"],[data-filter="Advanced"],[data-filter="Common"],[data-filter="Data"]):has(.demo[hidden]) .column { display:contents }
 @media(max-width:1000px) {
   .gallery .column { display:contents }
   .demo-Alerts { order:3 }
@@ -59,7 +59,6 @@ p:not(.v-markdown p),.muted,small { color:var(--vela-muted) }
 .results a { padding:10px 14px; border-radius:8px; font-weight:500 }
 .wide p,main > p { margin:10px 0 16px }
 .tokens { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; margin-bottom:30px }
-.tokens i { width:52px; height:25px; border-radius:6px; border:1px solid var(--vela-line) }
 input[type=range] { accent-color:var(--vela-accent) }
 .results { margin-top:12px; max-height:50dvh; overflow:auto; padding:4px }
 .results span { font-size:13px; color:var(--vela-muted) }
@@ -153,3 +152,25 @@ body:has(.block-gallery[data-full=true]) > header { display:none }
   .bar nav { margin-left:5px; gap:9px }
 }
 .block-download { display:inline-block; font-weight:600; color:var(--vela-accent); text-decoration:underline; text-underline-offset:4px }
+
+.route-demo-link { color:var(--vela-accent); font-weight:550 }
+.route-demo-link:hover { text-decoration:underline }
+.route-shell { --vela-shell-height:100dvh; --vela-sidebar-width:234px }
+.route-brand { display:flex; align-items:center; gap:9px; font-size:17px; font-weight:650; letter-spacing:-.03em }
+.route-page { display:grid; gap:18px; max-width:1120px; margin-inline:auto; grid-template-columns:minmax(0,1fr) }
+.route-page:has(> .vb-settings) { max-width:760px }
+.route-page > .vb-settings { padding:0 }
+.route-page h1 { font-size:26px; margin:4px 0 0 }
+.route-page h1:focus { outline:none }
+.route-page > h1 + p { margin-top:-8px }
+.route-cards { display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr)) }
+.route-cards .v-card { height:100% }
+.route-cards a:hover .v-card { border-color:var(--vela-accent) }
+.route-cards .vb-stack { grid-template-rows:auto 1fr auto auto }
+
+.admin-starter,.admin-links,.admin-starter h2 { display:flex; align-items:center; flex-wrap:wrap; gap:12px }
+.admin-starter { justify-content:space-between; padding:18px 20px; margin-top:22px; border:1px solid var(--vela-line); border-radius:12px; background:var(--vela-surface) }
+.admin-starter small { font:12px ui-monospace,monospace; letter-spacing:0 }
+.admin-starter p { margin-top:5px }
+.admin-download { color:var(--vela-background); background:var(--vela-text); padding:8px 14px; border-radius:var(--vela-radius); font-weight:550 }
+.admin-download:hover { text-decoration:underline }

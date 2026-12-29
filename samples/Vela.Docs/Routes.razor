@@ -2,7 +2,19 @@
 
 <Router AppAssembly="typeof(App).Assembly">
     <Found Context="route">
-        @* 六个栏目共用 Home，切换路径时重建页面，查询参数和锚点变化时保留页面。 *@
-        <RouteView RouteData="route" @key="Navigation.ToAbsoluteUri(Navigation.Uri).AbsolutePath" />
+        @* Recreate Home on section changes and preserve it on query and fragment changes. *@
+        <CascadingValue Value="VelaLocale.Current" IsFixed>
+            @if (route.PageType == typeof(Home))
+            {
+                <RouteView RouteData="route" @key="Navigation.ToAbsoluteUri(Navigation.Uri).AbsolutePath" />
+            }
+            else
+            {
+                <CascadingValue Value="route">
+                    <RouteView RouteData="route" DefaultLayout="typeof(Workspace.WorkspaceLayout)" />
+                    <FocusOnNavigate RouteData="route" Selector="main h1" />
+                </CascadingValue>
+            }
+        </CascadingValue>
     </Found>
 </Router>

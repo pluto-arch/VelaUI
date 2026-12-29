@@ -1,0 +1,37 @@
+@page "/settings"
+@attribute [Authorize(Roles = Team.Admin)]
+<PageTitle>系统设置 · @Store.Options.Name</PageTitle>
+<div><h1 tabindex="-1">系统设置</h1><p>调整工作区显示与新成员的默认角色。</p></div>
+<VCard Class="preferences">
+    <VForm Model="draft" TModel="Preferences" OnValidSubmit="Save">
+        <VField Label="工作区名称"><VTextInput @bind-Value="draft.Name" maxlength="24" /></VField>
+        <VField Label="新成员默认角色">
+            <VSelect TValue="string" @bind-Value="draft.DefaultRole">
+                @foreach (var role in Team.Roles) { <option value="@role">@role</option> }
+            </VSelect>
+        </VField>
+        <label class="row">紧凑表格 <VSwitch @bind-Value="draft.Dense" /></label>
+        <div class="row">
+            <VButton Type="VButtonType.Submit">保存设置</VButton>
+            <span role="status">@(MatchesSaved ? "设置已保存" : null)</span>
+        </div>
+    </VForm>
+</VCard>
+
+@code {
+    [CascadingParameter] private Team Store { get; set; } = default!;
+    private Preferences draft = new();
+    private bool saved;
+    private bool MatchesSaved => saved && draft.Name?.Trim() == Store.Options.Name &&
+        draft.Dense == Store.Options.Dense && draft.DefaultRole == Store.Options.DefaultRole;
+    protected override void OnInitialized()
+    {
+        var current = Store.Options;
+        draft = new() { Name = current.Name, Dense = current.Dense, DefaultRole = current.DefaultRole };
+    }
+    private void Save()
+    {
+        Store.Configure(draft);
+        saved = true;
+    }
+}

@@ -1,0 +1,91 @@
+@inherits VInputBase<string[]>
+@inject IServiceProvider Services
+@implements IAsyncDisposable
+
+<div class="v-pick" @ref="root">
+    <button @attributes="AdditionalAttributes" type="button" id="@InputId" disabled="@Disabled"
+            class="v-select @CssClass" data-size="@Size" aria-describedby="@DescribedBy" aria-invalid="@Invalid"
+            popovertarget="@panel" aria-haspopup="dialog" aria-controls="@panel">
+        <span>@(Selected.Count == 0 ? Placeholder ?? Locale.Choose : string.Join(" · ", Options.Where(o => Selected.Contains(o.Value)).Select(o => o.Label)))</span>
+    </button>
+    <div popover="auto" class="v-floating" role="dialog" aria-label="@(Field?.Label ?? Locale.Options)" id="@panel">
+        @if (Searchable)
+        {
+            <input class="v-input" type="search" aria-label="@Locale.SearchOptions" placeholder="@Locale.SearchOptions"
+                   @bind="search" @bind:event="oninput" />
+        }
+        @if (MaxSelected.HasValue) { <small>@Locale.Format(Locale.MaxSelections, MaxSelected.Value)</small> }
+        @foreach (var option in Matches)
+        {
+            <label @key="option.Value">
+                <input type="checkbox" class="v-checkbox" checked="@Selected.Contains(option.Value)"
+                       disabled="@(Disabled || option.Disabled || (Full && !Selected.Contains(option.Value)))"
+                       @onchange="e => Change(option, e.Value is true)" />
+                @option.Label
+            </label>
+        }
+        @if (!Matches.Any()) { <span role="status">@Locale.NoMatches</span> }
+        <VButton Variant="VVariant.Ghost" Size="VSize.Small" OnClick="Clear" Disabled="@(Disabled || Selected.Count == 0)">@Locale.Clear</VButton>
+    </div>
+    @foreach (var key in Selected)
+    {
+        <input type="hidden" name="@NameAttributeValue" value="@key" disabled="@Disabled" />
+    }
+</div>
+@if (Message is not null)
+{
+    <span id="@(InputId + "-error")" data-part="error" role="alert">@Message</span>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<VOption> Options { get; set; } = [];
+    [Parameter] public int? MaxSelected { get; set; }
+    [Parameter] public bool Searchable { get; set; } = true;
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public string? Placeholder { get; set; }
+
+    private readonly string panel = $"v-multi-{Guid.NewGuid():N}";
+    private readonly ElementBinding binding = new();
+    private ElementReference root;
+    private string search = "";
+    private HashSet<string> Selected = [];
+    private bool Full => Selected.Count >= MaxSelected;
+    private IEnumerable<VOption> Matches => Options.Where(o => !Searchable ||
+        o.Label.Contains(search.Trim(), StringComparison.CurrentCultureIgnoreCase));
+
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        ItemKeys.Validate(Options.Select(o => o.Value));
+        if (MaxSelected is <= 0) throw new ArgumentOutOfRangeException(nameof(MaxSelected));
+        Selected = [.. CurrentValue ?? []];
+    }
+
+    private void Change(VOption option, bool add)
+    {
+        if (Disabled || option.Disabled || (add && Full)) return;
+        if (add) Selected.Add(option.Value);
+        else Selected.Remove(option.Value);
+        CurrentValue = [.. Selected];
+    }
+
+    private void Clear()
+    {
+        if (Disabled) return;
+        Selected.IntersectWith(Options.Where(o => o.Disabled).Select(o => o.Value));
+        CurrentValue = [.. Selected];
+    }
+
+    protected override Task OnAfterRenderAsync(bool firstRender) =>
+        firstRender ? binding.AttachAsync(Services, root, "popover") : Task.CompletedTask;
+
+    public async ValueTask DisposeAsync()
+    {
+        ((IDisposable)this).Dispose();
+        await binding.DisposeAsync();
+    }
+
+    protected override bool TryParseValueFromString(string? value, out string[] result,
+        [System.Diagnostics.CodeAnalysis.NotNullWhen(false)] out string? validationErrorMessage) =>
+        throw new NotSupportedException("Multiple selections use the array value directly.");
+}

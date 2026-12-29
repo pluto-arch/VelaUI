@@ -1,0 +1,9 @@
+<VChart Kind="VChartKind.Area" Title="服务负载" Items="samples" Unit="%" Max="100" OnSelect="Inspect" />
+@if (last is not null) { <p role="status">上次查看 · @last.Label · @last.Value%</p> }
+@code {
+    private VDataPoint? last;
+    private void Inspect(VDataPoint point) => last = point;
+    private static readonly VDataPoint[] samples = [
+        new("08:00",18),new("10:00",53),new("12:00",38),new("14:00",71),new("16:00",62),new("18:00",88),new("20:00",48)
+    ];
+}
