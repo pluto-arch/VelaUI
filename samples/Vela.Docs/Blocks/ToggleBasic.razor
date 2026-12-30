@@ -1,5 +1,11 @@
 <div class="wrap">
-    <VToggle @bind-Pressed="saved">☆ 收藏</VToggle>
+    <VToggle @bind-Pressed="saved">
+        <svg viewBox="0 0 24 24" fill="@(saved ? "currentColor" : "none")" stroke="currentColor"
+             stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+            <path d="m12 2 3 6.5 7 1-5 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5-5 7-1Z" />
+        </svg>
+        收藏
+    </VToggle>
     <small class="muted">@(saved ? "已加入收藏" : "尚未收藏")</small>
 </div>
 @code { bool saved; }

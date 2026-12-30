@@ -52,6 +52,40 @@ module.exports = async function visual({page,visit,audit}) {
   await click('恢复默认');
   console.log('Preset, persisted typography, CSS, state previews and reduced motion passed');
 
+  await require('./alignment.cjs')({page,visit});
+  await visit('/components?name=VButton');
+  const icons = page.locator('#ButtonIcons .live');
+  await icons.getByRole('button',{name:'放大'}).click();
+  await icons.locator('output').filter({hasText:'110%'}).waitFor();
+  await icons.getByRole('button',{name:'重置缩放'}).click();
+  await icons.locator('output').filter({hasText:'100%'}).waitFor();
+  const measurements = await icons.evaluate(root => {
+    const results = [];
+    for (const size of ['Small','Medium','Large']) {
+      for (const original of root.querySelectorAll('.v-button')) {
+        const button = original.cloneNode(true);
+        button.dataset.size = size;
+        document.body.append(button);
+        const box = button.getBoundingClientRect();
+        const content = button.querySelector('[data-part=content]').getBoundingClientRect();
+        const svg = button.querySelector('svg').getBoundingClientRect();
+        const label = button.textContent.trim();
+        results.push({size, label, width:box.width, height:box.height, icon:svg.width,
+          dx:content.left + content.right - box.left - box.right,
+          dy:svg.top + svg.bottom - box.top - box.bottom});
+        button.remove();
+      }
+    }
+    return results;
+  });
+  assert.equal(measurements.length,9);
+  for (const m of measurements) {
+    assert.ok(Math.abs(m.dx) < 1 && Math.abs(m.dy) < 1, JSON.stringify(m));
+    assert.ok(m.icon > 0 && m.icon < m.height, JSON.stringify(m));
+    if (!m.label) assert.equal(m.width,m.height);
+  }
+  console.log('Leading, trailing and standalone button icons centered at all sizes');
+
   await visit('/components?name=VChart');
   assert.equal(await page.locator('html').getAttribute('data-vela-theme'),'system');
   assert.equal(await style(page.locator('#ChartArea .v-chart'),'--vela-speed'),'150ms');

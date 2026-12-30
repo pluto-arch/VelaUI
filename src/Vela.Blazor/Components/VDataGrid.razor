@@ -68,7 +68,8 @@
                     @if (column.Sortable)
                     {
                         <button type="button" data-part="sort" disabled="@loading" @onclick="() => Sort(column.Key)">
-                            @column.Title <span aria-hidden="true">@(priority < 0 ? "↕" : sorts[priority].Descending ? "↓" : "↑")</span>
+                            <span>@column.Title</span>
+                            @(priority < 0 ? ControlIcons.Sort : sorts[priority].Descending ? ControlIcons.Down : ControlIcons.Up)
                             @if (MultiSort && priority >= 0) { <small>@(priority + 1)</small> }
                         </button>
                     }

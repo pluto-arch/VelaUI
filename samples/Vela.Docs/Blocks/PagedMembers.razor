@@ -3,7 +3,10 @@
         <Header>
             <th scope="col" aria-sort="@(ascending ? "ascending" : "descending")">
                 <VButton Size="VSize.Small" Variant="VVariant.Ghost" OnClick="Sort">
-                    姓名 @(ascending ? "↑" : "↓")
+                    姓名
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                        <path d="@(ascending ? "M12 20V4m-6 6 6-6 6 6" : "M12 4v16m-6-6 6 6 6-6")" />
+                    </svg>
                 </VButton>
             </th>
             <th scope="col">角色</th>

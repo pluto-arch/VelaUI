@@ -47,12 +47,27 @@
     outline:var(--vela-focus-width) solid var(--vela-accent); outline-offset:3px;
   }
   .v-button {
-    display:inline-grid; position:relative; place-items:center; vertical-align:middle;
+    display:inline-grid; grid-template-columns:minmax(0,1fr); position:relative; place-items:center; vertical-align:middle;
     min-height:var(--v-height); padding:3px calc(var(--v-height) * .4);
     cursor:pointer; font-weight:550; user-select:none; white-space:nowrap;
     background:var(--vela-primary,var(--vela-text)); color:var(--vela-on-primary,var(--vela-background));
   }
-  .v-button > [data-part="content"] { display:inline-flex; align-items:center; justify-content:center; gap:7px }
+  .v-button > [data-part="content"] {
+    display:inline-flex; align-items:center; justify-content:center; min-width:0; line-height:1.25; gap:.5em;
+  }
+  /* Keep standard SVG-only actions square, allowing the same button to grow for a label. */
+  .v-button:where(:has(> [data-part="content"] > svg)) {
+    min-width:var(--v-height); padding-inline:max(4px,calc((var(--v-height) - 1.25em) / 2));
+  }
+  .v-button > [data-part="content"] > svg {
+    display:block; flex:none;
+    /* Account for whitespace inside the viewBox on either side of the label. */
+    margin-inline:-.09em;
+  }
+  :is(.v-button > [data-part="content"],.v-badge,.v-input-group > span,.v-item > [data-part=media]) > svg:where(:not([width]):not([height])) {
+    width:1.125em; height:1.125em;
+  }
+  :is(.v-badge,.v-item > [data-part=media],.v-input-group > span,.v-attachment) > svg { display:block; flex:none }
   .v-button[data-variant="Secondary"] { color:var(--vela-text); background:var(--vela-subtle) }
   .v-button[data-variant="Outline"] { color:var(--vela-text); border-color:var(--vela-line); background:var(--vela-surface); box-shadow:0 1px 2px #00000006 }
   .v-button[data-variant="Ghost"] { color:var(--vela-text); background:transparent }
@@ -72,13 +87,18 @@
     border-color:var(--vela-edge);
   }
   .v-input::placeholder { color:var(--vela-muted) }
+  /* Trailing icons share a slot just inside the field border, including in RTL. */
+  :is(.v-select,.v-combo,.v-picker,.v-range) { --v-icon-slot:36px }
+  .v-select,.v-combo > .v-input,.v-picker > .v-input,.v-range { padding-inline-end:calc(var(--v-icon-slot) + 2px) }
+  input.v-input,button.v-input,.v-select { line-height:1.25 }
   .v-select {
-    appearance:none; cursor:pointer; padding-inline-end:34px;
+    appearance:none; cursor:pointer;
+    --v-chevron-center:calc(var(--v-icon-slot) / 2);
     background-image:linear-gradient(45deg,transparent 48%,var(--vela-muted) 50% 68%, transparent 70%),
       linear-gradient(-45deg, transparent 48%,var(--vela-muted) 50% 68%, transparent 70%);
-    background-repeat:no-repeat; background-size:6px 6px; background-position:right 16px center,right 11px center;
+    background-repeat:no-repeat; background-size:6px 6px; background-position:right var(--v-chevron-center) center,right calc(var(--v-chevron-center) - 6px) center;
   }
-  .v-select:dir(rtl) { background-position:left 11px center,left 16px center }
+  .v-select:dir(rtl) { background-position:left calc(var(--v-chevron-center) - 6px) center,left var(--v-chevron-center) center }
   :is(.v-calendar,.v-carousel):dir(rtl) [data-part=controls] button [data-part=content] { transform:scaleX(-1) }
   :where(.v-input,.v-select):enabled:hover { border-color:var(--vela-muted) }
   :where(.v-input,.v-select):focus { outline:2px solid transparent; border-color:var(--vela-accent); box-shadow:0 0 0 calc(var(--vela-focus-width) + 1px) color-mix(in srgb,var(--vela-accent) 16%,transparent) }
@@ -120,7 +140,7 @@
   .v-dialog > [data-part="header"] h2 { margin:0; font-size:19px; font-weight:620 }
   .v-dialog [data-part="close"] {
     display:grid; place-items:center; border:none; background:transparent; cursor:pointer; color:var(--vela-muted);
-    width:32px; height:32px; margin:-4px -6px -4px 0; border-radius:var(--vela-radius);
+    flex:none; width:32px; height:32px; padding:0; margin-block:-4px; margin-inline:0 -6px; border-radius:var(--vela-radius);
   }
   .v-dialog [data-part="close"]:hover { background:var(--vela-subtle) }
   @media (pointer:coarse) {
@@ -237,14 +257,17 @@
   .v-dropdown [role=menuitem]:disabled, .v-combo [aria-disabled=true]:not([data-part]) { opacity:.6 }
   .v-dropdown [role=menuitem]:focus-visible { outline:var(--vela-focus-width) solid var(--vela-accent); outline-offset:-2px }
   .v-combo { position:relative }
-  .v-combo > .v-input { padding-inline-end:34px }
   .v-combo > svg {
-    position:absolute; top:50%; transform:translateY(-50%); inset-inline-end:12px;
+    /* The combobox anchors to the outer box, one border pixel beyond the padding box. */
+    position:absolute; top:50%; transform:translateY(-50%); inset-inline-end:calc(var(--v-icon-slot) / 2 + 1px - 8px);
     color:var(--vela-muted); pointer-events:none;
   }
   .v-combo [role=option][hidden] { display:none }
   .v-combo [role=option][aria-selected=true] { color:var(--vela-accent); font-weight:550 }
-  .v-combo [aria-selected=true]::after { content:"✓"; margin-inline-start:auto }
+  .v-combo [role=option][aria-selected=true]::after {
+    content:""; flex:none; margin-inline-start:auto; margin-inline-end:4px; box-sizing:border-box;
+    width:6px; height:11px; border:solid currentColor; border-width:0 1.75px 1.75px 0; transform:translateY(-1px) rotate(45deg);
+  }
   .v-combo [role=option][data-active] { background:color-mix(in srgb, var(--vela-accent) 10%, var(--vela-surface)) }
   .v-combo [data-part=empty] { justify-content:center; cursor:default }
 
@@ -261,7 +284,7 @@
   }
   .v-toast [data-part=close] {
     display:grid; place-items:center; flex:none; cursor:pointer; border:0; border-radius:var(--vela-radius);
-    margin-inline-end:-6px; padding:0; width:30px; height:30px; background:none; color:inherit;
+    margin-inline-end:-6px; padding:0; width:32px; height:32px; background:none; color:inherit;
   }
   .v-toast [data-part=close]:hover { background:color-mix(in srgb,currentColor 10%,transparent) }
   .v-toast [data-part=close]:focus-visible,.v-table:focus-visible { outline:var(--vela-focus-width) solid var(--vela-accent); outline-offset:2px }
@@ -337,6 +360,7 @@
   :is(.v-item,.v-empty) > [data-part=body] > div,.v-attachment small,.v-message small {
     display:block; color:var(--vela-muted); margin-top:2px; font-size:var(--vela-font-sm,calc(var(--vela-font) - 1px));
   }
+  .v-attachment > .v-button { margin-inline-end:calc((18px - var(--v-height)) / 2) }
   .v-attachment a,.v-hover > a { color:var(--vela-accent); text-underline-offset:3px; text-decoration:underline }
   .v-bubble { width:fit-content; max-width:100%; padding:10px 14px; border-radius:calc(var(--vela-radius) + 6px); border-end-start-radius:3px; background:var(--vela-subtle); overflow-wrap:anywhere }
   .v-bubble[data-outgoing=True] { margin-inline-start:auto; background:color-mix(in srgb,var(--vela-accent) 13%,var(--vela-surface)); border-end-start-radius:calc(var(--vela-radius) + 6px); border-end-end-radius:3px }
@@ -357,7 +381,12 @@
   }
   .v-input-group:has(> [data-part=error]) { flex-wrap:wrap }
   .v-input-group > [data-part=error] { flex:1 0 100%; order:1; color:var(--vela-danger); font-size:var(--vela-font-sm,calc(var(--vela-font) - 1px)); padding-bottom:6px }
-  .v-input-group > span:not([data-part=error]) { color:var(--vela-muted); white-space:nowrap }
+  .v-input-group > span:not([data-part=error]) {
+    display:inline-flex; align-items:center; gap:.4em; color:var(--vela-muted); white-space:nowrap; line-height:1.25;
+  }
+  @media (pointer:fine) {
+    .v-input-group > .v-input { min-height:calc(var(--v-height) - 2px) }
+  }
   .v-input-group > .v-input { border:none; flex:1; padding-inline:3px; box-shadow:none; outline:none }
   .v-input-group:focus-within { border-color:var(--vela-accent); box-shadow:0 0 0 calc(var(--vela-focus-width) + 1px) color-mix(in srgb,var(--vela-accent) 16%,transparent) }
   .v-input-group:has([aria-invalid=true]) { border-color:var(--vela-danger) }
@@ -391,7 +420,7 @@
   .v-progress::-webkit-progress-bar { background:var(--vela-subtle) }
   .v-progress::-webkit-progress-value { background:var(--vela-accent); border-radius:inherit; transition:width var(--vela-speed) }
   .v-progress::-moz-progress-bar { background:var(--vela-accent) }
-  .v-spinner { display:inline-block; width:20px; height:20px; color:var(--vela-accent); border-radius:50%; border:2px solid; border-right-color:transparent; animation:v-spin .8s linear infinite }
+  .v-spinner { display:inline-block; vertical-align:middle; flex:none; width:20px; height:20px; color:var(--vela-accent); border-radius:50%; border:2px solid; border-right-color:transparent; animation:v-spin .8s linear infinite }
   .v-spinner[data-size=Small] { width:15px; height:15px }
   .v-spinner[data-size=Large] { width:28px; height:28px; border-width:3px }
   .v-skeleton { display:block; max-width:100%; background:color-mix(in srgb,var(--vela-line) 80%,var(--vela-subtle)); animation:v-pulse 1.6s ease-in-out infinite alternate }
@@ -406,9 +435,9 @@
   .v-navigation { gap:4px; min-width:0 }
   .v-navigation[data-vertical=True],.v-nav-list { display:flex; flex-direction:column; align-items:stretch; gap:3px }
   .v-nav-entry {
-    display:flex; align-items:center; text-align:start; gap:10px; min-height:var(--vela-height);
+    display:flex; align-items:center; text-align:start; gap:9px; min-height:var(--vela-height);
     padding:7px 11px; box-sizing:border-box; min-width:0; border:0; border-radius:var(--vela-radius);
-    background:transparent; color:var(--vela-muted); font:inherit; font-weight:520; text-decoration:none;
+    background:transparent; color:var(--vela-muted); font:inherit; font-weight:520; line-height:1.3; text-decoration:none;
     overflow-wrap:anywhere; cursor:pointer;
   }
   .v-nav-entry:is(:hover,:focus-visible),.v-nav-flyout:has(:popover-open) > .v-nav-entry {
@@ -420,9 +449,11 @@
     color:var(--vela-accent); background:color-mix(in srgb,var(--vela-accent) 10%,var(--vela-background)); font-weight:600
   }
   .v-nav-icon { display:inline-grid; place-items:center; flex:none; width:18px; height:18px; line-height:1 }
-  .v-nav-icon > svg { width:100%; height:100% }
+  .v-nav-icon > svg { display:block; width:100%; height:100% }
   .v-nav-row { display:flex; align-items:center }
   .v-nav-row > :first-child { flex:1 }
+  .v-nav-row > button:not(:first-child) { justify-content:center; width:var(--vela-height); padding-inline:0 }
+  .v-nav-row > button:not(:first-child) > .v-nav-chevron { margin:0 }
   .v-nav-chevron { flex:none; margin-inline-start:auto }
   .v-nav-entry[aria-expanded=true] > .v-nav-chevron { transform:rotate(180deg) }
   .v-nav-group > .v-nav-list { margin:3px 0; margin-inline-start:19px; padding-inline-start:9px; border-inline-start:1px solid var(--vela-line) }
@@ -453,13 +484,20 @@
   .v-calendar + small { display:block; text-align:center; margin-top:10px }
   :is(.v-calendar,.v-carousel) > [data-part=controls] { display:flex; align-items:center; justify-content:space-between; gap:10px }
   .v-carousel > [data-part=controls] { margin-top:10px; color:var(--vela-muted); font-size:var(--vela-font-sm,calc(var(--vela-font) - 1px)) }
-  .v-calendar [data-part=period] { display:flex; align-items:center; justify-content:center; gap:2px; min-width:0 }
+  .v-calendar > [data-part=controls] { container:vela-period / inline-size; gap:4px }
+  .v-calendar [data-part=period] { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:2px; min-width:0; white-space:nowrap }
+  .v-calendar [data-part=short-month] { display:none }
+  @container vela-period (max-width:20em) {
+    .v-calendar [data-part=month-heading]:has([data-part=short-month]) > span:first-child { display:none }
+    .v-calendar [data-part=short-month] { display:inline }
+    .v-calendar [data-part=period] > button { gap:2px; padding-inline:3px }
+  }
   .v-calendar [data-part=period] button {
     display:inline-flex; align-items:center; justify-content:center; gap:3px; min-height:32px; padding:4px 5px;
     border:0; border-radius:var(--vela-radius); background:none; color:inherit; font:inherit; font-weight:600; cursor:pointer;
   }
   .v-calendar [data-part=period] button:hover { background:var(--vela-subtle) }
-  .v-calendar [data-part=period] button svg { flex:none; color:var(--vela-muted) }
+  .v-calendar [data-part=period] button svg { flex:none; color:var(--vela-muted); width:14px; height:14px }
   .v-calendar [data-part=period] button[aria-expanded=true] svg { transform:rotate(180deg) }
   .v-calendar :is([data-part=years],[data-part=months]) { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:10px }
   .v-calendar [data-part=days] { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px; margin-top:10px; text-align:center }
@@ -544,6 +582,7 @@
   .v-transcript { position:relative }
   .v-transcript > div { overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; border-radius:inherit }
   .v-transcript > div > div { display:grid; padding:14px; gap:16px }
+  .v-transcript > button:not([hidden]) { display:inline-flex; align-items:center; gap:.4em; line-height:1.25 }
   .v-transcript > button {
     position:absolute; left:50%; bottom:10px; transform:translateX(-50%); font:inherit; font-size:var(--vela-font-sm,calc(var(--vela-font) - 1px));
     border:1px solid var(--vela-line); border-radius:24px; padding:6px 12px; white-space:nowrap;
@@ -564,8 +603,10 @@
   .v-grid [role=status] { font-size:var(--vela-font-sm,calc(var(--vela-font) - 1px)); color:var(--vela-muted); white-space:nowrap; font-variant-numeric:tabular-nums }
   .v-grid [data-part=sort] {
     cursor:pointer; padding:4px 0; border:none; color:inherit; background:transparent; font:inherit; white-space:nowrap;
-    display:inline-flex; gap:5px; align-items:center;
+    display:inline-flex; gap:5px; align-items:center; line-height:1.25;
   }
+  .v-grid [data-part=sort] > span { overflow:hidden; text-overflow:ellipsis }
+  .v-grid [data-part=sort] > svg { flex:none; width:1em; height:1em }
   .v-grid th[aria-sort] [data-part=sort],.v-grid [data-part=sort]:enabled:hover { color:var(--vela-accent) }
   .v-grid .v-table tr:has(> td > .v-checkbox:checked) { background:color-mix(in srgb,var(--vela-accent) 8%,var(--vela-surface)) }
   .v-grid .v-table[aria-busy=true] tbody { color:var(--vela-muted) }
@@ -590,7 +631,7 @@
   }
   .v-tree [data-part=leaf]::before { content:""; width:5px; height:5px; border-radius:50%; background:var(--vela-edge) }
   .v-tree [aria-selected=true] > [data-part=leaf]::before { background:var(--vela-accent) }
-  .v-tree [aria-expanded=false]:dir(rtl) svg { transform:rotate(180deg) }
+  .v-tree [aria-expanded=false]:dir(rtl) > [data-part=toggle] svg { transform:rotate(180deg) }
   .v-tree [aria-expanded=true] > [data-part=toggle] svg { transform:rotate(90deg) }
   .v-tree [role=treeitem] > .v-badge { margin-inline-start:auto }
   .v-virtual { overflow-y:auto; overflow-anchor:none; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:var(--vela-edge) transparent }
@@ -603,7 +644,7 @@
   :is(.v-grid [data-part=sort],.v-virtual,.v-tree [role=treeitem]):focus-visible { outline:var(--vela-focus-width) solid var(--vela-accent); outline-offset:2px }
   .v-tree [role=treeitem]:focus-visible { outline-offset:-2px }
   .v-range { display:flex; align-items:center; position:relative; font-variant-numeric:tabular-nums; text-align:start; cursor:pointer }
-  .v-range svg { position:absolute; inset-inline-end:10px; color:var(--vela-muted) }
+  .v-range > svg { position:absolute; inset-inline-end:calc(var(--v-icon-slot) / 2 - 9px); color:var(--vela-muted) }
   .v-range [data-empty] { color:var(--vela-muted) }
   .v-range [data-part=value] { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
   .v-picker[data-kind=range] [role=status] {
@@ -705,7 +746,7 @@
   .v-prompt > [data-part=toolbar],.v-prompt [data-part=tools] { display:flex; align-items:center; gap:8px }
   .v-prompt [data-part=tools] { flex:1; min-width:0; flex-wrap:wrap; color:var(--vela-muted); font-size:var(--vela-font-sm,calc(var(--vela-font) - 1px)) }
   .v-prompt [data-part=toolbar] > button {
-    display:grid; place-items:center; flex:none; width:34px; height:34px; border:0; border-radius:50%;
+    display:grid; place-items:center; flex:none; width:34px; height:34px; padding:0; border:0; border-radius:50%;
     cursor:pointer; background:var(--vela-text); color:var(--vela-surface);
   }
   .v-prompt [data-part=toolbar] > button:disabled { cursor:not-allowed; background:var(--vela-subtle); color:var(--vela-muted) }
@@ -713,18 +754,20 @@
     outline:var(--vela-focus-width) solid var(--vela-accent); outline-offset:2px;
   }
   :is(.v-thinking,.v-tool,.v-sources) > summary {
-    display:flex; gap:8px; flex-wrap:wrap; align-items:center; font-size:var(--vela-font-sm,calc(var(--vela-font) - 1px)); color:var(--vela-muted);
+    display:flex; align-items:center; gap:8px; box-sizing:border-box; overflow-wrap:anywhere;
+    font-size:var(--vela-font-sm,calc(var(--vela-font) - 1px)); line-height:1.35; color:var(--vela-muted);
     cursor:pointer; list-style:none; min-height:26px; width:fit-content; max-width:100%;
   }
   :is(.v-thinking,.v-tool,.v-sources) > summary::-webkit-details-marker { display:none }
-  :is(.v-thinking,.v-tool,.v-sources) > summary::after {
-    content:""; width:6px; height:6px; margin:-3px 4px 0 2px; border:solid currentColor;
-    border-width:0 1.5px 1.5px 0; transform:rotate(45deg);
+  :is(.v-thinking,.v-tool,.v-sources) > summary > svg { flex:none }
+  :is(.v-thinking,.v-tool,.v-sources)[open] > summary > svg:last-child { transform:rotate(180deg) }
+  :is(.v-thinking,.v-tool) > summary > [data-part=meta] {
+    flex:1 1 auto; min-width:0; display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px;
   }
-  :is(.v-thinking,.v-tool,.v-sources)[open] > summary::after { transform:rotate(225deg); margin-top:3px }
+  .v-sources li > a > svg { width:1em; height:1em; vertical-align:-.12em }
   .v-thinking > [data-part=content] { padding-inline-start:14px; margin:6px 0 6px 6px; border-inline-start:2px solid var(--vela-line); color:var(--vela-muted) }
   .v-tool { border:1px solid var(--vela-line); border-radius:var(--vela-radius); background:var(--vela-surface) }
-  .v-tool > summary { width:auto; padding:8px 12px }
+  .v-tool > summary { width:auto; padding:8px 12px; min-height:36px }
   .v-tool > summary strong { color:var(--vela-text); font-weight:550; margin-inline-end:auto }
   .v-tool > [data-part=content] { border-top:1px solid var(--vela-line); padding:12px; display:grid; gap:10px; color:var(--vela-muted); font-size:var(--vela-font-sm,calc(var(--vela-font) - 1px)) }
   .v-tool pre { white-space:pre-wrap; margin:4px 0 0; background:var(--vela-subtle); padding:8px 12px; border-radius:6px; color:var(--vela-text) }
@@ -782,7 +825,10 @@
     padding:7px 9px; border:none; background:none; color:inherit; cursor:pointer;
     text-align:start; border-radius:inherit; font:inherit; font-size:var(--vela-font-sm,calc(var(--vela-font) - 1px)); min-width:0;
   }
-  .v-conversation [data-part=item] > button:last-child:not(:only-child) { display:grid; place-items:center; color:var(--vela-muted) }
+  .v-conversation [data-part=item] > [data-part=rename] {
+    display:grid; place-items:center; flex:none; width:34px; height:34px; padding:0; color:var(--vela-muted);
+  }
+  .v-conversation [data-part=rename]:enabled:hover { color:var(--vela-text); background:var(--vela-subtle) }
   .v-conversation [data-part=select] { flex:1; white-space:nowrap; text-overflow:ellipsis; overflow:hidden }
   .v-conversation [data-part=edit] { display:flex; gap:5px; flex-wrap:wrap; min-width:0; padding:4px }
   :is(.v-conversation button,.v-suggestion button):focus-visible,.v-upload [data-part=picker]:focus-within {
@@ -790,12 +836,14 @@
   }
   .v-suggestion { display:flex; gap:8px; flex-wrap:wrap }
   .v-suggestion > button,.v-upload [data-part=picker] {
-    display:inline-flex; align-items:center; gap:6px; padding:6px 12px; font-size:var(--vela-font-sm,calc(var(--vela-font) - 1px)); background:var(--vela-surface);
+    display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:6px 12px;
+    font-size:var(--vela-font-sm,calc(var(--vela-font) - 1px)); line-height:1.25; min-height:calc(var(--vela-height) - 2px); background:var(--vela-surface);
     border:1px solid var(--vela-line); border-radius:999px; max-width:100%; box-sizing:border-box; cursor:pointer;
   }
   .v-suggestion > button:enabled:hover,.v-upload [data-part=picker]:hover { border-color:var(--vela-edge); background:var(--vela-subtle) }
   .v-suggestion > button:disabled,.v-upload [data-part=picker]:has(:disabled) { opacity:.55; cursor:not-allowed }
   .v-upload [data-part=picker] { position:relative; width:fit-content; overflow:hidden; border-radius:var(--vela-radius) }
+  .v-upload [data-part=picker] > svg { flex:none; margin-inline-start:-1px }
   .v-upload input { position:absolute; inset:0; width:100%; height:100%; opacity:0; font-size:0; cursor:inherit }
   .v-upload input::file-selector-button { cursor:inherit }
   .v-upload [data-part=file] { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:8px; border:1px solid var(--vela-line); border-radius:var(--vela-radius) }
@@ -910,7 +958,7 @@
     font:inherit; color:inherit; border:0; padding:4px; background:none; cursor:pointer; text-align:start;
   }
   .v-files li > button:not(.v-button) { display:flex; flex:1; align-items:center; gap:9px; min-width:0; min-height:34px }
-  .v-files li svg { flex:none; color:var(--vela-accent) }
+  .v-files li > button:not(.v-button) > svg { flex:none; color:var(--vela-accent) }
   .v-files nav [aria-current],.v-files button:not(.v-button):enabled:hover { color:var(--vela-accent) }
   .v-files button:disabled,.v-stepper button:disabled { cursor:default }
   .v-files button:focus-visible,.v-stepper li button:focus-visible { outline:var(--vela-focus-width) solid var(--vela-accent); outline-offset:1px }
@@ -935,7 +983,7 @@
   .v-kanban article[draggable=true] { cursor:grab }
   .v-stepper ol { display:flex; align-items:center; flex-wrap:wrap; gap:10px; padding-bottom:12px; border-bottom:1px solid var(--vela-line) }
   .v-stepper li button { display:flex; align-items:center; gap:6px; color:var(--vela-muted) }
-  .v-stepper li button span { display:grid; place-items:center; width:24px; height:24px; border-radius:50%; background:var(--vela-subtle) }
+  .v-stepper li button span { display:grid; place-items:center; flex:none; width:24px; height:24px; border-radius:50%; background:var(--vela-subtle) }
   .v-stepper [aria-current=step] { font-weight:600; color:var(--vela-accent) }
   .v-stepper [aria-current=step] span { color:var(--vela-surface); background:var(--vela-accent) }
   .v-stepper > [role=alert] { color:var(--vela-danger) }
@@ -1038,9 +1086,9 @@
 
 @layer vela {
   .v-picker { display:block; position:relative; color-scheme:var(--vela-scheme); min-width:0 }
-  .v-picker > .v-input { padding-inline-end:40px; font-variant-numeric:tabular-nums }
+  .v-picker > .v-input { font-variant-numeric:tabular-nums }
   .v-picker > [data-part=open] {
-    position:absolute; inset-block:1px; inset-inline-end:1px; width:36px; display:grid; place-items:center;
+    position:absolute; inset-block:1px; inset-inline-end:1px; width:var(--v-icon-slot); display:grid; place-items:center;
     border:none; padding:0; background:transparent; color:var(--vela-muted); border-radius:var(--vela-input-radius,var(--vela-radius)); cursor:pointer
   }
   .v-picker > [data-part=open]:disabled { cursor:default; opacity:.55 }
@@ -1053,7 +1101,6 @@
   .v-picker > .v-floating:empty { visibility:hidden }
   .v-picker .v-calendar { padding:0; border:0; background:none; width:100% }
   .v-picker .v-calendar [data-part=controls] { font-weight:550 }
-  .v-picker .v-calendar [data-part=controls] .v-button { font-size:18px; min-width:32px; padding-inline:6px }
   .v-calendar [data-part=days] button[aria-current=date][aria-pressed=false]:enabled {
     color:var(--vela-accent); background:color-mix(in srgb,var(--vela-accent) 10%,var(--vela-surface));
     text-decoration:none; box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--vela-accent) 40%,transparent)
@@ -1079,8 +1126,10 @@
   .v-calendar :is([data-part=days],[data-part=years],[data-part=months]) button[aria-pressed=true]:focus-visible { outline-color:var(--vela-on-accent,var(--vela-background)); outline-offset:-4px }
   @media(pointer:coarse) {
     .v-picker [role=option] { min-height:44px }
-    .v-picker > [data-part=open] { width:44px }
-    .v-picker > .v-input { padding-inline-end:46px }
+    :is(.v-select,.v-combo,.v-picker,.v-range) { --v-icon-slot:44px }
+    .v-calendar [data-part=period] button,.v-conversation [data-part=select],.v-upload [data-part=picker] { min-height:44px }
+    .v-conversation [data-part=item] > [data-part=rename],.v-prompt [data-part=toolbar] > button { width:44px; height:44px }
+    .v-attachment > .v-button { margin-inline-end:-13px }
   }
 
   /* Let the browser keep native selection, type-ahead, form submission and optgroups. */

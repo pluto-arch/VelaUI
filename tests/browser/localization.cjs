@@ -59,6 +59,19 @@ module.exports = async function localization({page, visit, url, audit}) {
   await counter.filter({hasText:"Add to list (1)"}).waitFor();
   await audit('English component guide');
 
+  await page.setViewportSize({width:320,height:800});
+  await visit('/components?name=VCalendar');
+  const calendar = page.locator('#CalendarBasic .v-calendar');
+  await calendar.locator('[data-part=month-heading]').click();
+  await calendar.getByRole('button',{name:'Sep',exact:true}).click();
+  const month = calendar.locator('[data-part=month-heading]');
+  await month.locator('[data-part=short-month]').filter({hasText:'Sep'}).waitFor();
+  assert.match(await month.getAttribute('aria-label'),/September/);
+  const year = calendar.locator('[data-part=heading]');
+  assert.equal((await month.boundingBox()).y,(await year.boundingBox()).y);
+  await page.setViewportSize({width:1360,height:900});
+  await month.locator('span:visible').filter({hasText:'September'}).waitFor();
+
   await visit('/playground?name=VButton');
   await page.getByRole('button',{name:'Edit snippet'}).click();
   assert.match(await page.locator('textarea').first().inputValue(), /Workspace ready/);

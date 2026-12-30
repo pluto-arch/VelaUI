@@ -87,7 +87,9 @@ public static partial class Library
                 new("Variant", "VVariant", "Primary", "Primary、Secondary、Outline、Ghost 或 Danger。"),
                 Size, new("Disabled", "bool", "false", "禁止点击并移出 Tab 顺序。"),
                 new("Loading", "bool", "false", "显示旋转指示器，设置 aria-busy 并禁用按钮。"), Content, Class
-            ], new("基础操作", typeof(ButtonBasic), "点击加入清单，再清空计数。"), ButtonVariants with { Title = "外观与禁用" }, ButtonSizes,
+            ], new("基础操作", typeof(ButtonBasic), "点击加入清单，再清空计数。"), ButtonVariants with { Title = "外观与禁用" },
+            new("图标与文字", typeof(ButtonIcons), "将 SVG 直接放在文字前后，按钮会将两者一起居中。省略图标宽高可跟随字号缩放。纯图标按钮请设置 aria-label。"),
+            ButtonSizes,
             new("局部覆盖", typeof(ButtonTheme), "在局部容器设置 --vela-button-radius 和 --vela-primary，其他按钮仍继承全局主题。")),
         new("VCard", "卡片", "基础", "将一组相关信息和操作放在同一个有边界的容器中。", Native,
             "根元素是 div。使用实际标题标明区域，在卡片内放入独立链接或按钮。卡片本身不进入键盘焦点顺序。",

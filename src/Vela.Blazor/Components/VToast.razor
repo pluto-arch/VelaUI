@@ -9,9 +9,7 @@
              @onfocusin="() => Focus(item, true)" @onfocusout="() => Focus(item, false)">
             <span>@item.Text</span>
             <button type="button" aria-label="@(CloseLabel ?? Locale.DismissNotification)" data-part="close" @onclick="() => Remove(item)">
-                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5">
-                    <path d="m4 4 8 8M12 4l-8 8"/>
-                </svg>
+                @ControlIcons.Close
             </button>
         </div>
     }

@@ -19,9 +19,17 @@
 
 ```razor
 <VButtonGroup Label="缩放控制">
-    <VButton Variant="VVariant.Outline" aria-label="缩小" Disabled="@(zoom <= 50)" OnClick="() => zoom -= 10">−</VButton>
+    <VButton Variant="VVariant.Outline" aria-label="缩小" Disabled="@(zoom <= 50)" OnClick="() => zoom -= 10">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M5 12h14" />
+        </svg>
+    </VButton>
     <VButton Variant="VVariant.Outline" OnClick="() => zoom = 100">@zoom%</VButton>
-    <VButton Variant="VVariant.Outline" aria-label="放大" Disabled="@(zoom >= 200)" OnClick="() => zoom += 10">+</VButton>
+    <VButton Variant="VVariant.Outline" aria-label="放大" Disabled="@(zoom >= 200)" OnClick="() => zoom += 10">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M5 12h14M12 5v14" />
+        </svg>
+    </VButton>
 </VButtonGroup>
 @code { int zoom = 100; }
 ```

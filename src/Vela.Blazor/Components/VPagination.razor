@@ -2,7 +2,7 @@
 <nav @attributes="Attributes" aria-label="@(Label ?? Locale.Pagination)" class="v-pagination @Class">
     <VButton Variant="VVariant.Outline" Size="@Size" Disabled="@(Disabled || Current <= 1)"
              aria-label="@(PreviousLabel ?? Locale.PreviousPage)" OnClick="() => Go(Current - 1)">
-        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3 5 8l5 5"/></svg>
+        @ControlIcons.Previous
     </VButton>
     @foreach (var number in Numbers())
     {
@@ -20,7 +20,7 @@
     <span data-part="compact" aria-live="polite">@Current / @Pages</span>
     <VButton Variant="VVariant.Outline" Size="@Size" Disabled="@(Disabled || Current >= Pages)"
              aria-label="@(NextLabel ?? Locale.NextPage)" OnClick="() => Go(Current + 1)">
-        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m6 3 5 5-5 5"/></svg>
+        @ControlIcons.Next
     </VButton>
 </nav>
 

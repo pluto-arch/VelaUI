@@ -8,7 +8,13 @@
 <PageTitle>工作台 · @Store.Options.Name</PageTitle>
 <div class="row">
     <div><h1 tabindex="-1">工作台</h1><p>查看组织成员与角色分布。</p></div>
-    @if (Store.CanEdit) { <VButton OnClick="() => editor.Show()">＋ 新增成员</VButton> }
+    @if (Store.CanEdit)
+    {
+        <VButton OnClick="() => editor.Show()">
+            <AddIcon />
+            新增成员
+        </VButton>
+    }
 </div>
 
 <div class="metrics">

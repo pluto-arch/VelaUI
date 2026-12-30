@@ -5,7 +5,7 @@
 <div @attributes="Attributes" class="v-calendar @Class" role="group" aria-label="@(Label ?? Locale.Calendar)" @ref="root">
     <div data-part="controls">
         <VButton Size="VSize.Small" Variant="VVariant.Outline" aria-label="@PageLabel(-1)"
-                 Disabled="@(!CanPage(-1))" OnClick="() => Page(-1)">‹</VButton>
+                 Disabled="@(!CanPage(-1))" OnClick="() => Page(-1)">@ControlIcons.Previous</VButton>
         <div data-part="period" aria-live="polite">
             @if (view == View.Days)
             {
@@ -23,7 +23,7 @@
             }
         </div>
         <VButton Size="VSize.Small" Variant="VVariant.Outline" aria-label="@PageLabel(1)"
-                 Disabled="@(!CanPage(1))" OnClick="() => Page(1)">›</VButton>
+                 Disabled="@(!CanPage(1))" OnClick="() => Page(1)">@ControlIcons.Next</VButton>
     </div>
     @if (view == View.Years)
     {
@@ -143,9 +143,11 @@
         data-part="@(target == View.Months ? "month-heading" : "heading")" aria-label="@label"
         aria-expanded="@(target == View.Days ? "true" : "false")" @onclick="() => Show(target)">
         <span>@text</span>
-        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
-            <path d="m4 6 4 4 4-4"/>
-        </svg>
+        @if (target == View.Months && Locale.MonthFormat.Contains("MMMM", StringComparison.Ordinal))
+        {
+            <span data-part="short-month">@month.ToString("MMM", Locale.Culture)</span>
+        }
+        @ControlIcons.Expand
     </button>;
 
     private void Show(View target)

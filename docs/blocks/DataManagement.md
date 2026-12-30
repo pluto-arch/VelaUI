@@ -42,7 +42,12 @@
 <div class="vb-page vb-projects">
     <div class="vb-row">
         <div><h2>项目管理</h2><p>工作区共有 @projects.Count 个项目，其中 @projects.Count(p => !p.Archived) 个正在运行。</p></div>
-        <VButton OnClick="() => Edit(null)">＋ 新建项目</VButton>
+        <VButton OnClick="() => Edit(null)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M5 12h14M12 5v14" />
+            </svg>
+            新建项目
+        </VButton>
     </div>
     <VCard Class="vb-stack">
         <div class="vb-row">

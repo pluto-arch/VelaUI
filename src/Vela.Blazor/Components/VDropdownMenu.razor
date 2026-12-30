@@ -5,9 +5,7 @@
     <VButton Variant="@Variant" Disabled="@(Disabled || Items.All(i => i.Disabled))" popovertarget="@id"
              aria-controls="@id" aria-haspopup="menu" aria-expanded="false">
         @Label
-        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16">
-            <path d="m3 6 5 5 5-5" stroke="currentColor" fill="none" stroke-width="1.6" />
-        </svg>
+        @ControlIcons.Expand
     </VButton>
     <div id="@id" class="v-floating" data-part="panel" data-placement="@Placement" popover="auto"
          role="menu" aria-label="@Label">

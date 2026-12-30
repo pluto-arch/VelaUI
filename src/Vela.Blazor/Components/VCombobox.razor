@@ -8,7 +8,7 @@
            aria-invalid="@Invalid" aria-describedby="@DescribedBy" data-size="@Size" type="text"
            autocomplete="off" placeholder="@(Placeholder ?? Locale.SearchOrChoose)" value="@SelectedLabel" disabled="@Disabled" />
     <input type="hidden" name="@NameAttributeValue" value="@CurrentValue" disabled="@Disabled" />
-    <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
         <path d="m4 6 4-4 4 4M4 10l4 4 4-4"/>
     </svg>
     <div popover="auto" id="@listId" role="listbox" aria-label="@(Field?.Label ?? DisplayName ?? Placeholder ?? Locale.SearchOrChoose)"

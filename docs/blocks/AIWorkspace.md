@@ -80,7 +80,10 @@
                                 {
                                     <span>@turn.Summary</span>
                                     <div><VButton Variant="VVariant.Outline" Size="VSize.Small" OnClick="() => ShowResult(turn)">
-                                        查看成果 ↗
+                                        查看成果
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                                            <path d="M5 19 19 5M7 5h12v12" />
+                                        </svg>
                                     </VButton></div>
                                 }
                                 else
@@ -113,7 +116,12 @@
                             <Actions>
                                 @if (item.Export == VRunState.Completed)
                                 {
-                                    <a class="vb-download" download="vela-draft.md" href="@("data:text/markdown;charset=utf-8," + Uri.EscapeDataString(item.Answer))">下载草稿 ↓</a>
+                                    <a class="vb-download" download="vela-draft.md" href="@("data:text/markdown;charset=utf-8," + Uri.EscapeDataString(item.Answer))">
+                                        下载草稿
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" width="14" height="14">
+                                            <path d="M12 4v16m-6-6 6 6 6-6" />
+                                        </svg>
+                                    </a>
                                 }
                             </Actions>
                             <Preview>

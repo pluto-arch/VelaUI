@@ -60,7 +60,7 @@ module.exports = async function blocks({page,visit,audit,shot}) {
   await page.locator('dialog[open] .v-navigation').waitFor();
   await click('项目管理');
   await close();
-  await see('＋ 新建项目');
+  await see('新建项目');
   await click('全屏');
   await stage.locator('[data-part=rail]').waitFor();
   await click('个人设置');
@@ -147,7 +147,7 @@ module.exports = async function blocks({page,visit,audit,shot}) {
   assert.ok(await input('任务失败').isChecked());
 
   await open('DataManagement');
-  await click('＋ 新建项目');
+  await click('新建项目');
   await click('保存项目');
   await see('请输入项目名称');
   await input('项目名称').fill('atlas');

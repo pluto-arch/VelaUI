@@ -223,6 +223,8 @@
   "按钮说明": "Button hint",
   "悬停保存草稿，或用 Tab 聚焦按钮。": "Hover over Save draft or focus it with Tab.",
   "图标按钮": "Icon button",
+  "图标与文字": "Icons and labels",
+  "将 SVG 直接放在文字前后，按钮会将两者一起居中。省略图标宽高可跟随字号缩放。纯图标按钮请设置 aria-label。": "Place an SVG before or after the label to center them together. Omit width and height to scale the icon with the font. Give icon-only buttons an aria-label.",
   "图标单独提供 aria-label，提示出现在下方。": "An independent aria-label names the icon. The tooltip appears below.",
   "把与当前对象有关的命令放入菜单。选择后触发回调并关闭。": "Group contextual commands. Selecting one invokes the callback and closes the menu.",
   "使用 Enter、空格或下方向键打开，向上键从末项开始。上下键循环并跳过禁用项，Home 和 End 跳到首尾。按 Esc 取消。危险外观只表达风险，删除等操作应由应用二次确认。": "Enter, Space or Down opens the menu. Up starts at the end. Up and Down wrap past disabled items. Home and End jump to the ends. Esc cancels. Confirm destructive actions separately.",

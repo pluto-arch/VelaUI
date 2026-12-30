@@ -7,10 +7,10 @@
         <div @key="Position">@ChildContent(Items[Position])</div>
         <div data-part="controls">
             <VButton Variant="VVariant.Outline" Size="VSize.Small" Disabled="@(Items.Count < 2 || !Loop && Position == 0)"
-                     OnClick="() => Move(-1)" aria-label="@(PreviousLabel ?? Locale.PreviousItem)">←</VButton>
+                     OnClick="() => Move(-1)" aria-label="@(PreviousLabel ?? Locale.PreviousItem)">@ControlIcons.Left</VButton>
             <span role="status">@(Position + 1) / @Items.Count</span>
             <VButton Variant="VVariant.Outline" Size="VSize.Small" Disabled="@(Items.Count < 2 || !Loop && Position == Items.Count - 1)"
-                     OnClick="() => Move(1)" aria-label="@(NextLabel ?? Locale.NextItem)">→</VButton>
+                     OnClick="() => Move(1)" aria-label="@(NextLabel ?? Locale.NextItem)">@ControlIcons.Right</VButton>
         </div>
     }
     else { @EmptyContent }

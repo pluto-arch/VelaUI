@@ -35,7 +35,7 @@
                 {
                     <VButton Size="VSize.Small" Disabled="@Disabled" Variant="VVariant.Outline" OnClick="() => Run([row])">@Locale.Retry</VButton>
                 }
-                <VButton Size="VSize.Small" Disabled="@Disabled" Variant="VVariant.Ghost" aria-label="@Locale.Format(Locale.RemoveFile, row.File.Name)" OnClick="() => Remove(row)">×</VButton>
+                <VButton Size="VSize.Small" Disabled="@Disabled" Variant="VVariant.Ghost" aria-label="@Locale.Format(Locale.RemoveFile, row.File.Name)" OnClick="() => Remove(row)">@ControlIcons.Close</VButton>
             }
         </div>
     }

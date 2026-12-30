@@ -90,8 +90,10 @@ dd { overflow-wrap:anywhere }
     .admin [data-part=topbar] > [data-part=actions] { gap:3px }
     .admin [data-part=topbar] .v-select { max-width:106px }
     .admin .v-chart { padding:15px }
-    .filters { grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; gap:5px }
-    .filters .v-select { padding-inline:6px; font-size:13px }
+    .filters { grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px }
+    .filters input { grid-column:1 / 4 }
+    .filters .v-select { grid-column:span 2; padding-inline-start:8px }
+    .filters .v-button { grid-column:4; grid-row:1; padding-inline:4px }
     h1 { font-size:22px }
     dl { grid-template-columns:68px minmax(0,1fr) }
 }

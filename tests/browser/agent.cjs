@@ -24,7 +24,7 @@ module.exports = async function agent({page, visit, audit}) {
   await click(page,'切换明暗主题');
   await click(page,'窄屏');
   await snap('-mobile');
-  await click(stage,'查看成果 ↗');
+  await click(stage,'查看成果');
   await stage.locator('.vb-agent-result:focus').waitFor();
   await click(stage,'工作区导航');
   await click(page.locator('dialog[open]'),'团队会议纪要');

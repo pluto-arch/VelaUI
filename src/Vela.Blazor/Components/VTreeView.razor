@@ -26,9 +26,7 @@
                     @if (row.Branch)
                     {
                         <span data-part="toggle" aria-hidden="true" @onclick:stopPropagation @onclick="() => Toggle(row)">
-                            <svg viewBox="0 0 16 16" width="15" height="15" stroke="currentColor" fill="none" stroke-width="1.6">
-                                <path d="m6 3 5 5-5 5"/>
-                            </svg>
+                            @ControlIcons.Next
                         </span>
                     }
                     else { <span data-part="leaf" aria-hidden="true"></span> }

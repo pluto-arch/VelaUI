@@ -57,6 +57,35 @@
 }
 ```
 
+## 图标与文字
+
+将 SVG 直接放在文字前后，按钮会将两者一起居中。省略图标宽高可跟随字号缩放。纯图标按钮请设置 aria-label。 [查看 ButtonIcons.razor](../../samples/Vela.Docs/Blocks/ButtonIcons.razor)
+
+```razor
+<div class="wrap">
+    <VButton Variant="VVariant.Outline" Disabled="@(zoom <= 50)" OnClick="() => zoom -= 10">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M5 12h14" />
+        </svg>
+        缩小
+    </VButton>
+    <VButton Variant="VVariant.Outline" Disabled="@(zoom >= 200)" OnClick="() => zoom += 10">
+        放大
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M5 12h14M12 5v14" />
+        </svg>
+    </VButton>
+    <VButton Variant="VVariant.Outline" aria-label="重置缩放" OnClick="() => zoom = 100">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M3 10a9 9 0 1 1 2 8M3 4v6h6" />
+        </svg>
+    </VButton>
+    <output>@zoom%</output>
+</div>
+
+@code { private int zoom = 100; }
+```
+
 ## 尺寸与加载
 
 选择尺寸，再触发加载。等待期间按钮保留原有宽度。 [查看 Sizes.razor](../../samples/Vela.Docs/Blocks/Sizes.razor)

@@ -11,7 +11,7 @@
     @if (OnRemove.HasDelegate)
     {
         <VButton Variant="VVariant.Ghost" Size="VSize.Small" aria-label="@($"{RemoveLabel ?? Locale.Remove} {Name}")"
-                 OnClick="() => OnRemove.InvokeAsync()">×</VButton>
+                 OnClick="() => OnRemove.InvokeAsync()">@ControlIcons.Close</VButton>
     }
 </div>
 

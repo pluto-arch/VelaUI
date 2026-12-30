@@ -54,7 +54,7 @@ async function main() {
     assert.equal(await field('搜索成员').inputValue(),'xu@');
     await button('重置').click();
     await page.waitForURL('**/members');
-    await button('＋ 新增成员').click();
+    await button('新增成员').click();
     await button('保存成员').click();
     await page.getByText('请输入姓名').waitFor();
     await field('姓名').fill('测试成员');
@@ -90,7 +90,7 @@ async function main() {
     await button('保存设置').click();
     await link('项目测试组').click();
     await page.locator('.v-table[data-dense=true]').waitFor();
-    await button('＋ 新增成员').click();
+    await button('新增成员').click();
     assert.equal(await field('角色').inputValue(),'管理员');
     await button('取消').click();
     await field('外观').selectOption('dark');

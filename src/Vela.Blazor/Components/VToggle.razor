@@ -1,6 +1,8 @@
 <button @attributes="Attributes" class="v-button v-toggle @Class" data-variant="Ghost" data-size="@Size"
         type="button" aria-pressed="@(Pressed ? "true" : "false")" disabled="@Disabled"
-        @onclick="() => PressedChanged.InvokeAsync(!Pressed)">@ChildContent</button>
+        @onclick="() => PressedChanged.InvokeAsync(!Pressed)">
+    <span data-part="content">@ChildContent</span>
+</button>
 
 @code {
     [Parameter] public bool Pressed { get; set; }

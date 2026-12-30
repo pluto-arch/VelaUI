@@ -48,6 +48,11 @@
 
 ```razor
 <VInputGroup>
+    <Prefix>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <circle cx="10.5" cy="10.5" r="7.5" /><path d="m16 16 5 5" />
+        </svg>
+    </Prefix>
     <ChildContent><VTextInput aria-label="文件名" @bind-Value="query" /></ChildContent>
     <Suffix><VButton Variant="VVariant.Ghost" Size="VSize.Small" OnClick="() => query = null">清空</VButton></Suffix>
 </VInputGroup>

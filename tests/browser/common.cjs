@@ -213,7 +213,7 @@ module.exports = async function common({page, visit, audit, shot}) {
   const viewport = block('MessageScrollerBasic').getByRole('region');
   await page.waitForFunction(()=>document.querySelector('.v-transcript > div').scrollTop > 0);
   await viewport.evaluate(el=>el.scrollTop=0);
-  const jump = button(page,'回到最新 ↓');
+  const jump = button(page,'回到最新');
   await jump.waitFor();
   await button(page,'追加消息').click();
   await viewport.getByText('完成步骤 9').waitFor();

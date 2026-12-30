@@ -6,7 +6,7 @@
     <div tabindex="0" role="region" aria-label="@Label" style="max-height:@(Math.Max(80, MaxHeight))px">
         <div>@ChildContent</div>
     </div>
-    <button type="button" hidden>@(JumpText ?? Locale.Jump) ↓</button>
+    <button type="button" hidden>@(JumpText ?? Locale.Jump) @ControlIcons.Down</button>
 </div>
 
 @code {

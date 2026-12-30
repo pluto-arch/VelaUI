@@ -1,9 +1,7 @@
 <details @attributes="Attributes" class="v-disclosure @Class" open="@Open" name="@Name">
     <summary data-part="trigger" @onclick="Toggle" @onclick:preventDefault="OpenChanged.HasDelegate">
         @Summary
-        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none">
-            <path d="m3.5 6 4.5 4.5L12.5 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
+        @ControlIcons.Expand
     </summary>
     <div data-part="content">@ChildContent</div>
 </details>

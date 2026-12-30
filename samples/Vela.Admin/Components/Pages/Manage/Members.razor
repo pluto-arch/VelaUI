@@ -7,7 +7,13 @@
 <PageTitle>成员管理 · @Store.Options.Name</PageTitle>
 <div class="row">
     <div><h1 tabindex="-1">成员管理</h1><p>选择成员姓名，查看资料与角色。</p></div>
-    @if (Store.CanEdit) { <VButton OnClick="() => editor.Show()">＋ 新增成员</VButton> }
+    @if (Store.CanEdit)
+    {
+        <VButton OnClick="() => editor.Show()">
+            <AddIcon />
+            新增成员
+        </VButton>
+    }
 </div>
 <div class="filters">
     <input class="v-input" type="search" aria-label="搜索成员" placeholder="搜索姓名或邮箱" value="@Query"

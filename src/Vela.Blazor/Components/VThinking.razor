@@ -2,9 +2,12 @@
 <details @attributes="Attributes" class="v-thinking @Class" data-state="@State" open="@Open">
     <summary data-part="trigger" @onclick="Toggle" @onclick:preventDefault="OpenChanged.HasDelegate">
         @if (State == VRunState.Running) { <VSpinner Size="VSize.Small" /> }
-        <span>@(Title ?? Locale.Thinking)</span>
-        <span data-part="state">@State.Label(Locale)</span>
-        @if (Duration is { } duration) { <span>@Locale.Format(Locale.Seconds, duration.TotalSeconds)</span> }
+        <span data-part="meta">
+            <span>@(Title ?? Locale.Thinking)</span>
+            <span data-part="state">@State.Label(Locale)</span>
+            @if (Duration is { } duration) { <span>@Locale.Format(Locale.Seconds, duration.TotalSeconds)</span> }
+        </span>
+        @ControlIcons.Expand
     </summary>
     <div data-part="content">@ChildContent</div>
 </details>
