@@ -3,7 +3,7 @@ using Vela.Blazor;
 
 namespace Vela.Docs;
 
-// Home is recreated on section changes. Keep browser preferences in the current circuit.
+// Home is recreated on section changes. Keep preferences for the current interactive session.
 internal sealed class DocsAppearance(IJSRuntime js)
 {
     private sealed record Preferences(string Mode, bool Dark, VTheme? Theme);

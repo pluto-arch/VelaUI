@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Vela.Docs</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <StaticWebAssetProjectMode>Default</StaticWebAssetProjectMode>
+    <NoDefaultLaunchSettingsFile>true</NoDefaultLaunchSettingsFile>
+    <IsPackable>false</IsPackable>
+    <DocsDir>../Vela.Docs/</DocsDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="$(VelaAspNetVersion)" />
+    <PackageReference Include="Microsoft.Extensions.AI.Abstractions" Version="10.11.1" />
+    <ProjectReference Include="../../src/Vela.Blazor/Vela.Blazor.csproj" />
+    <InternalsVisibleTo Include="Vela.Docs" />
+  </ItemGroup>
+  <!-- Compile the same UI for prerendering and browser interaction. Keep the published example paths stable. -->
+  <ItemGroup>
+    <Content Include="$(DocsDir)_Imports.razor;$(DocsDir)Routes.razor;$(DocsDir)Home.razor" Link="%(Filename)%(Extension)" />
+    <Content Include="$(DocsDir)Blocks/*.razor" Link="Blocks/%(Filename)%(Extension)" />
+    <Content Include="$(DocsDir)Components/*.razor" Link="Components/%(Filename)%(Extension)" />
+    <Content Include="$(DocsDir)Workspace/*.razor" Link="Workspace/%(Filename)%(Extension)" />
+    <Compile Include="$(DocsDir)Library*.cs;$(DocsDir)DocsAppearance.cs;$(DocsDir)FragmentPreview.cs;$(DocsDir)Syntax.cs;$(DocsDir)ThemeSettings.cs;$(DocsDir)WorkspaceChat.cs" />
+    <Compile Include="$(DocsDir)Workspace/*.cs;$(DocsDir)Localization/DocsLanguage.cs" />
+    <EmbeddedResource Include="$(DocsDir)Blocks/*.razor" LogicalName="Vela.Docs.Blocks.%(Filename).razor" />
+    <EmbeddedResource Include="$(DocsDir)Workspace/WorkspaceLayout.razor" LogicalName="Vela.Docs.Workspace.WorkspaceLayout.razor" />
+    <EmbeddedResource Include="$(DocsDir)Routes.razor" LogicalName="Vela.Docs.Routes.razor" />
+    <EmbeddedResource Include="$(DocsDir)wwwroot/examples.css;$(DocsDir)wwwroot/blocks.css" LogicalName="Vela.Docs.wwwroot.%(Filename).css" />
+    <EmbeddedResource Include="$(DocsDir)Localization/Guides.en.json" LogicalName="Vela.Docs.Localization.Guides.en.json" WithCulture="false" />
+    <EmbeddedResource Include="../../tests/RenderModes/Invite.razor" LogicalName="Vela.Docs.StaticInvite.razor" />
+  </ItemGroup>
+  <Import Project="$(DocsDir)Localization/Examples.targets" />
+</Project>

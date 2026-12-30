@@ -21,11 +21,12 @@ if (args is ["--export-admin", var target])
 }
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddScoped<Microsoft.Extensions.AI.IChatClient, DemoChatClient>();
-builder.Services.AddScoped<WorkspaceChat>();
-builder.Services.AddScoped<DocsAppearance>();
-builder.Services.AddSingleton(DocsBuild.Read(builder.Configuration));
-builder.Services.AddRazorComponents().AddInteractiveServerComponents();
+builder.Services.AddDocsUi();
+var docs = new DocsHost(builder.Configuration);
+builder.Services.AddSingleton(docs);
+var components = builder.Services.AddRazorComponents();
+if (docs.UseServer) components.AddInteractiveServerComponents();
+else components.AddInteractiveWebAssemblyComponents();
 builder.Services.AddHealthChecks();
 var app = builder.Build();
 if (app.Configuration.GetValue<bool>("Vela:TrustDockerGateway"))
@@ -51,12 +52,14 @@ languages.RequestCultureProviders = [
 app.UseRequestLocalization(languages);
 app.UseAntiforgery();
 app.MapHealthChecks("/healthz");
-app.MapGet("/version.json", (HttpResponse response, DocsBuild build) =>
+app.MapGet("/version.json", (HttpResponse response) =>
 {
     response.Headers.CacheControl = "no-store";
-    return build;
+    return docs.Build;
 });
 app.MapStaticAssets();
 app.MapGet("/blocks/download/{key}", BlockDownload.Get);
-app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
+var pages = app.MapRazorComponents<App>().AddAdditionalAssemblies(typeof(Routes).Assembly);
+if (docs.UseServer) pages.AddInteractiveServerRenderMode();
+else pages.AddInteractiveWebAssemblyRenderMode();
 app.Run();

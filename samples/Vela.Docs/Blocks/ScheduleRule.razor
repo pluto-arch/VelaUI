@@ -1,10 +1,10 @@
 @using System.ComponentModel.DataAnnotations
 
 <VForm TModel="Rule" Model="rule" OnValidSubmit="Save">
-    <VField Label="每日额度" Hint="1 到 100 的整数">
+    <VField Label="每日额度" Class="validation-slot" Hint="1 到 100 的整数">
         <VNumberInput @bind-Value="rule.Limit" Min="1" Max="100" Step="1" />
     </VField>
-    <VField Label="执行时间" Hint="09:00 到 18:00">
+    <VField Label="执行时间" Class="validation-slot" Hint="09:00 到 18:00">
         <VTimePicker @bind-Value="rule.Start" Min="@(new TimeOnly(9,0))" Max="@(new TimeOnly(18,0))" />
     </VField>
     <div><VButton Type="VButtonType.Submit">保存计划</VButton></div>

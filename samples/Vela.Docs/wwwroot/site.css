@@ -7,6 +7,12 @@ a:where(:not(.v-nav-entry,.v-breadcrumb a)) { text-decoration:none; color:inheri
 button:where(.icon,.launch,#find,.palette button,.filters button,.snippet button):not(:where(.v-button)) { padding:0; font:inherit; cursor:pointer; background:transparent; border:0; color:inherit }
 a:focus-visible, button:where(.icon,.launch,#find,.palette button,.filters button,.snippet button):not(:where(.v-button)):focus-visible { outline:2px solid var(--vela-accent); outline-offset:3px }
 .frame { width:min(1184px,90%); margin:auto }
+.docs-loading {
+  position:fixed; z-index:10; inset-inline-end:16px; bottom:16px; pointer-events:none;
+  padding:7px 12px; font-size:13px; border:1px solid var(--vela-line); border-radius:var(--vela-radius);
+  background:var(--vela-surface); color:var(--vela-muted); animation:docs-loading 0s .8s backwards
+}
+@keyframes docs-loading { from { visibility:hidden } }
 header { border-bottom:1px solid var(--vela-line) }
 .bar,.brand,.bar nav,#find,.icon,.browse,.actions,.toolbar,.filters,.palette,.demo-head,.results a { display:flex; align-items:center }
 .bar { height:68px; gap:18px }

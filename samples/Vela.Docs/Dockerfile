@@ -4,13 +4,15 @@ COPY Directory.Build.props ./
 COPY src/Vela.Blazor/Vela.Blazor.csproj src/Vela.Blazor/
 # The .NET 10 SDK detects .razor content at restore time to include blazor.web.js.
 COPY samples/Vela.Docs/Vela.Docs.csproj samples/Vela.Docs/App.razor samples/Vela.Docs/
+COPY samples/Vela.Docs.Client/Vela.Docs.Client.csproj samples/Vela.Docs.Client/DocsRoot.razor samples/Vela.Docs.Client/
 COPY samples/Vela.Docs/Localization/Examples.targets samples/Vela.Docs/Localization/
 RUN dotnet restore samples/Vela.Docs/Vela.Docs.csproj
 
 # The docs embed a downloadable admin template and the render-mode sample.
 COPY . .
 RUN dotnet publish samples/Vela.Docs/Vela.Docs.csproj -c Release --no-restore -o /out -p:UseAppHost=false \
-    && test -s /out/wwwroot/_framework/blazor.web.js
+    && test -s /out/wwwroot/_framework/blazor.web.js \
+    && test -s /out/wwwroot/_framework/Vela.Docs.Client.*.wasm
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble
 WORKDIR /app

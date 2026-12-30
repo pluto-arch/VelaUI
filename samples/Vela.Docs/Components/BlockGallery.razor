@@ -1,6 +1,5 @@
 @inject WorkspaceChat Chat
 @inject NavigationManager Navigation
-@inject IConfiguration Configuration
 
 <div class="block-gallery" data-full="@(full ? "true" : "false")">
     @if (!full)
@@ -87,7 +86,8 @@
 
 @code {
     [Parameter, EditorRequired] public PageBlock Current { get; set; } = default!;
-    private string? Preview => int.TryParse(Configuration["Vela:AdminPreviewPort"], out var port) && port is > 0 and <= 65535
+    [CascadingParameter(Name = "AdminPreviewPort")] private int? AdminPreviewPort { get; set; }
+    private string? Preview => AdminPreviewPort is int port
         ? new UriBuilder(Navigation.BaseUri) { Port = port, Path = "/" }.Uri.AbsoluteUri : null;
 
     bool narrow, full, source;

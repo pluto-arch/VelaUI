@@ -119,7 +119,7 @@ document.addEventListener('keydown', event => {
   }
 });
 
-// A full request applies the same culture to prerendering and the new server circuit.
+// The prerendered html lang also selects the browser runtime culture.
 // Reload in place so component, example and fragment links survive the switch.
 document.addEventListener('click', event => {
   const language = event.target.closest?.('[data-docs-language]')?.dataset.docsLanguage;

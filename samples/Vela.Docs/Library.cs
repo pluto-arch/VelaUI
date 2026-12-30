@@ -7,7 +7,8 @@ namespace Vela.Docs;
 public record Demo(string Title, Type Type, string Hint, string Category = "交互")
 {
     public string File => Type.Name + ".razor";
-    public string Source { get; } = DocsLanguage.BlockSource(Type);
+    private readonly Lazy<string> source = new(() => DocsLanguage.BlockSource(Type));
+    public string Source => source.Value;
 }
 
 public record Property(string Name, string Type, string Default, string Description);

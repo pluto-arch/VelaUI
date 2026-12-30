@@ -4,12 +4,13 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <IsPackable>false</IsPackable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../src/Vela.Blazor/Vela.Blazor.csproj" />
-    <PackageReference Include="Microsoft.Extensions.AI.Abstractions" Version="10.11.1" />
-    <EmbeddedResource Include="../../tests/RenderModes/Invite.razor" LogicalName="Vela.Docs.StaticInvite.razor" />
-    <EmbeddedResource Include="Routes.razor;Workspace/WorkspaceLayout.razor;Blocks/*.razor;wwwroot/examples.css;wwwroot/blocks.css" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="$(VelaAspNetVersion)" />
+    <ProjectReference Include="../Vela.Docs.Client/Vela.Docs.Client.csproj" />
+    <Compile Include="Program.cs;GuideExport.cs;BlockDownload.cs;DocsHost.cs" />
+    <Content Remove="Home.razor;Routes.razor;Workspace/**/*.razor;Components/**/*.razor;Blocks/**/*.razor;Localization/**/*.json" />
   </ItemGroup>
   <!-- The downloadable starter uses the same source files that the solution builds. -->
   <ItemGroup>
@@ -23,10 +24,5 @@
     <EmbeddedResource Include="../../src/Vela.Blazor/wwwroot/*.css;../../src/Vela.Blazor/wwwroot/*.js" LogicalName="AdminBundle/src/Vela.Blazor/wwwroot/%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../Directory.Build.props;../Vela.Admin/README.md;../../templates/vela-admin/Vela.Admin.slnx" LogicalName="AdminBundle/%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../templates/vela-admin/.template.config/template.json" LogicalName="AdminBundle/.template.config/template.json" />
-  </ItemGroup>
-  <Import Project="Localization/Examples.targets" />
-  <ItemGroup>
-    <Content Remove="Localization/**/*.json" />
-    <EmbeddedResource Include="Localization/Guides.en.json" WithCulture="false" />
   </ItemGroup>
 </Project>

@@ -3,6 +3,7 @@
 !README.md
 !src/Vela.Blazor/**
 !samples/Vela.Docs/**
+!samples/Vela.Docs.Client/**
 !samples/Vela.Admin/**
 !templates/vela-admin/**
 !tests/RenderModes/Invite.razor

@@ -72,17 +72,25 @@ su - deploy -c 'bash "$HOME/vela-docs/deploy/update-docs.sh"'
 
 在宝塔网站列表选中 `velaui.dotnetgeek.club`，把根路径反代到 `http://127.0.0.1:5168`，保留原始 Host、启用 WebSocket、关闭代理缓存。使用[完整配置示例](../deploy/nginx-vela-docs.conf)时替换根反代，保留 HTTPS 证书和续期配置。检查通过后重载。Docker 仅监听回环地址，无需开放公网端口 5168。
 
-确保 `/_blazor`、`/_framework/`、`/_content/` 和下载链接均经过反代。若使用 CDN，保留 WebSocket 支持并避免缓存动态页面。可从安装目录执行 `bash deploy/check-docs.sh https://velaui.dotnetgeek.club` 检查资源和模板（需要 unzip）。在浏览器确认示例按钮能响应、`/_blazor` 握手返回 101。
+确保 `/_framework/`、`/_content/` 和下载链接均经过反代。保留源站的压缩和缓存响应头，避免把动态 HTML、`/version.json` 或错误页缓存为发布资源。从安装目录执行 `bash deploy/check-docs.sh https://velaui.dotnetgeek.club` 检查资源和模板（需要 unzip）。WebAssembly 模式还会检查运行时和客户端程序集。
 
-## Cloudflare 与交互延迟
+## 交互模式与性能检查
 
-文档站使用 Blazor Interactive Server。即使首页和健康检查都返回 200，WebSocket 仍可能握手失败并回退到长轮询。在已安装浏览器测试依赖的开发机上，从仓库根目录检查实际连接和点击响应。
+默认模式为 Interactive WebAssembly。服务器先输出可阅读的页面，浏览器加载 .NET 运行时后接管交互。初次访问或发布新版本时，下载量和浏览器启动时间会影响首次可操作时间。正常运行时无需建立 `/_blazor` 长连接。模板 ZIP、Markdown 导出和服务端配置保留在宿主项目，浏览器使用离线演示数据。
+
+在已安装浏览器测试依赖的开发机上，用 Release 发布目录启动文档站。从仓库根目录运行以下命令。脚本记录首次可操作时间和点击到 DOM 更新的耗时，页面就绪后在测试浏览器内断网，检查开关、目录导航、VButton 自增与清空。它只验证已加载页面中的操作，刷新、语言切换和下载仍需要服务器。
 
 ```bash
-VELA_URL=https://velaui.dotnetgeek.club node tests/browser/transport.cjs
+VELA_URL=http://127.0.0.1:5168 node tests/browser/transport.cjs
 ```
 
-正常情况下可看到 WebSocket 帧数大于零、`Long Polling false`。耗时从浏览器触发点击开始，直到对应内容出现在 DOM 中，受当前网络影响。若握手返回 403 且响应含 `cf-mitigated: challenge`，可通过 Ray ID 在 [Cloudflare 安全事件](https://developers.cloudflare.com/waf/analytics/security-events/)中查找命中的规则，同时确认[网络设置中的 WebSockets](https://developers.cloudflare.com/network/websockets/) 已打开。
+若页面能显示但持续提示加载，请检查开发者工具的网络面板。确认 `/_framework/` 下的 JS、WASM 和语言数据加载成功，响应内容没有被代理替换成 HTML。使用正常缓存再刷新一次，观察带指纹的资源是否复用。
+
+### 备用 Server 模式与 Cloudflare
+
+需保留服务端交互时，为文档站进程设置 `Vela__UseServerInteractivity=true` 并重启。容器部署需在 Compose 的 `docs.environment` 中传入该变量并重新创建容器。此时需要代理 `/_blazor`，点击回调会受网络往返时间影响。运行 `VELA_DOCS_MODE=Server VELA_URL=http://127.0.0.1:5168 node tests/browser/transport.cjs` 检查 WebSocket。将 `VELA_URL` 替换为实际域名即可检查反代。
+
+正常情况下可看到 WebSocket 帧数大于零、`Long Polling false`。若握手返回 403 且响应含 `cf-mitigated: challenge`，可通过 Ray ID 在 [Cloudflare 安全事件](https://developers.cloudflare.com/waf/analytics/security-events/)中查找命中的规则，同时确认[网络设置中的 WebSockets](https://developers.cloudflare.com/network/websockets/) 已打开。
 
 本站的自定义质询规则包含 HTTP 版本限制，WebSocket 握手使用 HTTP/1.1 时也会命中。只把原规则中的 `(not http.request.version in {"HTTP/2" "HTTP/3"})` 替换成下面这一组，保留其他独立条件、WAF 规则和限速。Cloudflare 的 [`and` 优先级高于 `or`](https://developers.cloudflare.com/ruleset-engine/rules-language/operators/)，直接在一连串 `or` 的末尾追加例外只会影响最后一项。请求头不能用于身份认证，应用仍须执行自身的授权检查。
 

@@ -1,0 +1,14 @@
+@if (!RendererInfo.IsInteractive)
+{
+    <div class="docs-loading" role="status">@L("正在加载交互示例…", "Loading interactive examples…")</div>
+}
+<CascadingValue Value="Build" IsFixed>
+    <CascadingValue Name="AdminPreviewPort" Value="AdminPreviewPort" IsFixed>
+        <Routes />
+    </CascadingValue>
+</CascadingValue>
+
+@code {
+    [Parameter, EditorRequired] public DocsBuild Build { get; set; } = default!;
+    [Parameter] public int? AdminPreviewPort { get; set; }
+}

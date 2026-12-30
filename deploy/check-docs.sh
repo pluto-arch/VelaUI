@@ -18,6 +18,14 @@ blazor=$(grep -Eo 'src="_framework/blazor\.web(\.[a-zA-Z0-9_-]+)?\.js"' "$work/b
 css=$(grep -Eo 'href="_content/Vela\.Blazor/vela(\.[a-zA-Z0-9_-]+)?\.css"' "$work/button" | cut -d '"' -f2)
 get "$blazor" blazor
 grep -q 'Blazor' "$work/blazor"
+if grep -Fq '"type":"webassembly"' "$work/button"; then
+    runtime=$(grep -Eo 'href="_framework/dotnet(\.[a-zA-Z0-9_-]+)?\.js"' "$work/button" | cut -d '"' -f2)
+    get "$runtime" runtime
+    client=$(grep -Eo 'Vela\.Docs\.Client\.[a-zA-Z0-9_-]+\.wasm' "$work/runtime" | sort -u)
+    get "_framework/$client" client
+    # A proxy may serve an HTML fallback with status 200 for an unknown asset.
+    [[ $(od -An -tx1 -N4 "$work/client" | tr -d ' ') == 0061736d ]]
+fi
 get "$css" css
 grep -q '\.v-button' "$work/css"
 get blocks/download/VelaAdmin admin.zip

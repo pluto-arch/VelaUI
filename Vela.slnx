@@ -2,6 +2,7 @@
   <Folder Name="/samples/">
     <Project Path="samples/Vela.Admin/Vela.Admin.csproj" />
     <Project Path="samples/Vela.Docs/Vela.Docs.csproj" />
+    <Project Path="samples/Vela.Docs.Client/Vela.Docs.Client.csproj" />
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/Vela.Blazor/Vela.Blazor.csproj" />

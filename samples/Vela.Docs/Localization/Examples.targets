@@ -37,13 +37,13 @@
     <EnglishDir>$(BaseIntermediateOutputPath)$(Configuration)/$(TargetFramework)/EnglishBlocks/</EnglishDir>
   </PropertyGroup>
   <ItemGroup>
-    <ExampleInput Include="Blocks/*.razor" />
+    <ExampleInput Include="$(DocsDir)Blocks/*.razor" />
     <RazorComponent Include="@(ExampleInput->'$(EnglishDir)%(Filename).razor')" Link="EnglishBlocks/%(Filename).razor" />
     <EmbeddedResource Include="@(ExampleInput->'$(EnglishDir)%(Filename).razor')" LogicalName="Vela.Docs.EnglishBlocks.%(Filename).razor" />
   </ItemGroup>
   <Target Name="GenerateEnglishExamples" BeforeTargets="PrepareForBuild"
-          Inputs="@(ExampleInput);Localization/Examples.en.tsv;Localization/Examples.targets"
+          Inputs="@(ExampleInput);$(DocsDir)Localization/Examples.en.tsv;$(DocsDir)Localization/Examples.targets"
           Outputs="@(ExampleInput->'$(EnglishDir)%(Filename).razor')">
-    <LocalizeExamples Inputs="@(ExampleInput)" Catalog="Localization/Examples.en.tsv" Destination="$(EnglishDir)" />
+    <LocalizeExamples Inputs="@(ExampleInput)" Catalog="$(DocsDir)Localization/Examples.en.tsv" Destination="$(EnglishDir)" />
   </Target>
 </Project>

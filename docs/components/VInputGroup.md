@@ -22,7 +22,7 @@
 
 <EditForm Model="site" class="stack" OnValidSubmit="() => saved = site.Host" novalidate>
     <DataAnnotationsValidator />
-    <VField Label="站点域名" Id="site-host">
+    <VField Label="站点域名" Id="site-host" Class="validation-slot">
         <VInputGroup>
             <Prefix>https://</Prefix>
             <ChildContent><VTextInput @bind-Value="site.Host" placeholder="vela.example" /></ChildContent>

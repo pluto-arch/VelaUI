@@ -21,7 +21,7 @@
 @using System.ComponentModel.DataAnnotations
 
 <VForm TModel="Workspace" Model="workspace" ValidateAsync="CheckName" ValidateOnChange OnValidSubmit="Create">
-    <VField Label="工作区标识" Hint="使用 3–20 位小写字母。输入 vela 测试重名。">
+    <VField Label="工作区标识" Class="validation-slot" Hint="使用 3–20 位小写字母。输入 vela 测试重名。">
         <VTextInput @bind-Value="workspace.Slug" autocomplete="off" />
     </VField>
     <div><VButton Type="VButtonType.Submit">创建工作区</VButton></div>

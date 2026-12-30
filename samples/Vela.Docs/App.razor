@@ -1,3 +1,4 @@
+@inject DocsHost Site
 <!DOCTYPE html>
 <html lang="@(IsEnglish ? "en-US" : "zh-CN")" data-vela-theme="system">
 <head>
@@ -5,7 +6,9 @@
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="@L("Vela for Blazor 组件文档、设计系统、页面模板与交互示例。", "Vela for Blazor documentation, design system, templates and interactive examples.")" />
-    <HeadOutlet @rendermode="InteractiveServer" />
+    <ResourcePreloader />
+    <HeadOutlet @rendermode="Site.Mode" />
+    <ImportMap />
     <link rel="icon" href="sail.svg"/>
     <link rel="stylesheet" href="@Assets["_content/Vela.Blazor/vela.css"]"/>
     <link rel="stylesheet" href="@Assets["examples.css"]"/>
@@ -16,7 +19,8 @@
     <script src="@Assets["site.js"]"></script>
 </head>
 <body>
-    <Routes @rendermode="InteractiveServer" />
-    <script src="@Assets["_framework/blazor.web.js"]"></script>
+    <DocsRoot @rendermode="Site.Mode" Build="Site.Build" AdminPreviewPort="Site.AdminPreviewPort" />
+    <script src="@Assets["_framework/blazor.web.js"]" autostart="false"></script>
+    <script>Blazor.start({ webAssembly: { applicationCulture: document.documentElement.lang } });</script>
 </body>
 </html>

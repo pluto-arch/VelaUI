@@ -8,7 +8,9 @@
 
 [快速开始](http://127.0.0.1:5168/start) · [组件目录](http://127.0.0.1:5168/components) · [页面模板](http://127.0.0.1:5168/blocks) · [设计系统](http://127.0.0.1:5168/design) · [Playground](http://127.0.0.1:5168/playground) · [路由工作区](http://127.0.0.1:5168/workspace/projects)
 
-按 Ctrl + K 或 ⌘ K 搜索组件、参数、示例和模板。每个示例都能在 Playground 中运行、重置和复制链接。片段编辑器支持 16 个组件的常量参数，不执行任意 C# 或 HTML。预览站使用交互式服务器模式，请勿在编辑器中粘贴敏感数据。
+按 Ctrl + K 或 ⌘ K 搜索组件、参数、示例和模板。每个示例都能在 Playground 中运行、重置和复制链接。片段编辑器支持 16 个组件的常量参数，不执行任意 C# 或 HTML。请勿在编辑器中粘贴敏感数据。
+
+文档站默认由服务器预渲染 HTML，随后由 Blazor WebAssembly 在浏览器中运行示例、搜索和站内导航。第一次访问要下载运行时，后续点击计数、开关和切换组件无需等待服务器响应。切换语言、刷新页面和下载模板仍需网络。可用 `Vela__UseServerInteractivity=true` 切回 Interactive Server，详见[性能检查](docs/deploy-docs.md#交互模式与性能检查)。这个设置只影响文档站，使用 Vela 的应用自行选择渲染模式。
 
 ## Vela Admin 后台项目模板
 
