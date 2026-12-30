@@ -23,6 +23,7 @@ if (args is ["--export-admin", var target])
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddScoped<Microsoft.Extensions.AI.IChatClient, DemoChatClient>();
 builder.Services.AddScoped<WorkspaceChat>();
+builder.Services.AddScoped<DocsAppearance>();
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 builder.Services.AddHealthChecks();
 var app = builder.Build();

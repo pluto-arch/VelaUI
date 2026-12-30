@@ -4,7 +4,7 @@
 @page "/blocks"
 @page "/start"
 @page "/playground"
-@inject IJSRuntime JS
+@inject DocsAppearance Appearance
 @inject NavigationManager Navigation
 
 <PageTitle>@PageName · Vela for Blazor</PageTitle>
@@ -26,12 +26,12 @@
             <a href="design" aria-current="@(Page == "design" ? "page" : null)">@L("设计系统", "Design system")</a>
             <a href="playground" aria-current="@(Page == "playground" ? "page" : null)">Playground</a>
         </nav>
-        <button type="button" id="find" data-ready="@(ready ? "true" : "false")" aria-label="@L("搜索组件", "Search components")" @onclick="Search">
+        <button type="button" id="find" data-ready="@(Appearance.Ready ? "true" : "false")" aria-label="@L("搜索组件", "Search components")" @onclick="Search">
             <Icon Name="search" /><span>@L("搜索文档…", "Search docs…")</span><kbd>⌘ K</kbd>
         </button>
         <LanguageSwitch />
-        <button type="button" class="icon" aria-label="@L("切换明暗主题", "Toggle color scheme")" @onclick="ToggleTheme">
-            <Icon Name="@(dark ? "sun" : "moon")" Size="19"/>
+        <button type="button" class="icon" data-docs-toggle aria-label="@L("切换明暗主题", "Toggle color scheme")" @onclick="ToggleTheme">
+            <Icon Name="@(Appearance.Dark ? "sun" : "moon")" Size="19"/>
         </button>
     </div>
 </header>
@@ -96,7 +96,7 @@
     }
     else if (Page == "components")
     {
-        <GuidePage Current="active" Start="() => guide = true" @key="active">
+        <GuidePage Current="active" Start="() => guide = true">
             @PaletteControl
         </GuidePage>
     }
@@ -107,7 +107,7 @@
     }
     else
     {
-        <Design Theme="theme" ThemeChanged="Apply" Reset="ResetTheme" Mode="@mode" ModeChanged="SetMode">@PaletteControl</Design>
+        <Design Theme="theme" ThemeChanged="Apply" Reset="ResetTheme" Mode="@Appearance.Mode" ModeChanged="SetMode">@PaletteControl</Design>
     }
 </main>
 
@@ -167,56 +167,33 @@
         </div>;
 
     private static string[] Categories => [L("全部示例", "All examples"), "AI", L("数据", "Data"), L("常用", "Common"), L("进阶", "Advanced"), L("表单", "Forms"), L("交互", "Interaction"), L("反馈", "Feedback")];
-    private string mode = "system";
-    private VTheme theme = new();
+    private VTheme theme => Appearance.Theme;
     private SearchDialog? search;
     private string filter = Categories[0], sourceTitle = "", source = "";
-    private bool ready, guide, showCode, dark, customize;
+    private bool guide, showCode, customize;
     private Guide active = DocsLanguage.Guides[0];
 
     protected override void OnParametersSet() => active = DocsLanguage.Guides.FirstOrDefault(x => x.Name.Equals(Selected, StringComparison.OrdinalIgnoreCase)) ?? DocsLanguage.Guides[0];
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!firstRender) return;
+        if (!firstRender || Appearance.Ready) return;
         try
         {
-            mode = await JS.InvokeAsync<string>("velaDemo.mode");
-            dark = await JS.InvokeAsync<bool>("velaDemo.current");
-            var saved = await JS.InvokeAsync<VTheme?>("velaDemo.settings");
-            if (saved is not null) await Apply(saved);
-            ready = true;
+            await Appearance.InitializeAsync();
             StateHasChanged();
         }
         catch (JSDisconnectedException) { }
     }
 
-    private async Task ToggleTheme()
-    {
-        try { await SetMode(await JS.InvokeAsync<bool>("velaDemo.current") ? "light" : "dark"); }
-        catch (JSDisconnectedException) { }
-    }
+    private Task ToggleTheme() => Sync(Appearance.ReadModeAsync());
+    private Task SetMode(string value) => Sync(Appearance.SetModeAsync(value));
+    private Task ResetTheme() => Sync(Appearance.ApplyAsync(VTheme.Default, "system"));
+    private Task Apply(VTheme options) => Sync(Appearance.ApplyAsync(options));
 
-    private async Task SetMode(string value)
+    private static async Task Sync(Task update)
     {
-        mode = value;
-        try { dark = await JS.InvokeAsync<bool>("velaDemo.theme", mode); }
-        catch (JSDisconnectedException) { }
-    }
-
-    private Task ResetTheme()
-    {
-        mode = "system";
-        return SaveTheme(VTheme.Default, mode);
-    }
-
-    private Task Apply(VTheme options) => SaveTheme(options.Normalize(), null);
-
-    private async Task SaveTheme(VTheme options, string? newMode)
-    {
-        theme = options;
-        // Persist both settings in one browser call, even if navigation immediately follows reset.
-        try { dark = await JS.InvokeAsync<bool>("velaDemo.style", theme, theme.Css, newMode); }
+        try { await update; }
         catch (JSDisconnectedException) { }
     }
 

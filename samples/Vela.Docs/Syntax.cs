@@ -1,3 +1,5 @@
+using System.Net;
+using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Components;
 
@@ -9,24 +11,22 @@ internal static class Syntax
         """(?<str>"(?:\\.|[^"\\\r\n])*"|'[^'\r\n]*'|#[a-fA-F0-9]{3,8}\b)|(?<comment>//[^\n]*|@\*[\s\S]*?\*@|<!--[\s\S]*?-->)|(?<tag></?[A-Za-z][\w.]*|--vela-[\w-]+)|(?<key>@[\w-]+|\b(?:dotnet|using|new|return|true|false|null|public|private|protected|static|void|int|bool|string|var|async|await|else|if|for|foreach|class|readonly|Task)\b)""",
         RegexOptions.NonBacktracking);
 
-    public static RenderFragment Highlight(string text)
+    // One static frame per snippet keeps hundreds of token frames out of navigation batches.
+    public static MarkupString Highlight(string text)
     {
-        var matches = Tokens.Matches(text);
-        return builder =>
+        var html = new StringBuilder(text.Length);
+        var offset = 0;
+        foreach (Match match in Tokens.Matches(text))
         {
-            var offset = 0;
-            foreach (Match match in matches)
-            {
-                builder.AddContent(0, text[offset..match.Index]);
-                builder.OpenElement(1, "span");
-                var kind = match.Groups["str"].Success ? "str" : match.Groups["comment"].Success ? "comment"
-                    : match.Groups["tag"].Success ? "tag" : "key";
-                builder.AddAttribute(2, "class", "syntax-" + kind);
-                builder.AddContent(3, match.Value);
-                builder.CloseElement();
-                offset = match.Index + match.Length;
-            }
-            builder.AddContent(4, text[offset..]);
-        };
+            // Only the fixed span and token class are markup. Always encode playground input.
+            html.Append(WebUtility.HtmlEncode(text[offset..match.Index]));
+            var kind = match.Groups["str"].Success ? "str" : match.Groups["comment"].Success ? "comment"
+                : match.Groups["tag"].Success ? "tag" : "key";
+            html.Append("<span class=\"syntax-").Append(kind).Append("\">")
+                .Append(WebUtility.HtmlEncode(match.Value)).Append("</span>");
+            offset = match.Index + match.Length;
+        }
+        html.Append(WebUtility.HtmlEncode(text[offset..]));
+        return new MarkupString(html.ToString());
     }
 }

@@ -139,9 +139,21 @@
     [Parameter, EditorRequired] public Guide Current { get; set; } = default!;
     [Parameter] public EventCallback Start { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
+    private string? displayedGuide;
+
+    protected override void OnParametersSet()
+    {
+        if (displayedGuide == Current.Name) return;
+        compact.Clear();
+        filter = "";
+    }
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender) await JS.InvokeVoidAsync("velaDemo.revealActive");
+        if (displayedGuide == Current.Name) return;
+        displayedGuide = Current.Name;
+        try { await JS.InvokeVoidAsync("velaDemo.revealActive"); }
+        catch (JSDisconnectedException) { }
     }
 
     private string filter = "";

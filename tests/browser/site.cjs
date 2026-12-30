@@ -23,6 +23,11 @@ module.exports = async function site({page, visit, audit}) {
   await visit('/');
   const origin = new URL(page.url()).origin;
   const initialDocument = await page.evaluate(() => performance.timeOrigin);
+  await page.evaluate(() => {
+    const read = window.velaDemo.preferences;
+    window.extraThemeReads = 0;
+    window.velaDemo.preferences = () => { window.extraThemeReads++; return read(); };
+  });
   const checkRoute = async (path, heading, title = heading) => {
     await page.waitForURL(origin + path);
     await page.locator('main h1').first().filter({hasText:heading}).waitFor();
@@ -48,10 +53,27 @@ module.exports = async function site({page, visit, audit}) {
   await checkRoute('/','Vela for Blazor','概览');
   await page.locator('.hero a.browse').click();
   await checkRoute('/components','VButton');
+  const directory = await page.locator('.directory').elementHandle();
+  const first = page.locator('#ButtonBasic .workbench');
+  await first.locator('.bench-tools button').click();
+  await page.locator('#ButtonBasic [data-compact=true]').waitFor();
   await page.locator('.directory a[href="components?name=VSwitch"]').click();
   await checkRoute('/components?name=VSwitch','VSwitch');
+  assert.ok(await directory.evaluate(el => el === document.querySelector('.directory')));
+  await page.locator('.directory a[data-pending]').waitFor({state:'detached'});
   await page.goBack();
   await checkRoute('/components','VButton');
+  assert.equal(await first.getAttribute('data-compact'), null);
+  assert.equal(await page.evaluate(() => window.extraThemeReads), 0);
+  assert.equal(await page.locator('#ButtonBasic pre code :not(span)').count(), 0);
+  assert.match(await page.locator('#ButtonBasic pre code').textContent(), /<VButton/);
+  const wasDark = await page.evaluate(() => window.velaDemo.current());
+  assert.equal(await page.evaluate(() => {
+    document.querySelector('[data-docs-toggle]').click();
+    return document.documentElement.dataset.velaTheme;
+  }), wasDark ? 'light' : 'dark');
+  await page.getByRole('button',{name:'切换明暗主题'}).click();
+  await page.locator(`html[data-vela-theme=${wasDark ? 'dark' : 'light'}]`).waitFor();
   await navigate('/design','设计系统');
   console.log('Header links, page content, active navigation, titles and browser history passed');
   await click('恢复默认');

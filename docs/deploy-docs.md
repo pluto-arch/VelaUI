@@ -72,6 +72,33 @@ su - deploy -c 'bash "$HOME/vela-docs/deploy/update-docs.sh"'
 
 确保 `/_blazor`、`/_framework/`、`/_content/` 和下载链接均经过反代。若使用 CDN，保留 WebSocket 支持并避免缓存动态页面。可从安装目录执行 `bash deploy/check-docs.sh https://velaui.dotnetgeek.club` 检查资源和模板（需要 unzip）。在浏览器确认示例按钮能响应、`/_blazor` 握手返回 101。
 
+## Cloudflare 与交互延迟
+
+文档站使用 Blazor Interactive Server。即使首页和健康检查都返回 200，WebSocket 仍可能握手失败并回退到长轮询。在已安装浏览器测试依赖的开发机上，从仓库根目录检查实际连接和点击响应。
+
+```bash
+VELA_URL=https://velaui.dotnetgeek.club node tests/browser/transport.cjs
+```
+
+正常情况下可看到 WebSocket 帧数大于零、`Long Polling false`。耗时从浏览器触发点击开始，直到对应内容出现在 DOM 中，受当前网络影响。若握手返回 403 且响应含 `cf-mitigated: challenge`，可通过 Ray ID 在 [Cloudflare 安全事件](https://developers.cloudflare.com/waf/analytics/security-events/)中查找命中的规则，同时确认[网络设置中的 WebSockets](https://developers.cloudflare.com/network/websockets/) 已打开。
+
+本站的自定义质询规则包含 HTTP 版本限制，WebSocket 握手使用 HTTP/1.1 时也会命中。只把原规则中的 `(not http.request.version in {"HTTP/2" "HTTP/3"})` 替换成下面这一组，保留其他独立条件、WAF 规则和限速。Cloudflare 的 [`and` 优先级高于 `or`](https://developers.cloudflare.com/ruleset-engine/rules-language/operators/)，直接在一连串 `or` 的末尾追加例外只会影响最后一项。请求头不能用于身份认证，应用仍须执行自身的授权检查。
+
+```text
+(
+  (not http.request.version in {"HTTP/2" "HTTP/3"})
+  and not (
+    http.host eq "velaui.dotnetgeek.club"
+    and http.request.uri.path eq "/_blazor"
+    and http.request.method eq "GET"
+    and lower(http.request.headers["upgrade"][0]) eq "websocket"
+    and http.request.headers["origin"][0] eq "https://velaui.dotnetgeek.club"
+  )
+)
+```
+
+保存规则后刷新已打开的页面，或运行上面的脚本建立新连接。若仍有 403，检查新请求对应的安全事件，避免把例外扩大到整个域名。
+
 ## 失败处理与回滚
 
 拉取失败时当前容器保持运行。新版本未通过启动或 HTTP 健康检查时，脚本会尝试恢复上一个健康版本，并返回非零状态。恢复成功后会跳过同一个失败版本，后续新镜像仍能自动更新。首次安装没有可回滚的版本。保留本机最近两个版本的镜像与 `state/` 目录。
