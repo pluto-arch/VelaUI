@@ -43,6 +43,12 @@ module.exports = async function site({page, visit, audit}) {
     const read = window.velaDemo.preferences;
     window.extraThemeReads = 0;
     window.velaDemo.preferences = () => { window.extraThemeReads++; return read(); };
+    // Sample inside the click. A fast Blazor response can clear the pending style before the next frame.
+    window.navDecorations = {};
+    document.addEventListener('click', event => {
+      const link = event.target.closest('.bar nav a, .directory nav a');
+      if (link) window.navDecorations[link.getAttribute('href')] = getComputedStyle(link).textDecorationLine;
+    }, true);
   });
   const checkRoute = async (path, heading, title = heading) => {
     await page.waitForURL(origin + path);
@@ -78,6 +84,9 @@ module.exports = async function site({page, visit, audit}) {
   await checkRoute('/components?name=VSwitch','VSwitch');
   assert.ok(await directory.evaluate(el => el === document.querySelector('.directory')));
   await page.locator('.directory a[data-pending]').waitFor({state:'detached'});
+  const decorations = await page.evaluate(() => window.navDecorations);
+  assert.equal(decorations.components, 'none', 'Header links should not flash an underline');
+  assert.equal(decorations['components?name=VSwitch'], 'none', 'Directory links should not flash an underline');
   await page.goBack();
   await checkRoute('/components','VButton');
   assert.equal(await first.getAttribute('data-compact'), null);

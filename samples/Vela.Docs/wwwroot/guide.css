@@ -7,7 +7,7 @@
 .directory a,.neighbors a,.crumb,.guide-bar,.workbench > details > summary { display:flex; align-items:center }
 .directory a { padding:8px 10px; border-radius:7px; justify-content:space-between; font-weight:500 }
 .directory a small { color:var(--vela-muted); font-size:12px }
-.directory a:hover,.toc a:hover { color:var(--vela-accent); background:var(--vela-subtle) }
+.directory a:is(:hover,[data-pending]),.toc a:hover { color:var(--vela-accent); background:var(--vela-subtle) }
 .directory a[aria-current] { color:var(--vela-accent); background:color-mix(in srgb,var(--vela-accent) 9%,transparent); font-weight:650 }
 .directory a[aria-current] small { color:inherit }
 .guide > aside strong { font-size:13px; padding:7px 10px; font-weight:600 }

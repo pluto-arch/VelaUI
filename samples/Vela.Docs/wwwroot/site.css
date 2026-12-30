@@ -13,10 +13,7 @@ header { border-bottom:1px solid var(--vela-line) }
 .brand { font-size:25px; font-weight:700; letter-spacing:-.8px; gap:8px }
 .bar nav { gap:clamp(15px,2vw,28px); margin-left:20px; white-space:nowrap }
 .bar nav a { font-weight:500; color:var(--vela-muted) }
-.bar nav a[aria-current],.bar nav a:hover { color:var(--vela-text); font-weight:600 }
-.bar nav a[data-pending],.guide .directory a[data-pending] {
-  color:var(--vela-accent); text-decoration:underline; text-underline-offset:5px;
-}
+.bar nav a:is([aria-current],:hover,[data-pending]) { color:var(--vela-text); font-weight:600 }
 #find { margin-left:auto; gap:9px; padding:0 8px 0 12px; height:34px; width:218px; border-radius:8px; background:var(--vela-subtle); color:var(--vela-muted); font-size:13px }
 #find kbd { font:12px system-ui; margin-left:auto; background:var(--vela-surface); border:1px solid var(--vela-line); border-radius:4px; padding:0 5px }
 .icon { width:32px; height:32px; justify-content:center; border-radius:7px }
