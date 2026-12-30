@@ -22,6 +22,22 @@ module.exports = async function site({page, visit, audit}) {
   // Use actual links. Direct visits can't catch stale content after a path-only change.
   await visit('/');
   const origin = new URL(page.url()).origin;
+  const version = await page.request.get(origin + '/version.json');
+  assert.equal(version.status(), 200);
+  assert.equal(version.headers()['cache-control'], 'no-store');
+  const build = await version.json();
+  assert.equal(await page.locator('.hero .release').textContent(), 'v' + build.libraryVersion);
+  assert.doesNotMatch(await page.locator('.hero').innerText(), /文档站/);
+  assert.equal(await page.locator('header a[href="version.json"], main a[href="version.json"]').count(), 0);
+  const footer = page.locator('footer.docs-version');
+  const docsLabel = build.docsVersion === 'local' ? '本地构建' : build.docsVersion;
+  assert.ok((await footer.locator('a[href="version.json"]').textContent()).includes(docsLabel));
+  if (build.commit) assert.ok((await footer.textContent()).includes(build.commit));
+  if (build.builtAt) {
+    assert.equal(Date.parse(await footer.locator('time').getAttribute('datetime')), Date.parse(build.builtAt));
+  } else {
+    assert.equal(await footer.locator('time').count(), 0);
+  }
   const initialDocument = await page.evaluate(() => performance.timeOrigin);
   await page.evaluate(() => {
     const read = window.velaDemo.preferences;
@@ -32,6 +48,7 @@ module.exports = async function site({page, visit, audit}) {
     await page.waitForURL(origin + path);
     await page.locator('main h1').first().filter({hasText:heading}).waitFor();
     await page.locator('#find[data-ready=true]').waitFor();
+    assert.ok((await footer.textContent()).includes(docsLabel));
     const active = page.locator('header nav [aria-current=page]');
     assert.equal(new URL(await active.getAttribute('href'),origin).pathname, path.split('?')[0]);
     assert.ok((await page.title()).startsWith(title), await page.title());

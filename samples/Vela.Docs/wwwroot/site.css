@@ -25,6 +25,13 @@ header { border-bottom:1px solid var(--vela-line) }
 .ocean { position:absolute; z-index:-1; width:54%; max-height:99%; top:50%; right:-1%; transform:translateY(-50%); color:var(--vela-accent) }
 .release { display:inline-flex; align-items:center; gap:7px; font:500 12px/1.5 ui-monospace,SFMono-Regular,monospace; border:1px solid color-mix(in srgb,var(--vela-accent) 18%,transparent); padding:3px 10px; border-radius:16px; color:var(--vela-accent); background:color-mix(in srgb,var(--vela-accent) 5%,transparent) }
 .release i { background:currentColor; width:6px; height:6px; border-radius:50% }
+.docs-version {
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px 24px; padding:20px 0 28px; border-top:1px solid var(--vela-line);
+  color:var(--vela-muted); font-size:12px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere
+}
+.docs-version code { font:12px ui-monospace,SFMono-Regular,monospace }
+.docs-version a { text-decoration:underline dotted; text-underline-offset:4px; text-decoration-color:var(--vela-line) }
+.docs-version a:hover { color:var(--vela-accent); text-decoration-color:currentColor }
 h1 { font-size:clamp(46px,5.3vw,76px); line-height:1.1; letter-spacing:-.034em; font-weight:680; margin:15px 0 13px }
 h1 span { color:var(--vela-accent) }
 p:not(.v-markdown p),.muted,small { color:var(--vela-muted) }
@@ -139,7 +146,7 @@ summary:where(:not([data-part])) { cursor:pointer; color:var(--vela-muted); marg
 .block-stage > .vb-page:not(.vb-auth) { padding:clamp(15px,3%,38px) }
 .block-help { display:grid; grid-template-columns:1fr 1fr; gap:26px; margin-top:30px; line-height:1.85 }
 .block-help h2 { margin-bottom:5px }
-body:has(.block-gallery[data-full=true]) > header { display:none }
+body:has(.block-gallery[data-full=true]) > :is(header,.docs-version) { display:none }
 .frame:has(.block-gallery[data-full=true]) { width:100% }
 .block-gallery[data-full=true] { padding:0 }
 .block-gallery[data-full=true] .block-stage { border:0; border-radius:0; --vela-shell-height:calc(100dvh - 55px) }

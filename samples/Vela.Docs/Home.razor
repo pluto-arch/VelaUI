@@ -5,6 +5,7 @@
 @page "/start"
 @page "/playground"
 @inject DocsAppearance Appearance
+@inject DocsBuild Build
 @inject NavigationManager Navigation
 
 <PageTitle>@PageName · Vela for Blazor</PageTitle>
@@ -110,6 +111,20 @@
         <Design Theme="theme" ThemeChanged="Apply" Reset="ResetTheme" Mode="@Appearance.Mode" ModeChanged="SetMode">@PaletteControl</Design>
     }
 </main>
+<footer class="frame docs-version" id="version">
+    <span>Vela.Blazor v@(Build.LibraryVersion)</span>
+    <a href="version.json" target="_blank" rel="noopener" title="@L("查看版本 JSON", "View version JSON")">
+        @L("文档站", "Docs") @(Build.DocsVersion == "local" ? L("本地构建", "Local build") : Build.DocsVersion)
+    </a>
+    @if (Build.Commit is { Length: > 0 } commit && Build.DocsVersion != $"sha-{commit}")
+    {
+        <span>@L("提交", "Commit") <code>@commit</code></span>
+    }
+    @if (Build.BuiltAt is { } builtAt)
+    {
+        <span>@L("构建于", "Built") <time datetime="@builtAt.ToString("O")">@builtAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm 'UTC'")</time></span>
+    }
+</footer>
 
 <VDialog Title="@L("快速开始", "Get started")" @bind-Open="guide" Class="wide">
     <p>@L("当前为本地预览版。在 Vela 仓库根目录，为应用添加项目引用。", "This is a local preview. Add a project reference from the Vela repository root.")</p>

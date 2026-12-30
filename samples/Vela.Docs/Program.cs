@@ -24,6 +24,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddScoped<Microsoft.Extensions.AI.IChatClient, DemoChatClient>();
 builder.Services.AddScoped<WorkspaceChat>();
 builder.Services.AddScoped<DocsAppearance>();
+builder.Services.AddSingleton(DocsBuild.Read(builder.Configuration));
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 builder.Services.AddHealthChecks();
 var app = builder.Build();
@@ -50,6 +51,11 @@ languages.RequestCultureProviders = [
 app.UseRequestLocalization(languages);
 app.UseAntiforgery();
 app.MapHealthChecks("/healthz");
+app.MapGet("/version.json", (HttpResponse response, DocsBuild build) =>
+{
+    response.Headers.CacheControl = "no-store";
+    return build;
+});
 app.MapStaticAssets();
 app.MapGet("/blocks/download/{key}", BlockDownload.Get);
 app.MapRazorComponents<App>().AddInteractiveServerRenderMode();

@@ -18,7 +18,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/* \
     && install -d -o app -g app -m 700 /home/app/.aspnet/DataProtection-Keys
 COPY --from=build /out/ ./
-ENV ASPNETCORE_HTTP_PORTS=8080
+ARG DOCS_VERSION
+ARG DOCS_COMMIT
+ARG DOCS_BUILT_AT
+ENV ASPNETCORE_HTTP_PORTS=8080 \
+    Vela__DocsVersion=${DOCS_VERSION} \
+    Vela__DocsCommit=${DOCS_COMMIT} \
+    Vela__DocsBuiltAt=${DOCS_BUILT_AT}
 EXPOSE 8080
 USER app
 HEALTHCHECK --interval=10s --timeout=4s --start-period=15s --retries=5 \

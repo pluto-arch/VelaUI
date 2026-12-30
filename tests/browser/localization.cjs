@@ -12,6 +12,7 @@ module.exports = async function localization({page, visit, url, audit}) {
   await visit('/components?name=VDateRangePicker#RangeBasic');
   await ready('zh-CN');
   await switchLanguage('en-US');
+  assert.match(await page.locator('.docs-version a').textContent(), /^Docs /);
   assert.match(await page.title(), /Date range/);
   await page.getByRole('link',{name:'Get started', exact:true}).first().waitFor();
   assert.deepEqual(await page.locator('.props thead th').allTextContents(), ['Parameter','Type','Default','Description']);
@@ -78,6 +79,7 @@ module.exports = async function localization({page, visit, url, audit}) {
   await visit('/blocks?name=Dashboard');
   await page.getByRole('heading',{name:'Page templates'}).waitFor();
   await visit('/');
+  assert.match(await page.locator('.docs-version a').textContent(), /^Docs /);
   for (const width of [320,390,768,1024,1360]) {
     await page.setViewportSize({width,height:900});
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth), width, 'English home overflow');
@@ -87,6 +89,7 @@ module.exports = async function localization({page, visit, url, audit}) {
   assert.equal(await isolated.locator('html').getAttribute('lang'), 'zh-CN');
   await isolated.close();
   await switchLanguage('zh-CN');
+  assert.match(await page.locator('.docs-version a').textContent(), /^文档站 /);
   await visit('/components?name=VButton');
   await ready('zh-CN');
   await page.locator('#find').click();

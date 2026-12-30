@@ -64,6 +64,8 @@ su - deploy -c 'bash "$HOME/vela-docs/deploy/update-docs.sh"'
 
 服务器每周检查一次 `latest`。一周内有多次发布时，服务器只拉取检查时的最新版本。需要提前上线时，等 GitHub Actions 推送镜像成功后，在宝塔点击该任务的「执行」即可。手动执行不会改变每周的计划，自动执行结果可在下一次计划时间后查看任务日志。
 
+执行成功后刷新文档页，到页脚查看完整的文档镜像标签、提交号和 UTC 构建时间。点击页脚的文档站版本号或直接打开 [version.json](https://velaui.dotnetgeek.club/version.json)，核对 `docsVersion` 是否为本次发布标签。手动从 `main` 构建时使用 `sha-<12 位提交号>`，未注入发布信息的本地构建显示 `local`。首页标题上方的 `libraryVersion` 是组件库版本，单独更新文档时可以保持不变。
+
 脚本加锁防止任务重叠。镜像和端口未变化、服务健康时，日志显示 `already healthy`，容器继续运行。新版本按摘要启动，单实例切换时现有的 Blazor 会话可能需要刷新。脚本只管理 Compose 项目 `vela-docs`，不会清理其他应用或密钥卷。脚本与 Compose 文件仅在首次安装或部署配置变动时更新。
 
 ## 宝塔 Nginx

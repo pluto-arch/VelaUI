@@ -35,6 +35,18 @@ jobs:
 
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
+      - name: Identify the docs build
+        id: build
+        run: |
+          version="sha-${GITHUB_SHA:0:12}"
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            [[ "$GITHUB_REF_NAME" =~ ^v[a-zA-Z0-9_.-]{1,127}$ ]]
+            version="$GITHUB_REF_NAME"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "commit=${GITHUB_SHA:0:12}" >> "$GITHUB_OUTPUT"
+          echo "built_at=$(date -u '+%Y-%m-%dT%H:%M:%S+00:00')" >> "$GITHUB_OUTPUT"
+
       - name: Build the docs image
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
@@ -42,13 +54,24 @@ jobs:
           file: samples/Vela.Docs/Dockerfile
           load: true
           tags: vela-docs:ci
-          labels: org.opencontainers.image.revision=${{ github.sha }}
+          build-args: |
+            DOCS_VERSION=${{ steps.build.outputs.version }}
+            DOCS_COMMIT=${{ steps.build.outputs.commit }}
+            DOCS_BUILT_AT=${{ steps.build.outputs.built_at }}
+          labels: |
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ steps.build.outputs.version }}
+            org.opencontainers.image.created=${{ steps.build.outputs.built_at }}
           cache-from: type=gha,scope=vela-docs
           cache-to: type=gha,mode=max,scope=vela-docs
 
       - name: Smoke-test the production container
+        shell: bash
         env:
           DOCS_IMAGE: vela-docs:ci
+          DOCS_VERSION: ${{ steps.build.outputs.version }}
+          DOCS_COMMIT: ${{ steps.build.outputs.commit }}
+          DOCS_BUILT_AT: ${{ steps.build.outputs.built_at }}
         run: |
           compose=(docker compose -f docker-compose.prod.yml)
           trap '"${compose[@]}" down -v' EXIT
@@ -58,6 +81,9 @@ jobs:
             "${compose[@]}" exec -T docs ls -l wwwroot/_content/Vela.Blazor wwwroot/_framework || true
             exit 1
           fi
+          curl -fsS --max-time 10 http://127.0.0.1:5168/version.json |
+            jq -e --arg version "$DOCS_VERSION" --arg commit "$DOCS_COMMIT" --arg built "$DOCS_BUILT_AT" \
+              '.docsVersion == $version and .commit == $commit and .builtAt == $built and (.libraryVersion | length > 0)'
 
       - name: Check release settings
         id: settings
@@ -93,7 +119,6 @@ jobs:
           # The server watches latest. Publish it only after the immutable tags succeed.
           tags=("sha-${GITHUB_SHA:0:12}" latest)
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
-            [[ "$GITHUB_REF_NAME" =~ ^v[a-zA-Z0-9_.-]{1,127}$ ]]
             tags=("$GITHUB_REF_NAME" "${tags[@]}")
           fi
           for tag in "${tags[@]}"; do
