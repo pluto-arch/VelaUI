@@ -49,11 +49,12 @@ jobs:
         run: |
           compose=(docker compose -f docker-compose.prod.yml)
           trap '"${compose[@]}" down -v' EXIT
-          "${compose[@]}" up -d --pull never --wait --wait-timeout 90 || {
-            "${compose[@]}" logs --tail 60
+          if ! "${compose[@]}" up -d --pull never --wait --wait-timeout 90 ||
+             ! bash deploy/check-docs.sh http://127.0.0.1:5168; then
+            "${compose[@]}" logs --tail 80
+            "${compose[@]}" exec -T docs ls -l wwwroot/_content/Vela.Blazor wwwroot/_framework || true
             exit 1
-          }
-          bash deploy/check-docs.sh http://127.0.0.1:5168
+          fi
 
       - name: Check release settings
         id: settings

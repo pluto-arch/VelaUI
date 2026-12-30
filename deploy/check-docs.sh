@@ -4,14 +4,21 @@ set -euo pipefail
 base=${1:?Pass the origin of Vela Docs}
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-get() { curl --fail --silent --show-error --max-time 20 "$base/$1" -o "$work/$2"; }
+get() {
+    echo "Checking /$1"
+    curl --fail --silent --show-error --max-time 20 "${base%/}/$1" -o "$work/$2"
+}
 
 get healthz health
 grep -qx Healthy "$work/health"
 get 'components?name=VButton' button
 grep -q 'id="ButtonBasic"' "$work/button"
-get _framework/blazor.web.js blazor
-get _content/Vela.Blazor/vela.css css
+# Use the precise asset routes emitted by the published static asset manifest.
+blazor=$(grep -Eo 'src="_framework/blazor\.web(\.[a-zA-Z0-9_-]+)?\.js"' "$work/button" | cut -d '"' -f2)
+css=$(grep -Eo 'href="_content/Vela\.Blazor/vela(\.[a-zA-Z0-9_-]+)?\.css"' "$work/button" | cut -d '"' -f2)
+get "$blazor" blazor
+grep -q 'Blazor' "$work/blazor"
+get "$css" css
 grep -q '\.v-button' "$work/css"
 get blocks/download/VelaAdmin admin.zip
 unzip -Z1 "$work/admin.zip" > "$work/files"
