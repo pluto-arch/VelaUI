@@ -73,6 +73,8 @@ async function reconnect(browser) {
 
 async function visuals(page, baseline) {
   const calendar = page.locator('.v-calendar');
+  // Standalone has no host navigation. Match the pixel origin for rounded edges.
+  const alignment = await page.addStyleTag({content:'body > nav[aria-label="Render modes"] { display:none }'});
   await page.evaluate(()=>document.fonts.ready);
   await page.mouse.move(0,0);
   for (const width of [1280,360]) {
@@ -86,6 +88,7 @@ async function visuals(page, baseline) {
     }
     assert.ok(!baseline.get(width+'-light').equals(baseline.get(width+'-dark')));
   }
+  await alignment.evaluate(el=>el.remove());
   await page.locator('section[lang]').evaluate(el=>el.dataset.velaTheme='light');
   await page.setViewportSize({width:1280,height:850});
 }
@@ -107,6 +110,17 @@ async function exercise(page, path, expected, baseline) {
   const button = name => page.getByRole('button',{name,exact:true});
   await button('Count 0').click();
   await button('Count 1').waitFor();
+  // Enter activates a link inside a custom node, but must not reopen a tree picker.
+  const destination = new URL('#file', page.url()).href;
+  await page.locator('.v-tree a').press('Enter');
+  await page.waitForURL(destination);
+  const picker = page.locator('.v-tree-select');
+  await picker.locator('button.v-select').click();
+  await picker.locator('[role=treeitem]:focus').waitFor();
+  await page.keyboard.press('Enter');
+  await page.getByText('File key home').waitFor();
+  await picker.locator('[popover]:popover-open').waitFor({state:'hidden'});
+  await picker.locator('button.v-select:focus').waitFor();
   const chart = page.locator('.v-chart');
   await chart.getByRole('button').last().press('Enter');
   await page.getByText('Point Tue').waitFor();
@@ -117,7 +131,8 @@ async function exercise(page, path, expected, baseline) {
   await page.locator('dialog[open]').waitFor({state:'hidden'});
   await page.getByRole('tab',{name:'One'}).press('ArrowRight');
   await page.getByText('Panel Two').waitFor();
-  await page.getByText('February 2028').waitFor();
+  await button('Choose month, February 2028').waitFor();
+  await button('Choose year, February 2028').waitFor();
   const region = page.locator('section[lang]');
   await region.evaluate(el=>el.dir='rtl');
   await page.getByRole('tab',{name:'Two'}).press('ArrowRight');
@@ -130,7 +145,8 @@ async function exercise(page, path, expected, baseline) {
   await button('2028-02-28').press('ArrowRight');
   await page.locator('[aria-label="2028-02-29"]:focus').waitFor();
   await button('中文 / English').click();
-  await page.getByText('2028 年 2 月').waitFor();
+  await button('选择月份，2028 年 2 月').waitFor();
+  await button('选择年份，2028 年 2 月').waitFor();
   await button('批准').click();
   await page.getByText('1 · approved · 1').waitFor();
   await page.getByText('Panel Two').waitFor();

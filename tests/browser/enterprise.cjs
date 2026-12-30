@@ -83,6 +83,7 @@ module.exports = async function enterprise({page,visit,audit}) {
   await panel.locator('[aria-label="开发组"]:focus').waitFor();
   await page.keyboard.press('Enter');
   await see(tree,'部门编号 · dev');
+  await panel.waitFor({state:'hidden'});
   await tree.locator('button.v-select:focus').waitFor();
   await trigger.click();
   await panel.locator('[aria-label="开发组"][aria-selected=true]').waitFor();
@@ -115,6 +116,10 @@ module.exports = async function enterprise({page,visit,audit}) {
   for (const parent of ['研发中心','平台部']) assert.equal(await team(parent).getAttribute('aria-expanded'),'true');
   await filter.press('ArrowDown');
   await multiple.locator('[aria-label="后端组"]:focus').waitFor();
+  // The browser can deliver its queued toggle after focus has already moved into the tree.
+  await multiple.locator('[popover]').evaluate(panel =>
+    panel.dispatchEvent(new ToggleEvent('toggle', {oldState:'closed', newState:'open'})));
+  assert.ok(await multiple.locator('[aria-label="后端组"]:focus').count());
   await page.keyboard.press('Space');
   await see(multiple,'已选 2 个小组');
   await filter.fill('不存在');

@@ -2,6 +2,7 @@
 @using Microsoft.AspNetCore.Components
 @using Microsoft.AspNetCore.Components.Web
 @using Vela.Blazor
+@inject NavigationManager Navigation
 
 <h1 data-renderer="@RendererInfo.Name">Vela · @RendererInfo.Name</h1>
 <CascadingValue Value="locale">
@@ -39,6 +40,13 @@
         <VChart Title="Requests" Kind="VChartKind.Area" Items="points" OnSelect="p => selected = p.Label"
                 data-vela-theme="dark" style="@VTheme.Harbor.Style" />
         @if (selected is not null) { <p>Point @selected</p> }
+        <VTreeView Label="Files" Items="files">
+            <NodeTemplate Context="file">
+                <a href="@(Navigation.Uri.Split('#')[0] + "#file")" @onkeydown:stopPropagation @onclick:stopPropagation>@file.Label</a>
+            </NodeTemplate>
+        </VTreeView>
+        <VField Label="Choose file"><VTreeSelect Items="files" @bind-Value="fileKey" /></VField>
+        <p id="file">File key @fileKey</p>
         <output>@count · @decision · @starts</output>
     </section>
 </CascadingValue>
@@ -49,6 +57,8 @@
     private string? saved;
     private readonly VDataPoint[] points = [new("Mon", 12), new("Tue", 24)];
     private string? selected;
+    private readonly VTreeNode[] files = [new("home", "Home.razor")];
+    private string? fileKey;
     private decimal? budget;
     private DateOnly? due = new(2028, 2, 28);
     private TimeOnly? time = new(9, 30);

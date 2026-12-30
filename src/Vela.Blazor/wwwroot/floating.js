@@ -155,6 +155,8 @@ export function attach(root, kind) {
             // The native toggle and Blazor's first tree render may arrive in either order.
             if (!visible() || !panel.firstElementChild) return;
             place();
+            // Don't return to search if a delayed toggle arrives after keyboard navigation.
+            if (panel !== document.activeElement && panel.contains(document.activeElement)) return;
             const item = panel.querySelector('[role=treeitem][tabindex="0"]');
             const search = panel.querySelector('input[type=search]');
             (search ?? item ?? panel).focus({preventScroll:true});
@@ -169,6 +171,12 @@ export function attach(root, kind) {
         });
         on(root, 'keydown', event => {
             if (event.isComposing || !visible()) return;
+            // Blazor can return focus to the trigger before Enter's native click would reopen it.
+            if (event.key === 'Enter' && event.target.matches('[role=treeitem]') &&
+                !event.ctrlKey && !event.altKey && !event.metaKey) {
+                event.preventDefault();
+                return;
+            }
             if (event.target.matches('input[type=search]') &&
                 ['ArrowDown', 'ArrowUp', 'Enter'].includes(event.key)) {
                 event.preventDefault();
