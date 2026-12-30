@@ -4,6 +4,9 @@ set -euo pipefail
 umask 077
 cd "$(dirname "$0")/.."
 export PATH="$PATH:/usr/local/bin:/usr/bin:/bin"
+if [[ -d .docker ]]; then
+    export DOCKER_CONFIG="$PWD/.docker"
+fi
 
 fail() { echo "Vela Docs: $*" >&2; exit 1; }
 mode=${1:-update}

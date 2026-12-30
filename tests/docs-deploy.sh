@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-mkdir "$work/deploy" "$work/bin"
+mkdir "$work/deploy" "$work/bin" "$work/.docker"
 cp deploy/update-docs.sh "$work/deploy/"
 cp docker-compose.prod.yml "$work/"
 cd "$work"
@@ -16,6 +16,7 @@ cat >bin/docker <<'MOCK'
 set -eu
 case "$1 $2" in
     'pull -q')
+        [[ $DOCKER_CONFIG == "$PWD/.docker" ]]
         [[ $3 == registry.example.com/team/vela-docs:latest && ! -f offline ]]
         ;;
     'image inspect')

@@ -33,19 +33,20 @@ git archive --format=tar.gz -o vela-docs.tar.gz HEAD docker-compose.prod.yml dep
 su - deploy
 ```
 
-将下面的镜像名替换为工作流摘要中的地址。服务器只需要拉取权限。已有可用的 TCR 登录时可跳过 `docker login`。请勿将密码写进计划任务。
+将下面的镜像名和登录域名替换为工作流摘要中的地址。服务器只需要拉取权限。使用独立的 Docker 配置目录，保留同一用户对其他应用的登录凭据。脚本会自动使用此目录。请勿将密码写进计划任务。
 
 ```bash
 mkdir -p -m 700 "$HOME/vela-docs"
 cd "$HOME/vela-docs"
 tar -xzf /tmp/vela-docs.tar.gz
 printf '%s\n' 'ccr.ccs.tencentyun.com/你的命名空间/vela-docs:latest' > image.txt
-docker login ccr.ccs.tencentyun.com
+mkdir -p -m 700 .docker
+DOCKER_CONFIG="$PWD/.docker" docker login ccr.ccs.tencentyun.com
 bash deploy/update-docs.sh
 curl -fsS http://127.0.0.1:5168/healthz
 ```
 
-首次成功会输出 `Healthy`。需要固定版本时，把 `image.txt` 的 `latest` 换成已发布的标签。若要更换宿主机端口，在首次运行及计划任务里都设置 `VELA_DOCS_PORT`，并同步调整 Nginx。
+首次成功会输出 `Healthy`。遇到 401 时，在安装目录重新执行上面的登录命令并确认有目标仓库的拉取权限。没有创建 `.docker` 目录的安装沿用用户原有的 Docker 配置。需要固定版本时，把 `image.txt` 的 `latest` 换成已发布的标签。若要更换宿主机端口，在首次运行及计划任务里都设置 `VELA_DOCS_PORT`，并同步调整 Nginx。
 
 ## 宝塔计划任务
 
