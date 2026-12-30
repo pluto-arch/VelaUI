@@ -50,7 +50,7 @@ curl -fsS http://127.0.0.1:5168/healthz
 
 ## 宝塔计划任务
 
-在[计划任务](https://docs.bt.cn/user-guide/crontab/task/)中添加 Shell 脚本，名称为 `Vela Docs 自动更新`，执行周期选每 5 分钟一次，执行用户选 `deploy`。脚本内容如下。
+在[计划任务](https://docs.bt.cn/user-guide/crontab/task/)中添加 Shell 脚本，名称为 `Vela Docs 自动更新`，执行周期选每周一次，执行用户选 `deploy`。脚本内容如下。
 
 ```bash
 bash "$HOME/vela-docs/deploy/update-docs.sh"
@@ -62,7 +62,9 @@ bash "$HOME/vela-docs/deploy/update-docs.sh"
 su - deploy -c 'bash "$HOME/vela-docs/deploy/update-docs.sh"'
 ```
 
-保存后手动执行一次，查看日志中的 `already healthy`。脚本加锁防止任务重叠。镜像和端口未变化、服务健康时保留现有容器。新版本按摘要启动，单实例切换时现有的 Blazor 会话可能需要刷新。脚本只管理 Compose 项目 `vela-docs`，不会清理其他应用或密钥卷。脚本与 Compose 文件仅在首次安装或部署配置变动时更新。
+服务器每周检查一次 `latest`。一周内有多次发布时，服务器只拉取检查时的最新版本。需要提前上线时，等 GitHub Actions 推送镜像成功后，在宝塔点击该任务的「执行」即可。手动执行不会改变每周的计划，自动执行结果可在下一次计划时间后查看任务日志。
+
+脚本加锁防止任务重叠。镜像和端口未变化、服务健康时，日志显示 `already healthy`，容器继续运行。新版本按摘要启动，单实例切换时现有的 Blazor 会话可能需要刷新。脚本只管理 Compose 项目 `vela-docs`，不会清理其他应用或密钥卷。脚本与 Compose 文件仅在首次安装或部署配置变动时更新。
 
 ## 宝塔 Nginx
 
