@@ -1,0 +1,20 @@
+name: vela-docs
+services:
+  docs:
+    image: ${DOCS_IMAGE:?Set DOCS_IMAGE to the full Vela Docs image reference}
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      AllowedHosts: "velaui.dotnetgeek.club;127.0.0.1;localhost"
+      Vela__TrustDockerGateway: "true"
+    ports:
+      - "127.0.0.1:${DOCS_PORT:-5168}:8080"
+    volumes:
+      - keys:/home/app/.aspnet/DataProtection-Keys
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  keys:

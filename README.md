@@ -4,6 +4,8 @@
 
 ## 文档站
 
+[生产部署指南](docs/deploy-docs.md)涵盖 GitHub Actions、腾讯云 TCR、Docker Compose 和宝塔 Nginx 反代。
+
 [快速开始](http://127.0.0.1:5168/start) · [组件目录](http://127.0.0.1:5168/components) · [页面模板](http://127.0.0.1:5168/blocks) · [设计系统](http://127.0.0.1:5168/design) · [Playground](http://127.0.0.1:5168/playground) · [路由工作区](http://127.0.0.1:5168/workspace/projects)
 
 按 Ctrl + K 或 ⌘ K 搜索组件、参数、示例和模板。每个示例都能在 Playground 中运行、重置和复制链接。片段编辑器支持 16 个组件的常量参数，不执行任意 C# 或 HTML。预览站使用交互式服务器模式，请勿在编辑器中粘贴敏感数据。

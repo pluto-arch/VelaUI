@@ -1,3 +1,5 @@
+using System.Net.NetworkInformation;
+using Microsoft.AspNetCore.HttpOverrides;
 using Vela.Docs;
 
 if (args is ["--export-docs", var destination])
@@ -22,7 +24,21 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddScoped<Microsoft.Extensions.AI.IChatClient, DemoChatClient>();
 builder.Services.AddScoped<WorkspaceChat>();
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
+builder.Services.AddHealthChecks();
 var app = builder.Build();
+if (app.Configuration.GetValue<bool>("Vela:TrustDockerGateway"))
+{
+    // Host Nginx connects through Docker's bridge. Never trust arbitrary forwarding clients.
+    var forwarded = new ForwardedHeadersOptions
+    {
+        ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto,
+        ForwardLimit = 1
+    };
+    foreach (var adapter in NetworkInterface.GetAllNetworkInterfaces())
+    foreach (var gateway in adapter.GetIPProperties().GatewayAddresses)
+        forwarded.KnownProxies.Add(gateway.Address);
+    app.UseForwardedHeaders(forwarded);
+}
 var languages = new RequestLocalizationOptions()
     .SetDefaultCulture("zh-CN")
     .AddSupportedCultures("zh-CN", "en-US")
@@ -32,6 +48,7 @@ languages.RequestCultureProviders = [
 ];
 app.UseRequestLocalization(languages);
 app.UseAntiforgery();
+app.MapHealthChecks("/healthz");
 app.MapStaticAssets();
 app.MapGet("/blocks/download/{key}", BlockDownload.Get);
 app.MapRazorComponents<App>().AddInteractiveServerRenderMode();

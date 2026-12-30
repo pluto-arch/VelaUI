@@ -1,0 +1,117 @@
+name: Vela Docs · build, push and deploy
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vela-docs-production
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Test Vela components
+        run: dotnet test tests/Vela.Tests -c Release
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build the docs image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: samples/Vela.Docs/Dockerfile
+          load: true
+          tags: vela-docs:ci
+          labels: org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha,scope=vela-docs
+          cache-to: type=gha,mode=max,scope=vela-docs
+
+      - name: Smoke-test the production container
+        env:
+          DOCS_IMAGE: vela-docs:ci
+        run: |
+          compose=(docker compose -f docker-compose.prod.yml)
+          trap '"${compose[@]}" down -v' EXIT
+          "${compose[@]}" up -d --pull never --wait --wait-timeout 90 || {
+            "${compose[@]}" logs --tail 60
+            exit 1
+          }
+          bash deploy/check-docs.sh http://127.0.0.1:5168
+
+      - name: Check release settings
+        id: settings
+        env:
+          TCR_REGISTRY: ${{ vars.TCR_REGISTRY }}
+          TCR_NAMESPACE: ${{ vars.TCR_NAMESPACE }}
+          TCR_DOCS_REPOSITORY: ${{ vars.TCR_DOCS_REPOSITORY || 'vela-docs' }}
+          ENABLE_DEPLOY: ${{ vars.ENABLE_DEPLOY }}
+          HAS_USERNAME: ${{ secrets.TCR_USERNAME != '' }}
+          HAS_PASSWORD: ${{ secrets.TCR_PASSWORD != '' }}
+        run: |
+          : "${TCR_REGISTRY:?Set TCR_REGISTRY in Actions variables}"
+          : "${TCR_NAMESPACE:?Set TCR_NAMESPACE in Actions variables}"
+          [[ "$HAS_USERNAME" == true && "$HAS_PASSWORD" == true ]] || {
+            echo '::error::Set TCR_USERNAME and TCR_PASSWORD in Actions secrets'
+            exit 1
+          }
+          [[ "$TCR_REGISTRY" =~ ^[a-zA-Z0-9.-]+(:[0-9]+)?$ ]]
+          [[ "$TCR_NAMESPACE" =~ ^[a-z0-9][a-z0-9._-]*$ ]]
+          [[ "$TCR_DOCS_REPOSITORY" =~ ^[a-z0-9][a-z0-9._-]*$ ]]
+          echo "repo=$TCR_REGISTRY/$TCR_NAMESPACE/$TCR_DOCS_REPOSITORY" >> "$GITHUB_OUTPUT"
+          if [[ "$ENABLE_DEPLOY" != true ]]; then
+            echo '::notice::Image only. Set ENABLE_DEPLOY=true to update the server.'
+          fi
+
+      - name: Log in to Tencent Cloud TCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ${{ vars.TCR_REGISTRY }}
+          username: ${{ secrets.TCR_USERNAME }}
+          password: ${{ secrets.TCR_PASSWORD }}
+
+      - name: Push the tested image to TCR
+        id: push
+        env:
+          REPO: ${{ steps.settings.outputs.repo }}
+        run: |
+          tags=("sha-${GITHUB_SHA:0:12}" latest)
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            [[ "$GITHUB_REF_NAME" =~ ^v[a-zA-Z0-9_.-]{1,127}$ ]]
+            tags=("$GITHUB_REF_NAME" "${tags[@]}")
+          fi
+          for tag in "${tags[@]}"; do
+            docker tag vela-docs:ci "$REPO:$tag"
+            docker push "$REPO:$tag"
+          done
+          image=$(docker image inspect "$REPO:latest" --format '{{range .RepoDigests}}{{println .}}{{end}}' | grep -F "$REPO@sha256:")
+          [[ "$image" =~ @sha256:[a-f0-9]{64}$ ]]
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy via SSH and verify the new container
+        if: vars.ENABLE_DEPLOY == 'true'
+        env:
+          DOCS_IMAGE: ${{ steps.push.outputs.image }}
+          DOCS_PORT: ${{ vars.DOCS_PORT || '5168' }}
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ vars.DEPLOY_PORT || '22' }}
+          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+          DEPLOY_SSH_PRIVATE_KEY: ${{ secrets.DEPLOY_SSH_PRIVATE_KEY }}
+          DEPLOY_SSH_KNOWN_HOSTS: ${{ secrets.DEPLOY_SSH_KNOWN_HOSTS }}
+        run: bash deploy/deploy-docs.sh
