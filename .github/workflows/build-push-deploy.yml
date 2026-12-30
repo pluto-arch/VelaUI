@@ -1,4 +1,4 @@
-name: Vela Docs · build, push and deploy
+name: Vela Docs · build and publish to TCR
 
 on:
   push:
@@ -29,6 +29,9 @@ jobs:
 
       - name: Test Vela components
         run: dotnet test tests/Vela.Tests -c Release
+
+      - name: Test the server-side updater
+        run: bash tests/docs-deploy.sh
 
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
@@ -62,7 +65,6 @@ jobs:
           TCR_REGISTRY: ${{ vars.TCR_REGISTRY }}
           TCR_NAMESPACE: ${{ vars.TCR_NAMESPACE }}
           TCR_DOCS_REPOSITORY: ${{ vars.TCR_DOCS_REPOSITORY || 'vela-docs' }}
-          ENABLE_DEPLOY: ${{ vars.ENABLE_DEPLOY }}
           HAS_USERNAME: ${{ secrets.TCR_USERNAME != '' }}
           HAS_PASSWORD: ${{ secrets.TCR_PASSWORD != '' }}
         run: |
@@ -76,9 +78,6 @@ jobs:
           [[ "$TCR_NAMESPACE" =~ ^[a-z0-9][a-z0-9._-]*$ ]]
           [[ "$TCR_DOCS_REPOSITORY" =~ ^[a-z0-9][a-z0-9._-]*$ ]]
           echo "repo=$TCR_REGISTRY/$TCR_NAMESPACE/$TCR_DOCS_REPOSITORY" >> "$GITHUB_OUTPUT"
-          if [[ "$ENABLE_DEPLOY" != true ]]; then
-            echo '::notice::Image only. Set ENABLE_DEPLOY=true to update the server.'
-          fi
 
       - name: Log in to Tencent Cloud TCR
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
@@ -88,10 +87,10 @@ jobs:
           password: ${{ secrets.TCR_PASSWORD }}
 
       - name: Push the tested image to TCR
-        id: push
         env:
           REPO: ${{ steps.settings.outputs.repo }}
         run: |
+          # The server watches latest. Publish it only after the immutable tags succeed.
           tags=("sha-${GITHUB_SHA:0:12}" latest)
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
             [[ "$GITHUB_REF_NAME" =~ ^v[a-zA-Z0-9_.-]{1,127}$ ]]
@@ -101,18 +100,4 @@ jobs:
             docker tag vela-docs:ci "$REPO:$tag"
             docker push "$REPO:$tag"
           done
-          image=$(docker image inspect "$REPO:latest" --format '{{range .RepoDigests}}{{println .}}{{end}}' | grep -F "$REPO@sha256:")
-          [[ "$image" =~ @sha256:[a-f0-9]{64}$ ]]
-          echo "image=$image" >> "$GITHUB_OUTPUT"
-
-      - name: Deploy via SSH and verify the new container
-        if: vars.ENABLE_DEPLOY == 'true'
-        env:
-          DOCS_IMAGE: ${{ steps.push.outputs.image }}
-          DOCS_PORT: ${{ vars.DOCS_PORT || '5168' }}
-          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
-          DEPLOY_PORT: ${{ vars.DEPLOY_PORT || '22' }}
-          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
-          DEPLOY_SSH_PRIVATE_KEY: ${{ secrets.DEPLOY_SSH_PRIVATE_KEY }}
-          DEPLOY_SSH_KNOWN_HOSTS: ${{ secrets.DEPLOY_SSH_KNOWN_HOSTS }}
-        run: bash deploy/deploy-docs.sh
+          echo "Published \`$REPO:latest\` for the server to pull." >> "$GITHUB_STEP_SUMMARY"

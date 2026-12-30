@@ -1,49 +1,83 @@
 # 发布 Vela 文档站
 
-站点使用 `https://velaui.dotnetgeek.club/`。只部署 `samples/Vela.Docs`。后台模板随文档站提供 ZIP 下载，不启动独立后台服务。
+站点使用 `https://velaui.dotnetgeek.club/`。GitHub Actions 负责测试文档站并推送镜像。宝塔计划任务以 `deploy` 用户在服务器上拉取更新。整条更新流程无需远程 SSH 登录，可以保留腾讯云扫码验证。后台模板随文档站提供 ZIP 下载。
 
-## 一次性配置
+## GitHub 和腾讯云
 
-1. 在腾讯云 TCR 准备独立的私有镜像仓库 `vela-docs`。构建账号需要推送权限，服务器的部署用户需要能拉取它。用该用户在服务器执行 `docker login <TCR域名>` 并按提示输入凭据。已登录且有拉取权限时可以跳过。
-2. 服务器需要 Bash、curl、Docker 和支持 `up --wait --wait-timeout` 的 Compose 插件。默认构建 Linux x86-64 镜像。确认部署用户能运行 Docker、写入自己的主目录，并确认本机回环端口 5168 空闲。
-3. 在 [VelaUI 的 Actions 设置](https://github.com/pluto-arch/VelaUI/settings/secrets/actions) 或 `production` 环境配置下表。SSH 使用部署用户的公钥授权。通过可信渠道核对服务器主机公钥指纹，非标准端口使用 `[host]:port` 格式。
+在腾讯云 TCR 创建独立的私有镜像仓库。在 [VelaUI Actions 设置](https://github.com/pluto-arch/VelaUI/settings/secrets/actions) 或 `production` 环境配置以下项目。
 
-| 位置 | 名称 | 值 |
+| 位置 | 名称 | 配置值 |
 | --- | --- | --- |
-| Variables | `TCR_REGISTRY`、`TCR_NAMESPACE` | TCR 登录域名（无协议和路径）与命名空间 |
-| Variables | `TCR_DOCS_REPOSITORY` | 可选，默认 `vela-docs`，只填仓库名 |
-| Secrets | `TCR_USERNAME`、`TCR_PASSWORD` | TCR 推送账号与凭据 |
-| Variables | `DEPLOY_HOST`、`DEPLOY_USER`、`DEPLOY_PORT` | SSH 主机、部署用户、端口（默认 22） |
-| Secrets | `DEPLOY_SSH_PRIVATE_KEY`、`DEPLOY_SSH_KNOWN_HOSTS` | 部署私钥和已核验的 known_hosts 记录 |
-| Variables | `DOCS_PORT` | 可选，默认 5168。更改时同步修改反代上游 |
-| Variables | `ENABLE_DEPLOY` | 设为 `true` 后才执行 SSH 部署，否则只推送镜像 |
+| Variables | `TCR_REGISTRY` | 镜像仓库登录域名，去掉协议和路径 |
+| Variables | `TCR_NAMESPACE` | TCR 命名空间 |
+| Variables | `TCR_DOCS_REPOSITORY` | 可选，默认 `vela-docs` |
+| Secrets | `TCR_USERNAME`、`TCR_PASSWORD` | 具有推送权限的 TCR 账号与凭据 |
 
-每次部署只操作 `~/vela-docs` 和 Compose 项目 `vela-docs`，忽略其他应用的 `DEPLOY_PATH`。密钥环保存在独立的 Docker 卷。容器只映射到宿主机 `127.0.0.1:5168`，无需给此端口开放公网访问。
+推送新的 `v*` 标签，或在 [Actions](https://github.com/pluto-arch/VelaUI/actions/workflows/build-push-deploy.yml) 选择 main 手动运行。分支提交不发布。工作流先运行测试和容器检查，再推送版本标签（如有）、`sha-<12 位提交号>`，最后推送 `latest`。工作流摘要显示服务器要拉取的完整镜像名。
+
+从旧版迁移时，确认不再使用 SSH 发布后，可以在 VelaUI 的仓库或环境中移除 `DEPLOY_SSH_PRIVATE_KEY`、`DEPLOY_SSH_KNOWN_HOSTS` 和旧的 `DEPLOY_*`、`ENABLE_DEPLOY`、`DOCS_PORT` 变量。不要改动其他仓库或共享账号的密钥。重试发布请运行新版工作流，旧运行记录会使用当时的脚本。
+
+## 首次安装
+
+服务器需要 Linux x86-64、Bash、curl、flock、timeout、Docker 和支持 `up --wait --wait-timeout` 的 Compose 插件。用拥有 Docker 权限的部署用户操作，确保服务器本机端口 5168 空闲。
+
+在仓库根目录生成安装包。通过宝塔文件管理上传到服务器的 `/tmp/vela-docs.tar.gz`，或者在已登录的会话中直接传送下列文件。
+
+```bash
+git archive --format=tar.gz -o vela-docs.tar.gz HEAD docker-compose.prod.yml deploy
+```
+
+在宝塔终端切换到部署用户。已经使用 `deploy` 时跳过切换。
+
+```bash
+su - deploy
+```
+
+将下面的镜像名替换为工作流摘要中的地址。服务器只需要拉取权限。已有可用的 TCR 登录时可跳过 `docker login`。请勿将密码写进计划任务。
+
+```bash
+mkdir -p -m 700 "$HOME/vela-docs"
+cd "$HOME/vela-docs"
+tar -xzf /tmp/vela-docs.tar.gz
+printf '%s\n' 'ccr.ccs.tencentyun.com/你的命名空间/vela-docs:latest' > image.txt
+docker login ccr.ccs.tencentyun.com
+bash deploy/update-docs.sh
+curl -fsS http://127.0.0.1:5168/healthz
+```
+
+首次成功会输出 `Healthy`。需要固定版本时，把 `image.txt` 的 `latest` 换成已发布的标签。若要更换宿主机端口，在首次运行及计划任务里都设置 `VELA_DOCS_PORT`，并同步调整 Nginx。
+
+## 宝塔计划任务
+
+在[计划任务](https://docs.bt.cn/user-guide/crontab/task/)中添加 Shell 脚本，名称为 `Vela Docs 自动更新`，执行周期选每 5 分钟一次，执行用户选 `deploy`。脚本内容如下。
+
+```bash
+bash "$HOME/vela-docs/deploy/update-docs.sh"
+```
+
+若面板只以 root 执行任务，使用下面的命令切换用户，确保 Docker 读取 `deploy` 的登录信息。两种方式只需添加一个任务。
+
+```bash
+su - deploy -c 'bash "$HOME/vela-docs/deploy/update-docs.sh"'
+```
+
+保存后手动执行一次，查看日志中的 `already healthy`。脚本加锁防止任务重叠。镜像和端口未变化、服务健康时保留现有容器。新版本按摘要启动，单实例切换时现有的 Blazor 会话可能需要刷新。脚本只管理 Compose 项目 `vela-docs`，不会清理其他应用或密钥卷。脚本与 Compose 文件仅在首次安装或部署配置变动时更新。
 
 ## 宝塔 Nginx
 
-在宝塔网站列表选中 `velaui.dotnetgeek.club`，将这个独立站点的根路径反代到 `http://127.0.0.1:5168`，保留原始 Host，启用 WebSocket，关闭代理缓存。使用[完整 location 示例](../deploy/nginx-vela-docs.conf)时替换原有的根反代，避免重复添加。保留域名、HTTPS 证书和证书续期配置。检查 Nginx 配置通过后重载。
+在宝塔网站列表选中 `velaui.dotnetgeek.club`，把根路径反代到 `http://127.0.0.1:5168`，保留原始 Host、启用 WebSocket、关闭代理缓存。使用[完整配置示例](../deploy/nginx-vela-docs.conf)时替换根反代，保留 HTTPS 证书和续期配置。检查通过后重载。Docker 仅监听回环地址，无需开放公网端口 5168。
 
-所有路径都应进入文档站，包括 `/_blazor`、`/_framework/`、`/_content/` 和下载链接。若有 CDN，避免缓存动态页面及 SignalR 连接，确保 HTTPS 回源且允许 WebSocket。应用只在 Compose 中启用宿主机网关转发识别。参见 [Blazor Server 部署说明](https://learn.microsoft.com/aspnet/core/blazor/host-and-deploy/server/) 和 [Nginx WebSocket 配置](https://nginx.org/en/docs/http/websocket.html)。
+确保 `/_blazor`、`/_framework/`、`/_content/` 和下载链接均经过反代。若使用 CDN，保留 WebSocket 支持并避免缓存动态页面。可从安装目录执行 `bash deploy/check-docs.sh https://velaui.dotnetgeek.club` 检查资源和模板（需要 unzip）。在浏览器确认示例按钮能响应、`/_blazor` 握手返回 101。
 
-## 发布与验收
+## 失败处理与回滚
 
-推送新的 `v*` 版本标签，或在 [Actions](https://github.com/pluto-arch/VelaUI/actions/workflows/build-push-deploy.yml) 选择 main 手动运行。普通分支提交不发布。工作流运行组件测试，在 CI 启动生产镜像并检查文档、资源和 ZIP，随后推送 `sha-<12位提交号>`、`latest` 和所选版本标签。服务器按镜像摘要更新。
+拉取失败时当前容器保持运行。新版本未通过启动或 HTTP 健康检查时，脚本会尝试恢复上一个健康版本，并返回非零状态。恢复成功后会跳过同一个失败版本，后续新镜像仍能自动更新。首次安装没有可回滚的版本。保留本机最近两个版本的镜像与 `state/` 目录。
 
-首次部署完成后，在服务器检查 `curl -fsS http://127.0.0.1:5168/healthz` 应返回 `Healthy`。在仓库根目录验证公网入口。
+以下命令均以 `deploy` 在 `~/vela-docs` 执行。
 
-```bash
-bash deploy/check-docs.sh https://velaui.dotnetgeek.club
-```
-
-在浏览器打开组件页，确认示例按钮能响应，开发者工具的网络面板中 `/_blazor` WebSocket 握手返回 101。单实例更新会断开进行中的 Blazor 会话，必要时刷新页面。
-
-## 回滚
-
-新镜像拉取失败时保留当前容器。新容器未通过启动检查时，脚本会用本机缓存尝试恢复上次成功版本，并将工作流标为失败。首次部署没有可恢复的版本。服务器上的 `current.env` 和 `current.yml` 记录最近成功版本，`previous.*` 记录前一版本。需要手动恢复前一版本时，在仓库根目录将以下脚本交给已配置好 SSH 的部署用户执行。
-
-```bash
-ssh <部署用户>@<主机> 'cd ~/vela-docs && cp previous.yml next.yml && . ./previous.env && bash -s -- "$DOCS_IMAGE" "$DOCS_PORT"' < deploy/update-docs.sh
-```
-
-使用非标准 SSH 端口时增加 `-p` 参数。回滚前保留上一个镜像和密钥卷，不要执行 `docker compose down -v`。
+| 操作 | 命令 |
+| --- | --- |
+| 查看当前镜像和端口 | `cat state/current.env` |
+| 查看服务日志 | `docker compose -p vela-docs --env-file state/current.env -f docker-compose.prod.yml logs --tail 60 docs` |
+| 回滚并暂停被替换的版本 | `bash deploy/update-docs.sh --rollback` |
+| 修复问题后手动重试同一版本 | `bash deploy/update-docs.sh --retry` |
