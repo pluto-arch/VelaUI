@@ -2,7 +2,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-work=$(mktemp -d)
+# Canonicalize macOS temporary paths so MSBuild and the Razor generator see one project root.
+work=$(cd "$(mktemp -d)" && pwd -P)
 trap 'rm -rf "$work"' EXIT
 export DOTNET_CLI_HOME="$work/home" DOTNET_NOLOGO=1
 dotnet build samples/Vela.Docs -c Release -warnaserror

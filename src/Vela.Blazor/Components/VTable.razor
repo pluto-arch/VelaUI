@@ -12,7 +12,7 @@
             @if (VirtualHeight.HasValue && RendererInfo.IsInteractive)
             {
                 <Virtualize @key="(WindowProvider is not null)" TItem="TItem" Items="@(WindowProvider is null ? Items as ICollection<TItem> ?? Items.ToArray() : null)"
-                            ItemsProvider="@WindowProvider"
+                            @attributes="ItemKeys.Virtualization(WindowProvider, RowKey)"
                             ItemSize="RowHeight" SpacerElement="tr" OverscanCount="4">
                     <ItemContent Context="item">@Row(item)</ItemContent>
                     <EmptyContent>@Empty</EmptyContent>

@@ -153,7 +153,11 @@
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender) await binding.AttachAsync(Services, root, "tree-select");
-        if (Disabled && session != 0) await CloseAsync();
+        if (Disabled && session != 0)
+        {
+            await CloseAsync();
+            StateHasChanged();
+        }
         else if (focus) { focus = false; await binding.FocusAsync(); }
     }
 
@@ -162,7 +166,6 @@
         focus = false;
         session = 0;
         await binding.CloseAsync();
-        StateHasChanged();
     }
 
     public async ValueTask DisposeAsync()

@@ -9,6 +9,17 @@
   "preferNameDirectory": true,
   "tags": { "language": "C#", "type": "project" },
   "symbols": {
+    "framework": {
+      "type": "parameter",
+      "datatype": "choice",
+      "defaultValue": "net10.0",
+      "description": "Target framework for all generated projects.",
+      "replaces": "net10.0",
+      "choices": [
+        { "choice": "net10.0", "description": ".NET 10" },
+        { "choice": "net11.0", "description": ".NET 11" }
+      ]
+    },
     "interactivity": {
       "type": "parameter",
       "datatype": "choice",

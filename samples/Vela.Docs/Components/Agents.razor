@@ -1,0 +1,154 @@
+<div class="page-title start-title">
+    <div>
+        <h1>@L("AI Agent 集成", "AI agent setup")</h1>
+        <p>@L("让编程助手按项目实际引用的 Vela 版本查找 API 和 Razor 示例。", "Give your coding agent the API and Razor examples for the Vela version your project uses.")</p>
+    </div>
+    <a class="browse" href="start#install">@L("安装组件库", "Install the library") <Icon Name="arrow" /></a>
+</div>
+<div class="start-grid agent-guide">
+    <article>
+        <section id="setup">
+            <div class="start-heading">
+                <h2>@L("01　配置项目", "01 · Set up your project")</h2>
+                <a class="text-link" href="https://devblogs.microsoft.com/dotnet/delivering-skills-in-nuget-packages/">.NET Blog ↗</a>
+            </div>
+            <p>@L("在应用根目录还原 NuGet 包，再安装一次 Skill 工具。输入项目名后，下方命令会自动更新。", "Restore packages from the app root and install the tool once per machine. Enter your project name to update the commands below.")</p>
+            <Code Language="Shell" Text="@Tools" />
+            <div class="agent-options">
+                <div>
+                    <h3><label for="project-name">@L("项目名", "Project name")</label></h3>
+                    <input id="project-name" class="v-input" autocomplete="off" spellcheck="false" maxlength="80"
+                           aria-invalid="@Pressed(!ValidName)" aria-describedby="name-error" @bind="projectName" @bind:event="oninput" />
+                </div>
+                <div>
+                    <h3>@L("项目类型", "Project type")</h3>
+                    <div class="segmented" role="group" aria-label="@L("项目类型", "Project type")">
+                        <button type="button" aria-pressed="@Pressed(!client)" @onclick="() => client = false">@L("单项目", "Single project")</button>
+                        <button type="button" aria-pressed="@Pressed(client)" @onclick="() => client = true">@L("Auto / 托管 WASM", "Auto / Hosted WASM")</button>
+                    </div>
+                </div>
+                <div>
+                    <h3>@L("编程助手", "Coding agent")</h3>
+                    <div class="segmented" role="group" aria-label="@L("编程助手", "Coding agent")">
+                        @foreach (var item in Clients)
+                        {
+                            <button type="button" aria-pressed="@Pressed(item == agent)" @onclick="() => agent = item">@item</button>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div id="name-error" role="status">
+                @if (!ValidName)
+                {
+                    @L("只填写项目名，省略路径和 .csproj。以下命令暂用 MyAdmin 示例。", "Enter just the name without a path or .csproj. Commands currently use the MyAdmin example.")
+                }
+            </div>
+            <p aria-live="polite" class="agent-path"><code>@Project</code> <Icon Name="arrow" /> <code>@Destination</code></p>
+            <p>@(client
+                ? L("在 Web 主机目录运行，扫描直接引用 Vela.Blazor 的 Client 项目。技能会放在主机根目录，便于两个项目共用。", "Run in the host directory. Scan the Client project that references Vela.Blazor directly. Both projects can use the skills installed at the root.")
+                : L("Server 和独立 WebAssembly 使用根项目。已有应用请选择直接引用 Vela.Blazor 的项目。", "Use the root project for Server and standalone WebAssembly. For existing apps, select the project that directly references Vela.Blazor."))</p>
+        </section>
+        <section id="sync">
+            <h2>@L("02　预览并安装", "02 · Preview and install")</h2>
+            <p>@L("工具会扫描所有直接依赖。先检查计划复制的文件和来源，只安装可信的指令。", "The tool scans all direct dependencies. Review the proposed changes and sources. Install only instructions you trust.")</p>
+            <Code Language="Shell" Text="@Preview" />
+            <p>@L("确认后再写入项目。安装不会修改组件库或项目引用。", "After review, copy the skills into the project. This leaves your package references unchanged.")</p>
+            <Code Language="Shell" Text="@Install" />
+            <details>
+                <summary>@L("只安装指定版本的 Vela", "Install only a specific version of Vela")</summary>
+                <p>@L("使用 obj/project.assets.json 中实际还原的版本替换下方版本号。项目引用无法通过包缓存获取 Skill。", "Use the version resolved in obj/project.assets.json. A project reference does not populate the NuGet cache with skills.")</p>
+                <Code Language="Shell" Text="@Exact" />
+            </details>
+        </section>
+        <section id="try">
+            <h2>@L("03　试用六个 Skill", "03 · Try the six skills")</h2>
+            <p>@L("在客户端支持的技能列表中检查安装结果。按需重新打开工作区。选择一个任务，复制提示词，在有对应页面的项目中试用。", "Check the skills list in your client. Reopen the workspace if needed. Choose a task and copy its prompt into a project with the relevant page.")</p>
+            <div class="agent-skills" role="group" aria-label="@L("选择任务", "Choose a task")">
+                @foreach (var item in Skills)
+                {
+                    <button type="button" aria-pressed="@Pressed(skill == item)" @onclick="() => skill = item">
+                        <strong>@L(item.Title, item.EnglishTitle)</strong>
+                        <code>@item.Name</code>
+                    </button>
+                }
+            </div>
+            <p class="agent-file" aria-live="polite"><code>@($"{Destination}/{skill.Name}/SKILL.md")</code></p>
+            <Code Language="@L("提示词", "Prompt")" Text="@L(skill.Prompt, skill.EnglishPrompt)" />
+            <p>@L("检查助手是否读取了本版示例，核对实际 diff，再构建并测试交互。安装成功并不保证客户端会自动调用 Skill。", "Check which versioned examples the agent used. Review the diff, build and exercise the UI. Automatic skill selection depends on your client.")</p>
+        </section>
+        <section id="manage">
+            <h2>@L("04　检查、更新与卸载", "04 · Inspect, update and remove")</h2>
+            <p>@L("可选的 dotnet-inspect 能从直接依赖中列出技能。没有结果时，先检查还原版本、项目路径和 NuGet 全局包目录。", "The optional dotnet-inspect tool lists skills in direct dependencies. If nothing appears, check the resolved version, project path and NuGet cache.")</p>
+            <Code Language="Shell" Text="@Inspect" />
+            <p>@L("升级组件库后重新还原，再执行上方预览与安装命令。核对目标目录中的 .dotnet-package-skills.json 和文件差异。卸载时同样先预览，再执行第二行。", "After a package upgrade restore again, then repeat the preview and install steps. Review .dotnet-package-skills.json and the changed files in the destination. To uninstall, preview before running the second line.")</p>
+            <Code Language="Shell" Text="@Remove" />
+            <div class="agent-links">
+                <a class="text-link" href="https://www.nuget.org/packages/dotnet-package-skills">dotnet-package-skills ↗</a>
+                <a class="text-link" href="https://www.nuget.org/packages/dotnet-inspect">dotnet-inspect ↗</a>
+                <a class="text-link" href="https://developers.openai.com/codex/skills/">Codex ↗</a>
+                <a class="text-link" href="https://docs.github.com/en/copilot/concepts/agents/about-agent-skills">GitHub Copilot ↗</a>
+                <a class="text-link" href="https://code.claude.com/docs/en/skills">Claude Code ↗</a>
+            </div>
+        </section>
+    </article>
+    <aside class="toc" aria-label="@L("集成目录", "Setup sections")">
+        <strong>@L("本页内容", "On this page")</strong>
+        <a href="agents#setup">@L("配置项目", "Project setup")</a>
+        <a href="agents#sync">@L("预览并安装", "Preview and install")</a>
+        <a href="agents#try">@L("试用 Skill", "Try the skills")</a>
+        <a href="agents#manage">@L("更新与卸载", "Update and remove")</a>
+    </aside>
+</div>
+
+@code {
+    private const string Tools = "dotnet restore\ndotnet tool install --global dotnet-package-skills --version 0.1.0-beta.26530.1 --allow-roll-forward";
+    private static readonly string[] Clients = ["Codex", "GitHub Copilot", "Claude Code"];
+    private static string Pressed(bool value) => value ? "true" : "false";
+    private bool client;
+    private string agent = Clients[0];
+    private string Destination => agent switch
+    {
+        "Claude Code" => ".claude/skills",
+        "GitHub Copilot" => ".github/skills",
+        _ => ".agents/skills"
+    };
+    private string projectName = "MyAdmin";
+    // Copyable shell commands only accept a simple project name, never arbitrary shell input.
+    private bool ValidName => projectName.Length is > 0 and <= 80 &&
+        !projectName.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase) &&
+        projectName.Split('.').All(part => part.Length > 0 && (char.IsLetterOrDigit(part[0]) || part[0] == '_') &&
+            part.All(c => char.IsLetterOrDigit(c) || c is '_' or '-'));
+    private string Name => ValidName ? projectName : "MyAdmin";
+    private string Project => client ? $"Client/{Name}.Client.csproj" : $"{Name}.csproj";
+    private string Options => $"--source {Project} --destination {Destination}";
+    private string Install => $"dotnet-package-skills install {Options}";
+    private string Preview => $"dotnet-package-skills list {Options}\n{Install} --dry-run";
+    private string Exact => $"dotnet-package-skills install --package Vela.Blazor@{Library.Version} --destination {Destination}";
+    private string Inspect => $"dotnet tool install --global dotnet-inspect --version 0.28.0 --allow-roll-forward\ndotnet-inspect project {Project} -S Skills";
+    private string Uninstall => $"dotnet-package-skills uninstall --package Vela.Blazor --destination {Destination}";
+    private string Remove => $"{Uninstall} --dry-run\n{Uninstall}";
+
+    private record TaskSample(string Name, string Title, string EnglishTitle, string Prompt, string EnglishPrompt);
+    private static readonly TaskSample[] Skills =
+    [
+        new("vela-blazor", "组件与主题", "Components and themes",
+            "请用 vela-blazor 检查本项目的 Vela 引用和样式。在首页增加带加载状态的保存按钮，保留现有主题和渲染模式。",
+            "Use vela-blazor to check the Vela reference and stylesheet. Add a save button with a loading state to the home page, keeping the current theme and render mode."),
+        new("vela-forms", "表单与选择器", "Forms and pickers",
+            "请用 vela-forms 为通知表单添加可搜索的部门树多选，至少选一项才能提交。验证搜索后选中项仍然保留。",
+            "Use vela-forms to add searchable department multi-select to the notification form. Require a selection and check that searching preserves selected groups."),
+        new("vela-data", "数据表格", "Data grids",
+            "请用 vela-data 为订单表接入远程分页和排序。快速连续搜索时取消旧请求，验证空数据与失败重试。",
+            "Use vela-data to add remote paging and sorting to the orders grid. Cancel stale searches and test empty results and retry."),
+        new("vela-navigation", "路由与布局", "Routing and layout",
+            "请用 vela-navigation 把项目详情接入现有 Router 和 VAppShell。验证侧栏折叠、直接访问与浏览器返回时的面包屑。",
+            "Use vela-navigation to integrate project details into the current Router and VAppShell. Verify breadcrumbs after sidebar collapse, direct navigation and browser back."),
+        new("vela-admin", "后台管理", "Admin projects",
+            "请用 vela-admin 为成员管理增加只读详情页。沿用现有权限模型，检查访客无法通过服务端接口修改成员。",
+            "Use vela-admin to add a read-only member details page. Keep existing authorization and verify viewers cannot update members through the server API."),
+        new("vela-ai", "对话与流式输出", "Chat and streaming",
+            "请用 vela-ai 为现有对话页面增加停止生成和失败重试。沿用服务端接口，验证旧回复不会串到新会话。",
+            "Use vela-ai to add cancellation and retry to the current chat. Reuse the server endpoint and verify old replies never appear in a new conversation.")
+    ];
+    private TaskSample skill = Skills[0];
+}

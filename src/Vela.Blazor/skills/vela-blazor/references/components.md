@@ -88,7 +88,7 @@ Files in this directory are copied directly from the compiled documentation proj
 
 | Component | Basic | Additional |
 | --- | --- | --- |
-| VButton | ButtonBasic.razor.txt | Buttons.razor.txt, Sizes.razor.txt, ButtonTheme.razor.txt |
+| VButton | ButtonBasic.razor.txt | ButtonIcons.razor.txt, Buttons.razor.txt, Sizes.razor.txt, ButtonTheme.razor.txt |
 | VCard | CardBasic.razor.txt | CardSample.razor.txt, ThemeScope.razor.txt |
 | VBadge | BadgeBasic.razor.txt | Badges.razor.txt |
 | VForm | FormAsync.razor.txt | FormMembers.razor.txt |

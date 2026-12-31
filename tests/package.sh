@@ -4,8 +4,10 @@ cd "$(dirname "$0")/.."
 repo="$PWD"
 target=${1:-net10.0}
 case "$target" in net10.0|net11.0) ;; *) exit 2;; esac
-work=$(mktemp -d)
-echo "Consumer: $work"
+# Canonicalize macOS temporary paths so MSBuild and the Razor generator see one project root.
+work=$(cd "$(mktemp -d)" && pwd -P)
+trap 'rm -rf "$work"' EXIT
+echo "Consumer: $target"
 version=$(dotnet msbuild src/Vela.Blazor/Vela.Blazor.csproj -getProperty:Version)
 mkdir -p "$work/feed"
 if [[ -n "${VELA_PACKAGE:-}" ]]; then
@@ -15,7 +17,6 @@ else
 fi
 cp tests/consumer/* "$work/"
 mkdir "$work/Examples"
-cp samples/Vela.Docs/Blocks/*.razor "$work/Examples/"
 cat > "$work/Examples/_Imports.razor" <<'RAZOR'
 @using Vela.Blazor
 @using Microsoft.AspNetCore.Components.Forms
@@ -51,8 +52,6 @@ cat > NuGet.Config <<'XML'
 </configuration>
 XML
 dotnet restore --configfile NuGet.Config
-dotnet build --no-restore -warnaserror
-dotnet run --no-build
 root="$NUGET_PACKAGES/vela.blazor/$version"
 test -s "$root/staticwebassets/vela.css"
 cmp "$repo/src/Vela.Blazor/wwwroot/Vela.Blazor.lib.module.js" "$root"/staticwebassets/Vela.Blazor.*.lib.module.js
@@ -60,19 +59,33 @@ test -s "$root/staticwebassets/dialog.js"
 test -s "$root/staticwebassets/tabs.js"
 test -s "$root/staticwebassets/floating.js"
 test -s "$root/staticwebassets/interactions.js"
-test -s "$root/skills/vela-blazor/SKILL.md"
-for example in "$repo"/samples/Vela.Docs/Blocks/*.razor "$repo/samples/Vela.Docs/wwwroot/examples.css" "$repo/samples/Vela.Docs/wwwroot/blocks.css"; do
-  cmp "$example" "$root/skills/vela-blazor/references/${example##*/}.txt"
+python3 "$repo/tests/check-skills.py" "$root" "$target" "$version"
+for example in "$root"/skills/vela-blazor/references/*.razor.txt; do
+  name=${example##*/}
+  cp "$example" "Examples/${name%.txt}"
 done
-grep -q 'skills/vela-blazor/SKILL.md' obj/project.assets.json
-if [[ -n "${VELA_SKILL_TOOL:-}" ]]; then
-  tool="$VELA_SKILL_TOOL"
-  args=(--global-packages "$NUGET_PACKAGES" --package "Vela.Blazor@$version")
-  "$tool" list --source Consumer.csproj --global-packages "$NUGET_PACKAGES" --destination .agents/check | grep -F "vela-blazor (Vela.Blazor $version)"
-  "$tool" install "${args[@]}" --dry-run
-  test ! -e .agents/skills/vela-blazor/SKILL.md
-  "$tool" install "${args[@]}"
-  diff -r "$root/skills/vela-blazor" .agents/skills/vela-blazor
+dotnet build --no-restore -warnaserror
+dotnet run --no-build
+
+if [[ -n "${VELA_SKILL_TOOL:-}" || -n "${VELA_INSPECT_TOOL:-}" ]]; then
+  : "${VELA_SKILL_TOOL:?Set the dotnet-package-skills path}"
+  : "${VELA_INSPECT_TOOL:?Set the dotnet-inspect path}"
+  "$VELA_INSPECT_TOOL" package "$work/feed/Vela.Blazor.$version.nupkg" -S Skills > package-skills.txt
+  "$VELA_INSPECT_TOOL" project Consumer.csproj -S Skills > project-skills.txt
+  "$VELA_SKILL_TOOL" list --source Consumer.csproj > skills.txt
+  for dir in "$root"/skills/*; do
+    name=${dir##*/}
+    grep -Fq "skills/$name/SKILL.md" package-skills.txt
+    grep -Fq "skills/$name/SKILL.md" project-skills.txt
+    grep -Fq "$name (Vela.Blazor $version)" skills.txt
+  done
+  "$VELA_SKILL_TOOL" install --source Consumer.csproj --dry-run
+  test ! -e .agents/skills
+  "$VELA_SKILL_TOOL" install --source Consumer.csproj
+  test -s .agents/skills/.dotnet-package-skills.json
+  for dir in "$root"/skills/*; do
+    diff -r "$dir" ".agents/skills/${dir##*/}"
+  done
   dotnet build --no-restore -warnaserror
-  echo "Skill copied with all reference files"
+  echo "$target: discovered and installed all six skills without changing any reference files"
 fi

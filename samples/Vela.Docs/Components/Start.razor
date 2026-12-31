@@ -85,9 +85,15 @@
                 <h2>@L("04　创建后台项目", "04 · Create an admin app")</h2>
                 <a href="https://www.nuget.org/packages/Vela.Blazor.Templates" class="text-link">Vela.Blazor.Templates @Library.Version ↗</a>
             </div>
-            <p>@L("从这里可以直接开始。模板需要 .NET 10 SDK，已配置同版组件库、样式、路由、侧栏和面包屑。", "Start here for a new project. The templates require the .NET 10 SDK and include the matching library, styles, routing, sidebar and breadcrumbs.")</p>
+            <p>@L("从这里可以直接开始。模板默认使用 .NET 10，也支持 .NET 11。已配置同版组件库、样式、路由、侧栏和面包屑。", "Start here for a new project. Choose .NET 10 (default) or .NET 11. The templates include the matching library, styles, routing, sidebar and breadcrumbs.")</p>
             <h3>@L("安装模板包", "Install the templates")</h3>
             <Code Language="Shell" Text="@TemplatePackage" />
+            <h3>@L("选择目标框架", "Choose a target framework")</h3>
+            <div class="segmented" role="group" aria-label="@L("目标框架", "Target framework")">
+                <button type="button" aria-pressed="@Pressed(!net11)" @onclick="() => net11 = false">.NET 10</button>
+                <button type="button" aria-pressed="@Pressed(net11)" @onclick="() => net11 = true">.NET 11</button>
+            </div>
+            <p>@L("使用对应版本的 SDK。Auto 与托管 WASM 的主机和 Client 会采用同一框架。", "Install the corresponding SDK. Auto and hosted WASM use the same framework for the host and Client.")</p>
             <h3>@L("选择运行模式", "Choose a render mode")</h3>
             <div class="segmented start-modes" role="group" aria-label="@L("后台运行模式", "Admin render mode")">
                 @foreach (var option in Modes)
@@ -96,7 +102,7 @@
                 }
             </div>
             <p aria-live="polite">@L(mode.Description, mode.EnglishDescription)</p>
-            <Code Language="Shell" Text="@($"{mode.Command}\ndotnet run --project MyAdmin")" />
+            <Code Language="Shell" Text="@($"{mode.Command}{FrameworkOption}\ndotnet run --project MyAdmin")" />
             <p>@L("在空目录中执行所选命令，打开终端显示的地址。用管理员身份编辑成员，或以访客身份查看只读页面。上线前请替换演示登录和数据存储，并在服务端校验权限。", "Run the selected commands in an empty directory and open the URL printed in the terminal. Try editing members as an admin or browsing as a viewer. Replace demo authentication and storage and enforce permissions on the server before deployment.")</p>
             <details>
                 <summary>@L("查看或卸载已安装的模板", "List or uninstall templates")</summary>
@@ -118,8 +124,8 @@
         </section>
         <section id="skills">
             <h2>@L("06　让 Coding Agent 了解组件 API", "06 · Component APIs for coding agents")</h2>
-            <p>@L("NuGet 包附带 skills/vela-blazor/SKILL.md 及示例索引。还原后查看包缓存中的对应版本，核对内容后再同步到客户端支持的技能目录。项目引用不会安装技能。", "The NuGet package includes skills/vela-blazor/SKILL.md and an example index. Inspect the restored package before copying files to your agent’s skills folder. Project references do not install skills.")</p>
-            <Code Language="Shell" Text="dotnet nuget locals global-packages --list" />
+            <p>@L("Vela.Blazor 随包提供六个 Skill。还原包后，在项目目录预览并安装，让 Agent 使用与项目版本匹配的组件示例。项目引用不会安装 Skill。", "Vela.Blazor ships six skills. After restore, preview and install them in your project to use version-matched examples. Project references do not install skills.")</p>
+            <a class="text-link" href="agents">@L("按项目和客户端生成安装命令", "Get commands for your project and agent") <Icon Name="arrow" /></a>
         </section>
         <nav class="neighbors"><a href="design">@L("定制主题", "Customize theme") <Icon Name="arrow"/></a><a href="components">@L("浏览组件", "Browse components") <Icon Name="arrow"/></a></nav>
     </article>
@@ -157,6 +163,8 @@
             "One standalone WebAssembly project for static hosting. Demo identity and data stay in the current browser tab.")
     ];
     private AdminMode mode = Modes[0];
+    private bool net11;
+    private string FrameworkOption => net11 ? " --framework net11.0" : "";
     private static readonly string TemplatePackage = $"dotnet new install Vela.Blazor.Templates@{Library.Version}";
     private bool package = true, interactive = true;
     private int count;

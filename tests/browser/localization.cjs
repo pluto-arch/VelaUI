@@ -29,6 +29,13 @@ module.exports = async function localization({page, visit, url, audit}) {
   await other.getByRole('button',{name:'Standalone WASM'}).click();
   await other.locator('#templates pre').filter({hasText:'dotnet new vela-admin-wasm'}).waitFor();
   assert.doesNotMatch(await other.locator('footer.docs-version').innerText(),/Vela\.Blazor|Commit|sha-/i);
+  await other.locator('header a[href="agents"]').click();
+  await other.getByRole('heading',{name:'AI agent setup',exact:true}).waitFor();
+  await other.getByRole('button',{name:'Auto / Hosted WASM'}).click();
+  await other.locator('#sync pre').filter({hasText:'Client/MyAdmin.Client.csproj'}).first().waitFor();
+  await other.getByRole('button',{name:/Routing and layout/}).click();
+  await other.locator('#try pre').filter({hasText:'Use vela-navigation'}).waitFor();
+  assert.doesNotMatch(await other.locator('main').innerText(), /[一-鿿]/);
   await other.close();
 
   // Read server HTML with the same cookie. This also checks hidden code samples and aria labels.

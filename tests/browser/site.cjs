@@ -69,6 +69,7 @@ module.exports = async function site({page, visit, audit}) {
     await checkRoute(path, ...expected);
   };
   await navigate('/start','快速开始');
+  await navigate('/agents','AI Agent 集成');
   await navigate('/components','VButton');
   await navigate('/blocks','页面模板');
   await navigate('/design','设计系统');
@@ -184,6 +185,11 @@ module.exports = async function site({page, visit, audit}) {
     await templates.getByRole('button',{name:label,exact:true}).click();
     await templates.locator('.start-modes [aria-pressed=true]').filter({hasText:label}).waitFor();
     assert.equal(await commands.nth(1).innerText(), 'dotnet new '+cli+'\ndotnet run --project MyAdmin');
+    await click('.NET 11');
+    await commands.nth(1).filter({hasText:'--framework net11.0'}).waitFor();
+    assert.equal(await commands.nth(1).innerText(), 'dotnet new '+cli+' --framework net11.0\ndotnet run --project MyAdmin');
+    await click('.NET 10');
+    await commands.nth(1).filter({hasText:'--framework net11.0'}).waitFor({state:'hidden'});
   }
   await templates.locator('summary').click();
   await templates.getByText('dotnet new list vela-admin',{exact:true}).waitFor();
@@ -207,8 +213,41 @@ module.exports = async function site({page, visit, audit}) {
   await page.locator('#install .snippet').getByRole('button',{name:'复制',exact:true}).click();
   await page.waitForFunction(expected=>window.copied === expected, nuget);
   assert.equal(await page.evaluate(()=>window.copied),await page.locator('#install pre').textContent());
+  await page.locator('#skills a[href="agents"]').click();
+  await page.locator('#setup').waitFor();
+  await capture('agents');
+  await audit('Agent setup');
+  const sync = page.locator('#sync > .snippet pre').nth(1);
+  assert.equal(await sync.innerText(), 'dotnet-package-skills install --source MyAdmin.csproj --destination .agents/skills');
+  await page.locator('#project-name').fill('Northwind.Admin');
+  await sync.filter({hasText:'--source Northwind.Admin.csproj'}).waitFor();
+  await page.locator('#project-name').fill('My App & Extra');
+  await page.locator('#project-name[aria-invalid=true]').waitFor();
+  assert.doesNotMatch(await sync.innerText(), /Extra/);
+  await page.locator('#project-name').fill('MyAdmin');
+  await click('Auto / 托管 WASM');
+  for (const [name, destination] of [['GitHub Copilot','.github/skills'], ['Claude Code','.claude/skills'], ['Codex','.agents/skills']]) {
+    await click(name);
+    const value = 'dotnet-package-skills install --source Client/MyAdmin.Client.csproj --destination '+destination;
+    await sync.filter({hasText:value}).waitFor();
+    assert.equal(await sync.innerText(), value);
+    assert.ok((await page.locator('#manage pre').last().innerText()).includes(destination));
+    await page.locator('#sync > .snippet').nth(1).getByRole('button',{name:'复制',exact:true}).click();
+    await page.waitForFunction(text=>window.copied === text, value);
+    await page.waitForFunction(()=>document.querySelectorAll('#sync button[aria-label="复制"]').length >= 2);
+  }
+  const choices = page.locator('.agent-skills button');
+  assert.equal(await choices.count(), 6);
+  for (const choice of await choices.all()) {
+    await choice.click();
+    const name = await choice.locator('code').innerText();
+    await page.locator('.agent-file').filter({hasText:'.agents/skills/'+name+'/SKILL.md'}).waitFor();
+    assert.ok((await page.locator('#try pre').innerText()).includes(name));
+  }
   await page.keyboard.press('Control+k');
   const term = page.getByLabel('组件名称');
+  await term.fill('dotnet-package-skills');
+  await page.locator('.results a[href="agents"]').waitFor();
   await term.fill('VDataGrid');
   await page.locator('.results a').first().filter({hasText:'VDataGrid'}).waitFor();
   await capture('search');
@@ -262,7 +301,7 @@ module.exports = async function site({page, visit, audit}) {
   await page.locator('.doc-search .segmented').getByRole('button',{name:'模板'}).click();
   await page.locator('.results a').filter({hasText:'AIWorkspace'}).click();
   await page.locator('.vb-agent').waitFor();
-  for (const name of ['start','design','playground','playground?name=VChat','playground?name=VDataGrid','components?name=VButton']) {
+  for (const name of ['start','agents','design','playground','playground?name=VChat','playground?name=VDataGrid','components?name=VButton']) {
     await visit('/'+name);
     for (const width of [320,390,680,768,1024]) await fit(name,width);
     if (name==='design') { await size(390); await capture('design-mobile'); }

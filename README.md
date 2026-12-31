@@ -2,14 +2,14 @@
 
 [官方文档](https://velaui.dotnetgeek.club/) · [组件库](https://www.nuget.org/packages/Vela.Blazor) · [后台模板](https://www.nuget.org/packages/Vela.Blazor.Templates) · [问题反馈](https://github.com/pluto-arch/VelaUI/issues) · [MIT 许可](LICENSE)
 
-Vela 是面向 Blazor 和 Coding Agent 的开源 UI 组件库，提供表单、数据表格、导航、图表、AI 对话组件和后台项目模板。组件库基于 .NET 10，不需要 Node.js、Tailwind 或全局 Provider。
+Vela 是面向 Blazor 和 Coding Agent 的开源 UI 组件库，提供表单、数据表格、导航、图表、AI 对话组件和后台项目模板。组件库支持 .NET 10 和 .NET 11，不需要 Node.js、Tailwind 或全局 Provider。
 
 ## 快速开始
 
-当前预览版 `0.1.0-preview.2`。在已有的 Blazor 项目中安装组件库，将 MyApp 替换为项目路径。使用 Auto 或托管 WebAssembly 时，选择编译页面的 Client 项目。
+当前源码版本 `0.1.0-preview.3`。在已有的 Blazor 项目中安装组件库，将 MyApp 替换为项目路径。使用 Auto 或托管 WebAssembly 时，选择编译页面的 Client 项目。
 
 ```sh
-dotnet add MyApp package Vela.Blazor --version 0.1.0-preview.2
+dotnet add MyApp package Vela.Blazor --version 0.1.0-preview.3
 ```
 
 在 `_Imports.razor` 中添加 `@using Vela.Blazor`，并在应用的 `<head>` 中加载样式。
@@ -46,10 +46,10 @@ dotnet add MyApp package Vela.Blazor --version 0.1.0-preview.2
 
 ### 从 NuGet 模板创建后台
 
-参见[快速开始中的后台模板指南](https://velaui.dotnetgeek.club/start#templates)。先安装模板包，再从下表任选一个命令创建后台项目。生成的项目引用同版组件库。源码打包和离线试用见[本地安装、验证与发布配置](docs/nuget.md)。
+参见[快速开始中的后台模板指南](https://velaui.dotnetgeek.club/start#templates)。先安装模板包，再从下表任选一个命令创建后台项目。默认生成 .NET 10 项目。使用 .NET 11 SDK 时，在命令末尾加 `--framework net11.0` 即可切换目标框架。生成的项目引用同版组件库。源码打包和离线试用见[本地安装、验证与发布配置](docs/nuget.md)。
 
 ```sh
-dotnet new install Vela.Blazor.Templates@0.1.0-preview.2
+dotnet new install Vela.Blazor.Templates@0.1.0-preview.3
 ```
 
 | 运行模式 | 创建命令 | 生成结构 |
@@ -63,7 +63,7 @@ Web 模板使用同一套 Cookie 演示身份和内存数据。Auto 切换到浏
 
 ## 从源码运行
 
-使用安装了最新补丁的 .NET 10 SDK，在仓库根目录运行以下命令。开发站默认监听 `http://127.0.0.1:5168`。邀请和创建项目均使用页面内的模拟数据。
+完整构建请安装 .NET 10 和 .NET 11 SDK，在仓库根目录运行以下命令。开发站默认监听 `http://127.0.0.1:5168`。邀请和创建项目均使用页面内的模拟数据。
 
 ```sh
 dotnet build Vela.slnx
@@ -320,15 +320,33 @@ dotnet run --project samples/Vela.Docs -- --export-blocks "$PWD/docs/blocks"
 
 运行预览站后在 tests/browser 内执行 `npm ci`、`npx playwright install chromium` 和 `npm test`。也可通过 CHROME_PATH 指定现有浏览器，VELA_URL 指定站点，VELA_SHOTS 指定截图目录。浏览器测试包含交互、响应式布局和 axe 扫描，不能替代人工读屏与跨浏览器验收。Node 仅供测试。设置 VELA_SITE_ONLY=1 可单独运行文档站专项测试。执行 node playground.cjs 可以逐项检查所有示例的页面链接、源码一致性与窄屏布局。
 
-在仓库根目录运行 `bash tests/package.sh`，从新建的独立项目还原本地包，编译并渲染。使用 .NET 11 SDK 时传入 `net11.0` 参数。
+使用 .NET 11 SDK 构建同时包含 `net10.0` 与 `net11.0` 的 NuGet 包。安装两个 SDK 后，执行 `bash tests/nuget.sh` 验证两个目标的组件、Skill 与八种模板组合。使用 `bash tests/package.sh net11.0` 可单独验证指定框架的消费项目。
 
 运行 `bash tests/performance.sh` 可对比万行表格的服务端首屏渲染与分配量，并测量独立 WASM 测试宿主发布后的程序集体积。见[性能基准与使用边界](docs/performance.md)。
 
-## 随包技能
+## AI Agent 集成
 
-包内的[技能入口](src/Vela.Blazor/skills/vela-blazor/SKILL.md)位于 `skills/vela-blazor/SKILL.md`。NuGet 还原只将文件放入包缓存。需要手动同步到目标客户端可读的技能目录，或直接从还原后的同版本目录读取。先检查说明与引用文件，升级时按消费项目实际还原版本重新同步。
+在项目根目录先还原包。安装 [dotnet-package-skills](https://www.nuget.org/packages/dotnet-package-skills) 后，检查来源与预览结果，再将技能同步到 `.agents/skills`。升级组件库后重新同步。
 
-本地验证使用 dotnet-package-skills 0.1.0-beta.26530.1。将环境变量 `VELA_SKILL_TOOL` 设为该工具可执行文件的绝对路径后运行 `bash tests/package.sh`，会在临时项目中预览、安装并比对文件。该步骤不会修改当前仓库中的技能目录。客户端自动触发和生成质量需要另行验证。
+```sh
+dotnet restore
+dotnet tool install --global dotnet-package-skills --version 0.1.0-beta.26530.1 --allow-roll-forward
+dotnet-package-skills install --source MyApp.csproj --dry-run
+dotnet-package-skills install --source MyApp.csproj
+```
+
+将 MyApp.csproj 替换为直接引用 Vela.Blazor 的项目。工具会检查该项目的所有直接依赖。只需本版 Vela 时，可改用 `dotnet-package-skills install --package Vela.Blazor@0.1.0-preview.3`。参阅 [AI Agent 集成](https://velaui.dotnetgeek.club/agents) 了解六个 Skill、安装目录与验证方法。
+
+| Skill | 适用任务 |
+| --- | --- |
+| vela-blazor | 组件接入、主题、组件索引与全部示例 |
+| vela-forms | 表单验证、树选择和日期范围 |
+| vela-data | 表格远程分页、选择和虚拟滚动 |
+| vela-navigation | Router、布局、菜单、面包屑和进度条 |
+| vela-admin | 后台模板、成员管理与权限 |
+| vela-ai | 对话、流式输出、工具状态和重试 |
+
+[维护者验证指南](docs/nuget.md) · [Skill 源码](src/Vela.Blazor/skills)
 
 ## 贡献与支持
 

@@ -1,6 +1,6 @@
 # 开发与验证
 
-从仓库根目录执行命令。组件库与测试宿主使用 .NET 10。版本和 ASP.NET Core 包补丁在 [Directory.Build.props](../Directory.Build.props) 管理。文档站与模板安装说明从组件程序集读取版本。
+从仓库根目录执行命令。组件库和 bUnit 测试同时面向 .NET 10 与 .NET 11。文档站和测试宿主继续使用 .NET 10。仅安装 .NET 10 SDK 时，项目引用和本地测试只编译 net10.0，打包会拒绝产出不完整的 UI 包。版本和 ASP.NET Core 包补丁在 [Directory.Build.props](../Directory.Build.props) 管理。文档站与模板安装说明从组件程序集读取版本。
 
 ## 日常检查
 
@@ -58,7 +58,7 @@ npm run test:modes
 
 - `VELA_BROWSERS=chromium,webkit npm run test:modes` 可缩小范围。通过 `VELA_MODES` 和 `VELA_STANDALONE` 更改测试地址，`CHROME_PATH` 可指定本地 Chrome。
 - 文档站检查涵盖站内真实导航、历史记录、主题、表单、模板、AI 交互与 axe 扫描。Playground 逐项检查源码和窄屏布局。
-- 安装包验证使用 `bash tests/package.sh`。在 .NET 11 SDK 下可用 `bash tests/package.sh net11.0` 验证独立消费项目。设置 `VELA_PACKAGE` 为已生成包的绝对路径可复用同一包。
+- 安装包验证使用 `bash tests/package.sh`。在 .NET 11 SDK 下可用 `bash tests/package.sh net11.0` 验证独立消费项目。设置 `VELA_PACKAGE` 为已生成包的绝对路径可复用同一包。完整的 [NuGet 发布前验证](nuget.md#skill-验证) 还会调用两个独立工具检查包内 Skill。
 
 ## 选择面板专项测试
 

@@ -2,10 +2,14 @@
 @inject NavigationManager Navigation
 
 <VButton Variant="VVariant.Ghost" Size="VSize.Small" OnClick="Logout">退出登录</VButton>
+@if (failed) { <span role="alert">退出失败，请关闭当前标签页。</span> }
+else if (Session.ChangesInMemory) { <span role="status">浏览器存储不可用，更改仅在本页有效。</span> }
 @code {
+    private bool failed;
     private async Task Logout()
     {
-        await Session.SignOutAsync();
+        failed = !await Session.SignOutAsync();
+        if (failed) return;
         Navigation.NavigateTo("login", forceLoad: true, replace: true);
     }
 }

@@ -109,7 +109,7 @@
         <EmptyContent>
             @if (failed)
             {
-                <VButton Size="VSize.Small" Variant="VVariant.Outline" OnClick="RefreshAsync">@Locale.Reload</VButton>
+                <VButton Size="VSize.Small" Variant="VVariant.Outline" OnClick="() => Load()">@Locale.Reload</VButton>
             }
             else if (loading) { <VSpinner Label="@Locale.Loading" /> }
             else if (EmptyContent is not null) { @EmptyContent }

@@ -293,3 +293,27 @@ html:lang(en) .filters button { flex:none; white-space:nowrap; margin-bottom:0 }
   html:lang(en) .bar nav { margin:0; order:1; width:100%; font-size:13px; overflow-x:auto; scrollbar-width:thin; gap:16px; padding:10px 2px }
   html:lang(en) .bar nav a { line-height:26px }
 }
+
+/* Package skills */
+.agent-options,.agent-skills,.agent-path,.agent-links { display:flex; flex-wrap:wrap; gap:8px 20px; align-items:center }
+.agent-options > div { min-width:0 }
+.agent-options .segmented { margin:0 }
+.agent-options .segmented button { flex:1 1 auto }
+.agent-options #project-name { width:165px; max-width:100%; min-height:37px }
+.agent-guide #name-error:not(:empty) { margin:10px 0; color:var(--vela-danger,var(--vela-text)); font-size:13px }
+.agent-path,.agent-file { background:var(--vela-subtle); padding:10px 14px; border-radius:var(--vela-radius); font-size:13px }
+.agent-path code,.agent-file code { min-width:0; overflow-wrap:anywhere }
+.agent-path svg { width:16px; color:var(--vela-muted) }
+.agent-skills { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:16px 0 }
+.agent-skills button { display:grid; gap:5px; padding:15px; text-align:left; font:inherit; cursor:pointer; min-width:0; border:1px solid var(--vela-line); color:var(--vela-text); background:var(--vela-surface); border-radius:10px }
+.agent-skills strong { font-weight:580 }
+.agent-skills code { color:var(--vela-muted); font-size:12px }
+.agent-skills button:hover,.agent-skills button[aria-pressed=true] { border-color:var(--vela-accent) }
+.agent-skills button[aria-pressed=true] { background:color-mix(in srgb,var(--vela-accent) 6%,var(--vela-surface)); color:var(--vela-accent) }
+.agent-skills button:focus-visible { outline:2px solid var(--vela-accent); outline-offset:2px }
+.agent-links { margin-top:20px }
+@media (max-width:700px) {
+  .agent-skills { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .agent-skills button { padding:11px; align-self:stretch }
+  .agent-options .segmented button { padding:5px 7px; font-size:12px; white-space:normal }
+}

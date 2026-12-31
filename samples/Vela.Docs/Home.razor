@@ -3,6 +3,7 @@
 @page "/design"
 @page "/blocks"
 @page "/start"
+@page "/agents"
 @page "/playground"
 @inject DocsAppearance Appearance
 @inject NavigationManager Navigation
@@ -21,6 +22,7 @@
         <nav>
             <a href="/" aria-current="@(Page == "" ? "page" : null)">@L("概览", "Overview")</a>
             <a href="start" aria-current="@(Page == "start" ? "page" : null)">@L("快速开始", "Get started")</a>
+            <a href="agents" aria-current="@(Page == "agents" ? "page" : null)">AI Agent</a>
             <a href="components" aria-current="@(Page == "components" ? "page" : null)">@L("组件", "Components")</a>
             <a href="blocks" aria-current="@(Page == "blocks" ? "page" : null)">@L("模板", "Templates")</a>
             <a href="design" aria-current="@(Page == "design" ? "page" : null)">@L("设计系统", "Design system")</a>
@@ -100,6 +102,7 @@
             @PaletteControl
         </GuidePage>
     }
+    else if (Page == "agents") { <Agents /> }
     else if (Page == "start") { <Start /> }
     else if (Page == "playground")
     {
@@ -154,6 +157,7 @@
     private string PageName => Page switch
     {
         "components" => $"{active.Name} {active.Title}", "design" => L("设计系统", "Design system"), "start" => L("快速开始", "Get started"),
+        "agents" => L("AI Agent 集成", "AI agent setup"),
         "blocks" => DocsLanguage.Templates.FirstOrDefault(x => x.Key == Selected)?.Title ?? L("页面模板", "Page templates"),
         "playground" => $"Playground · {active.Name}", _ => L("概览", "Overview")
     };

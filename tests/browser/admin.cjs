@@ -44,6 +44,23 @@ async function main() {
     await page.goto('/');
     await heading('登录管理后台');
     await audit('login');
+    if (mode === 'Wasm') {
+      // Simulate disabled storage for a single attempt. A failed write must not redirect.
+      await page.evaluate(() => {
+        const setItem = Storage.prototype.setItem;
+        let blocked = true; // JS interop may cache the bound function.
+        Storage.prototype.setItem = function (key, value) {
+          if (blocked && key.endsWith('.demo')) {
+            blocked = false;
+            Storage.prototype.setItem = setItem;
+            throw new DOMException('Storage unavailable', 'QuotaExceededError');
+          }
+          return setItem.call(this, key, value);
+        };
+      });
+      await button('以管理员身份进入').click();
+      await page.getByRole('alert').filter({hasText:'无法保存演示会话'}).waitFor({timeout:5000});
+    }
     await login('以管理员身份进入');
     await heading('工作台');
     if (mode === 'Auto') {

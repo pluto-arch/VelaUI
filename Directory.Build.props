@@ -1,6 +1,7 @@
 <Project>
   <PropertyGroup>
-    <Version>0.1.0-preview.2</Version>
+    <Version>0.1.0-preview.3</Version>
+    <VelaAspNet11Version>11.0.1</VelaAspNet11Version>
     <VelaAspNetVersion>10.0.16</VelaAspNetVersion>
   </PropertyGroup>
   <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Vela.Blazor' or '$(MSBuildProjectName)' == 'Vela.Templates'">

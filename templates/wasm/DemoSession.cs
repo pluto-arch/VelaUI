@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Text.Json;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.JSInterop;
 
@@ -14,10 +15,20 @@ internal sealed class DemoSession(IJSRuntime js) : AuthenticationStateProvider
 
     private async Task<AuthenticationState> RestoreAsync()
     {
-        var saved = await js.InvokeAsync<string?>("sessionStorage.getItem", Key);
-        if (saved is null) return new(new ClaimsPrincipal(new ClaimsIdentity()));
-        var data = System.Text.Json.JsonSerializer.Deserialize<DemoData>(saved)!;
-        Workspace = new LocalTeam(js, data);
+        var anonymous = new AuthenticationState(new ClaimsPrincipal(new ClaimsIdentity()));
+        DemoData? data;
+        try
+        {
+            var saved = await js.InvokeAsync<string?>("sessionStorage.getItem", Key);
+            if (saved is null) return anonymous;
+            data = JsonSerializer.Deserialize<DemoData>(saved);
+        }
+        catch (JSException) { return anonymous; }
+        catch (JsonException) { return anonymous; }
+
+        if (data?.Team is not { Members: not null, Options: not null } ||
+            data.Team.Members.Any(member => member is null)) return anonymous;
+        Workspace = new LocalTeam(this, data);
         var name = data.Admin ? "林夏" : "苏远";
         return new(new ClaimsPrincipal(new ClaimsIdentity([
             new Claim(ClaimTypes.Name, name),
@@ -25,25 +36,42 @@ internal sealed class DemoSession(IJSRuntime js) : AuthenticationStateProvider
         ], "Demo")));
     }
 
-    public Task SignInAsync(bool admin) => StoreAsync(js, new(admin, TeamSnapshot.From(new Team(admin))));
-    public ValueTask SignOutAsync() => js.InvokeVoidAsync("sessionStorage.removeItem", Key);
+    public bool ChangesInMemory { get; private set; }
+    public Task<bool> SignInAsync(bool admin) => StoreAsync(new(admin, TeamSnapshot.From(new Team(admin))));
 
-    private static Task StoreAsync(IJSRuntime js, DemoData data) =>
-        js.InvokeVoidAsync("sessionStorage.setItem", Key, System.Text.Json.JsonSerializer.Serialize(data)).AsTask();
+    public async ValueTask<bool> SignOutAsync()
+    {
+        try
+        {
+            await js.InvokeVoidAsync("sessionStorage.removeItem", Key);
+            return true;
+        }
+        catch (JSException) { return false; }
+    }
+
+    private async Task<bool> StoreAsync(DemoData data)
+    {
+        try
+        {
+            await js.InvokeVoidAsync("sessionStorage.setItem", Key, JsonSerializer.Serialize(data));
+            return true;
+        }
+        catch (JSException) { return false; }
+    }
 
     private sealed record DemoData(bool Admin, TeamSnapshot Team);
 
     private sealed class LocalTeam : BrowserTeam
     {
-        private readonly IJSRuntime js;
-        public LocalTeam(IJSRuntime js, DemoData data) : base(data.Admin)
+        private readonly DemoSession session;
+        public LocalTeam(DemoSession session, DemoData data) : base(data.Admin)
         {
-            this.js = js;
+            this.session = session;
             Load(data.Team);
         }
         protected override async Task ChangedAsync()
         {
-            await StoreAsync(js, new(CanEdit, TeamSnapshot.From(this)));
+            session.ChangesInMemory = !await session.StoreAsync(new(CanEdit, TeamSnapshot.From(this)));
             await base.ChangedAsync();
         }
     }

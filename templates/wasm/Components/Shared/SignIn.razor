@@ -4,14 +4,17 @@
 <form @onsubmit:preventDefault>
     <VButton OnClick="() => Login(true)" Size="VSize.Large">以管理员身份进入</VButton>
     <VButton OnClick="() => Login(false)" Variant="VVariant.Outline" Size="VSize.Large">以只读访客身份进入</VButton>
+    @if (failed) { <p role="alert">无法保存演示会话，请允许浏览器使用会话存储后重试。</p> }
 </form>
 
 @code {
     [Parameter] public string? ReturnUrl { get; set; }
 
+    private bool failed;
     private async Task Login(bool admin)
     {
-        await Session.SignInAsync(admin);
+        failed = !await Session.SignInAsync(admin);
+        if (failed) return;
         var home = new Uri(Navigation.BaseUri);
         var target = Uri.TryCreate(home, ReturnUrl, out var uri) && home.IsBaseOf(uri) ? uri : home;
         Navigation.NavigateTo(target.AbsoluteUri, forceLoad: true, replace: true);

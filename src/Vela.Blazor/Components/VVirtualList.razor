@@ -19,7 +19,7 @@
     else
     {
         <Virtualize TItem="TItem" @ref="list" @key="ItemsProvider" Items="@Items"
-                    ItemsProvider="@Provider" ItemSize="@ItemSize" OverscanCount="@OverscanCount">
+                    @attributes="ItemKeys.Virtualization(Provider, ItemKey)" ItemSize="@ItemSize" OverscanCount="@OverscanCount">
             <ItemContent Context="item">
                 <div @key="ItemKey?.Invoke(item)" data-part="row">@ChildContent(item)</div>
             </ItemContent>
@@ -56,7 +56,7 @@
     private RenderFragment Empty => @<div data-part="empty">
         @if (failed && ItemsProvider is not null)
         {
-            <VButton Variant="VVariant.Outline" OnClick="RefreshAsync">@Locale.Reload</VButton>
+            <VButton Variant="VVariant.Outline" OnClick="Reload">@Locale.Reload</VButton>
         }
         else if (EmptyContent is not null) { @EmptyContent }
         else { <span>@Locale.NoData</span> }
@@ -92,9 +92,12 @@
         }
     }
 
+    private Task Reload() => list is not null && ItemsProvider is not null
+        ? list.RefreshDataAsync() : Task.CompletedTask;
+
     public async Task RefreshAsync()
     {
-        if (list is not null && ItemsProvider is not null) await list.RefreshDataAsync();
+        await Reload();
         StateHasChanged();
     }
 }

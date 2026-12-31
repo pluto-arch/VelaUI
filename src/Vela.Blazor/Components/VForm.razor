@@ -123,10 +123,14 @@
         if (submitting || disposed || current != context) return;
         CancelValidation();
         ClearMessages();
-        if (!current.Validate()) return;
         submitting = true;
         try
         {
+#if NET11_0_OR_GREATER
+            if (!await current.ValidateAsync() || current != context || disposed) return;
+#else
+            if (!current.Validate()) return;
+#endif
             if (await CheckAsync(false) && current == context && !disposed && !current.GetValidationMessages().Any())
                 await OnValidSubmit.InvokeAsync(Model);
         }

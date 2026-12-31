@@ -15,7 +15,7 @@
 
 ## 本地打包和试用
 
-在仓库根目录执行以下命令。需要 .NET 10 SDK。浏览器测试还需要 Node.js、Python 3 和 Chromium。
+在仓库根目录执行以下命令。请并存安装 .NET 10 和 .NET 11 SDK，使用 `dotnet --list-sdks` 确认。打包使用 .NET 11 SDK。验证脚本使用 Bash、Python 3.9+ 和 unzip，浏览器测试另需 Node.js 和 Chromium。
 
 ```bash
 bash tests/verify.sh
@@ -25,7 +25,7 @@ npm ci --prefix tests/browser
 VELA_TEST_BROWSER=1 bash tests/nuget.sh
 ```
 
-如已安装 Chrome，可设置 `CHROME_PATH` 指向可执行文件，跳过 Chromium 下载。浏览器测试使用回环端口 5258，可通过 `VELA_TEST_PORT` 调整。只运行 `bash tests/nuget.sh` 会执行打包、安装、组件消费、四种模板生成和 Release 发布验证，跳过浏览器交互。
+如已安装 Chrome，可设置 `CHROME_PATH` 指向可执行文件，跳过 Chromium 下载。浏览器测试使用回环端口 5258，可通过 `VELA_TEST_PORT` 调整。只运行 `bash tests/nuget.sh` 会执行打包、安装、组件消费、Skill 校验、两个 SDK 上共八种模板组合的 Release 发布验证，跳过浏览器交互。
 
 脚本使用临时模板目录、NuGet 缓存和本地包源映射。只有验证通过的文件会复制到 `artifacts/nuget/`。包文件不会提交到 Git。手动试用时可在仓库根目录执行以下命令。
 
@@ -33,14 +33,36 @@ VELA_TEST_BROWSER=1 bash tests/nuget.sh
 feed="$PWD/artifacts/nuget"
 version=$(dotnet msbuild src/Vela.Blazor/Vela.Blazor.csproj -getProperty:Version)
 dotnet new install "$feed/Vela.Blazor.Templates.$version.nupkg"
-dotnet new vela-admin -n MyPortal --interactivity Auto -o artifacts/MyPortal
+dotnet new vela-admin -n MyPortal --framework net11.0 --interactivity Auto -o artifacts/MyPortal
 dotnet restore artifacts/MyPortal/MyPortal.csproj --source "$feed" --source https://api.nuget.org/v3/index.json
 dotnet run --no-restore --project artifacts/MyPortal/MyPortal.csproj
 ```
 
 手动安装后可用 `dotnet new uninstall Vela.Blazor.Templates` 卸载。测试尚未发布的版本时，请保留两个文件。若本机缓存中已有同一版本的旧包，试用时将 `NUGET_PACKAGES` 指向新的临时目录。
 
+## Skill 验证
+
+工作流只打包一次。以下检查使用准备上传的实际文件。任意一步失败时，构件不会进入发布作业。
+
+1. `tests/verify.sh` 分别在 net10.0 和 net11.0 上运行组件测试，包括 .NET 11 新增的异步 EditContext 校验和虚拟行标识检查。
+2. `tests/nuget.sh` 通过本地源映射和隔离的全局包目录还原消费项目。`tests/check-skills.py` 检查编译和运行期选中的 DLL、每个框架的 ASP.NET Core 依赖组、六个 Skill、相对链接和示例索引。消费项目从还原包中提取示例并作为 Razor 编译。
+3. `tests/skill-tools.sh` 在临时目录安装固定版本的 [dotnet-inspect](https://www.nuget.org/packages/dotnet-inspect) 和 [dotnet-package-skills](https://www.nuget.org/packages/dotnet-package-skills)。检查包和项目发现结果，预览、安装、比对所有文件，安装后再次编译。测试不会向当前仓库写入技能。
+4. 脚本分别切换到 .NET 10、11 SDK，检查每种模板的目标框架、版本、实际还原路径和生成的 README。Server、独立 WASM 扫描根项目，Auto 和托管 WASM 扫描 Client。GitHub Actions 还会在 Chromium 中验证八个发布结果。
+
+单独调试 Skill 时可以重用已有工具。两个变量都应是绝对路径。
+
+```bash
+export VELA_INSPECT_TOOL="$(command -v dotnet-inspect)"
+export VELA_SKILL_TOOL="$(command -v dotnet-package-skills)"
+bash tests/package.sh net10.0
+bash tests/package.sh net11.0
+```
+
+未设置工具变量时，单独执行 `tests/package.sh` 只做包内容和消费项目检查。完整的 `tests/nuget.sh` 会自行准备工具。更新示例时请同步维护 [索引](../src/Vela.Blazor/skills/vela-blazor/references/components.md) 和 [专项 Skill 的打包清单](../src/Vela.Blazor/Vela.Blazor.csproj)。客户端触发效果请按 [Agent 评测](agent-evaluation.md) 单独验证。
+
 ## 模板选择
+
+两种短名称都接受 `--framework net10.0` 和 `--framework net11.0`，默认 net10.0。生成项目后请按项目根目录中的 README 安装 Skill，里面的文件名和 Client 路径已经替换为实际值。
 
 | 命令 | 项目结构与数据 |
 | --- | --- |

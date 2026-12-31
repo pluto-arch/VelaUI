@@ -1,6 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <!-- .NET 10-only developer machines and the docs image can still build project references. -->
+    <TargetFrameworks Condition="$([MSBuild]::VersionLessThan('$(NETCoreSdkVersion)', '11.0.100'))">net10.0</TargetFrameworks>
+    <VelaAspNetVersion Condition="'$(TargetFramework)' == 'net11.0'">$(VelaAspNet11Version)</VelaAspNetVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <Description>Minimal, themeable components for Blazor.</Description>
@@ -10,19 +13,37 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="$(VelaAspNetVersion)" />
     <PackageReference Include="Markdig" Version="1.8.0" />
-    <None Update="README.md" Pack="true" PackagePath="/" />
+    <None Remove="README.md;skills/**/*" />
+    <None Include="README.md" Pack="true" PackagePath="/" />
     <None Include="../../LICENSE" Pack="true" PackagePath="/" />
-    <None Update="skills/**/*" Pack="true" PackagePath="%(Identity)" />
+    <None Include="skills/**/*" Pack="true" PackagePath="%(Identity)" />
     <SkillExample Include="../../samples/Vela.Docs/Blocks/*.razor;../../samples/Vela.Docs/wwwroot/examples.css;../../samples/Vela.Docs/wwwroot/blocks.css" />
   </ItemGroup>
+  <Target Name="RequireDualFrameworkPack" BeforeTargets="GenerateNuspec">
+    <Error Condition="'$(TargetFrameworks)' != 'net10.0;net11.0'" Text="Packing Vela.Blazor requires the .NET 11 SDK and both net10.0 and net11.0." />
+  </Target>
   <!-- Preserve the compiled sample text without exposing .razor files to consuming SDK globs. -->
   <Target Name="PackSkillExamples" BeforeTargets="_GetPackageFiles">
+    <PropertyGroup>
+      <SkillDir>$(IntermediateOutputPath)examples/</SkillDir>
+    </PropertyGroup>
     <Copy SourceFiles="@(SkillExample)"
-          DestinationFiles="@(SkillExample->'$(IntermediateOutputPath)examples/%(Filename)%(Extension).txt')">
+          DestinationFiles="@(SkillExample->'$(SkillDir)%(Filename)%(Extension).txt')">
       <Output TaskParameter="CopiedFiles" ItemName="SkillReference" />
     </Copy>
     <ItemGroup>
       <None Include="@(SkillReference)" Pack="true" PackagePath="skills/vela-blazor/references/" />
+      <!-- Each focused skill also works when installed on its own. -->
+      <None Include="$(SkillDir)FormAsync.razor.txt;$(SkillDir)TreeMultiple.razor.txt;$(SkillDir)RangeForm.razor.txt"
+            Pack="true" PackagePath="skills/vela-forms/references/" />
+      <None Include="$(SkillDir)GridRemote.razor.txt;$(SkillDir)GridStream.razor.txt;$(SkillDir)GridSelection.razor.txt"
+            Pack="true" PackagePath="skills/vela-data/references/" />
+      <None Include="$(SkillDir)ShellBasic.razor.txt;$(SkillDir)NavigationProgressLinks.razor.txt;$(SkillDir)NavigationProgressTasks.razor.txt"
+            Pack="true" PackagePath="skills/vela-navigation/references/" />
+      <None Include="$(SkillDir)AdminCenter.razor.txt;$(SkillDir)blocks.css.txt"
+            Pack="true" PackagePath="skills/vela-admin/references/" />
+      <None Include="$(SkillDir)ChatAssistant.razor.txt;$(SkillDir)StreamRemote.razor.txt;$(SkillDir)ToolRetry.razor.txt"
+            Pack="true" PackagePath="skills/vela-ai/references/" />
     </ItemGroup>
   </Target>
 </Project>

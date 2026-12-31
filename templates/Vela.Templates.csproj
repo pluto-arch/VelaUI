@@ -4,7 +4,7 @@
     <PackageId>Vela.Blazor.Templates</PackageId>
     <PackageType>Template</PackageType>
     <Authors>Vela</Authors>
-    <Description>Vela Admin for .NET 10. Blazor Web App (Server, Auto or WebAssembly) and standalone Blazor WebAssembly.</Description>
+    <Description>Vela Admin for .NET 10 and .NET 11. Blazor Web App (Server, Auto or WebAssembly) and standalone Blazor WebAssembly.</Description>
     <PackageTags>dotnet-new;templates;blazor;webassembly;admin;vela</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <EnableDefaultItems>false</EnableDefaultItems>
@@ -37,7 +37,7 @@
   <Target Name="EmbedVersions" BeforeTargets="_GetPackageFiles">
     <Copy SourceFiles="../LICENSE" DestinationFiles="$(IntermediateOutputPath)VELA-LICENSE.txt" />
     <WriteLinesToFile File="$(IntermediateOutputPath)VelaPackages.props" Overwrite="true"
-      Lines="&lt;Project&gt;&lt;PropertyGroup&gt;&lt;VelaVersion&gt;$(PackageVersion)&lt;/VelaVersion&gt;&lt;VelaAspNetVersion&gt;$(VelaAspNetVersion)&lt;/VelaAspNetVersion&gt;&lt;/PropertyGroup&gt;&lt;/Project&gt;" />
+      Lines="&lt;Project&gt;&lt;PropertyGroup&gt;&lt;VelaVersion&gt;$(PackageVersion)&lt;/VelaVersion&gt;&lt;VelaAspNetVersion&gt;$(VelaAspNetVersion)&lt;/VelaAspNetVersion&gt;&lt;VelaAspNetVersion Condition=&quot;'%24(TargetFramework)' == 'net11.0'&quot;&gt;$(VelaAspNet11Version)&lt;/VelaAspNetVersion&gt;&lt;/PropertyGroup&gt;&lt;/Project&gt;" />
     <ItemGroup>
       <Content Include="$(IntermediateOutputPath)VelaPackages.props" PackagePath="content/web/host/;content/wasm/" />
       <Content Include="$(IntermediateOutputPath)VELA-LICENSE.txt" PackagePath="content/web/host/;content/wasm/" />
