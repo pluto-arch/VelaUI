@@ -3,7 +3,7 @@
 
 解释列表为空的原因，并提供下一步操作。
 
-[打开交互预览](https://velaui.dotnetgeek.club/components?name=VEmpty) · [组件对照表](../shadcn-coverage.md)
+[打开交互预览](https://velaui.dotnetgeek.club/components?name=VEmpty) · [Vela 组件索引](../component-index.md)
 
 [接入 Vela](../../README.md) 后，在 `_Imports.razor` 中引入以下命名空间。布局类见 [examples.css](../../samples/Vela.Docs/wwwroot/examples.css)。
 
@@ -20,13 +20,13 @@
 ```razor
 @if (filtered)
 {
-    <VEmpty Title="没有匹配的项目" Description="试试其他关键词，或查看所有项目。">
+    <VEmpty Title="没有匹配的项目" Description="清除筛选后，可以重新查看工作区里的航线项目。">
         <VButton Variant="VVariant.Outline" OnClick="() => filtered = false">清除筛选</VButton>
     </VEmpty>
 }
 else
 {
-    <VItem Title="Northwind" Description="团队项目" />
+    <VItem Title="Atlas" Description="沿岸航线规划" />
 }
 @code { bool filtered = true; }
 ```
@@ -55,4 +55,4 @@ else
 
 支持静态 SSR。示例中的 C# 回调与即时状态更新需要交互模式。
 
-Media 放头像或图标，ChildContent 放操作。标题为普通文本，放入列表时由外层提供 ul 和 li 语义。
+Title 说明为什么没有结果，Description 提示如何恢复。将清除筛选等操作放入 ChildContent，也可用 Media 添加图标。

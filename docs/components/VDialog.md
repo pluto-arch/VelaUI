@@ -3,7 +3,7 @@
 
 以模态方式请求用户确认、填写信息或完成一项短任务。
 
-[打开交互预览](https://velaui.dotnetgeek.club/components?name=VDialog) · [组件对照表](../shadcn-coverage.md)
+[打开交互预览](https://velaui.dotnetgeek.club/components?name=VDialog) · [Vela 组件索引](../component-index.md)
 
 [接入 Vela](../../README.md) 后，在 `_Imports.razor` 中引入以下命名空间。布局类见 [examples.css](../../samples/Vela.Docs/wwwroot/examples.css)。
 
@@ -43,7 +43,7 @@
 
 ## 团队成员
 
-点击邀请成员，输入 alex@example.com 触发重复提示，再更换邮箱重试。 [查看 Team.razor](../../samples/Vela.Docs/Blocks/Team.razor)
+点击邀请成员，输入 ava@example.com 触发重复提示，再更换邮箱重试。 [查看 Team.razor](../../samples/Vela.Docs/Blocks/Team.razor)
 
 ```razor
 @using System.ComponentModel.DataAnnotations
@@ -73,7 +73,7 @@
         <DataAnnotationsValidator />
         <span class="muted">仅预览邀请流程，不会发送邮件。</span>
         <VField Id="invite-email" Label="邮箱地址">
-            <VTextInput @bind-Value="invite.Email" type="email" placeholder="alex@example.com" autofocus disabled="@sending" />
+            <VTextInput @bind-Value="invite.Email" type="email" placeholder="ava@example.com" autofocus disabled="@sending" />
         </VField>
         <VField Id="invite-role" Label="项目角色">
             <VSelect @bind-Value="invite.Role" disabled="@sending">
@@ -94,9 +94,9 @@
 
 @code {
     private readonly List<(string Name, string Email, string Role)> members = [
-        ("Alex Morgan", "alex@example.com", "所有者"),
-        ("Lin Chen", "lin@example.com", "编辑者"),
-        ("Noah Kim", "noah@example.com", "查看者")
+        ("Ava Quinn", "ava@example.com", "所有者"),
+        ("Sadie Wells", "sadie@example.com", "编辑者"),
+        ("Theo Frost", "theo@example.com", "查看者")
     ];
     private bool open, sending, failed;
     private string? added;

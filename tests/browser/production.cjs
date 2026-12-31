@@ -20,15 +20,15 @@ module.exports = async function production({page, visit, audit}) {
   await form.locator('fieldset:disabled').waitFor();
   await text(form,'已创建工作区 studio');
   const members = live('FormMembers');
-  await members.getByRole('textbox').first().fill('alex@example.com');
+  await members.getByRole('textbox').first().fill('ava@example.com');
   await button(members,'添加成员').click();
-  await members.getByRole('textbox').nth(1).fill('Alex@example.com');
+  await members.getByRole('textbox').nth(1).fill('Ava@example.com');
   await button(members,'检查名单').click();
   await text(members,'名单中已有该邮箱');
   await button(members,'移除成员').first().click();
   await members.locator('[role=alert]').waitFor({state:'detached'});
   await button(members,'检查名单').click();
-  await text(members,'上次通过校验 · Alex@example.com');
+  await text(members,'上次通过校验 · Ava@example.com');
   console.log('Submit lock, validation, duplicate nested emails and removal passed');
 
   await visit('/components?name=VDataGrid');

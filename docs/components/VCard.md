@@ -3,7 +3,7 @@
 
 将一组相关信息和操作放在同一个有边界的容器中。
 
-[打开交互预览](https://velaui.dotnetgeek.club/components?name=VCard) · [组件对照表](../shadcn-coverage.md)
+[打开交互预览](https://velaui.dotnetgeek.club/components?name=VCard) · [Vela 组件索引](../component-index.md)
 
 [接入 Vela](../../README.md) 后，在 `_Imports.razor` 中引入以下命名空间。布局类见 [examples.css](../../samples/Vela.Docs/wwwroot/examples.css)。
 
@@ -19,8 +19,8 @@
 
 ```razor
 <VCard>
-    <strong>设计系统</strong>
-    <p>基础色板、间距和排版规范。</p>
+    <strong>Vela Studio · 设计系统</strong>
+    <p>在同一张色板上检查日间与夜间的文字对比度。</p>
 </VCard>
 ```
 

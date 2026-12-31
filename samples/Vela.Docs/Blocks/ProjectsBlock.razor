@@ -82,15 +82,15 @@
     {
         [Required(ErrorMessage = "请输入项目名称")]
         public string Name { get; set; } = "";
-        public string Owner { get; set; } = "林夏";
+        public string Owner { get; set; } = "Sadie Wells";
     }
 
-    readonly string[] owners = ["林夏", "沈川", "许言", "陆遥"];
+    readonly string[] owners = ["Sadie Wells", "Owen Blake", "Nora Finch", "Miles Reed"];
     readonly List<Project> projects = [
-        new("P-108", "Atlas", "林夏"), new("P-107", "Beacon", "沈川"),
-        new("P-106", "Coast", "许言", true), new("P-105", "Drift", "林夏"),
-        new("P-104", "Echo", "陆遥"), new("P-103", "Fjord", "沈川"),
-        new("P-102", "Grove", "许言"), new("P-101", "Harbor", "陆遥", true)
+        new("P-108", "Atlas", "Sadie Wells"), new("P-107", "Beacon", "Owen Blake"),
+        new("P-106", "Coast", "Nora Finch", true), new("P-105", "Drift", "Sadie Wells"),
+        new("P-104", "Echo", "Miles Reed"), new("P-103", "Fjord", "Owen Blake"),
+        new("P-102", "Grove", "Nora Finch"), new("P-101", "Harbor", "Miles Reed", true)
     ];
     readonly VOption[] filters = [new("all", "全部"), new("active", "运行中"), new("archive", "已归档")];
     readonly VGridColumn<Project>[] columns = [

@@ -7,7 +7,7 @@
 
 ## 操作示例
 
-新增成员，选择部门与多项角色。勾选成员批量停用，再启用。可用 lin@example.com 检查重复邮箱。
+新增成员，选择部门与多项角色。勾选成员批量停用，再启用。可用 sadie@example.com 检查重复邮箱。
 
 ## 接入步骤
 
@@ -87,9 +87,9 @@
     private readonly VTreeNode[] teams = [new("产品","产品中心",[new("设计","设计"),new("研发","研发")]),new("运营","运营")];
     private readonly VOption[] roles = [new("查看","查看"),new("编辑","编辑"),new("审核","审核")];
     private readonly List<Member> people = [
-        new() { Email="lin@example.com", Team="设计", Roles=["编辑","审核"] },
-        new() { Email="chen@example.com", Team="研发", Roles=["编辑"] },
-        new() { Email="mo@example.com", Team="运营", Enabled=false }
+        new() { Email="sadie@example.com", Team="设计", Roles=["编辑","审核"] },
+        new() { Email="owen@example.com", Team="研发", Roles=["编辑"] },
+        new() { Email="nora@example.com", Team="运营", Enabled=false }
     ];
     private readonly VGridColumn<Member>[] columns = [
         new("email","邮箱",p => p.Email), new("team","部门",p => p.Team),

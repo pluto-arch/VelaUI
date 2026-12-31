@@ -3,7 +3,7 @@
 
 在会话底部跟随新增消息，向上阅读时保留浏览位置。
 
-[打开交互预览](https://velaui.dotnetgeek.club/components?name=VMessageScroller) · [组件对照表](../shadcn-coverage.md)
+[打开交互预览](https://velaui.dotnetgeek.club/components?name=VMessageScroller) · [Vela 组件索引](../component-index.md)
 
 [接入 Vela](../../README.md) 后，在 `_Imports.razor` 中引入以下命名空间。布局类见 [examples.css](../../samples/Vela.Docs/wwwroot/examples.css)。
 
@@ -37,9 +37,9 @@
 ```razor
 <VMessageScroller Label="团队会话" MaxHeight="180" JumpText="最新消息">
     <VMarker>周一</VMarker>
-    <VMessage Author="林夏">设计稿已更新。</VMessage>
-    <VMessage Author="我" Outgoing>收到，正在核对。</VMessage>
-    <VMessage Author="林夏">记得查看深色主题。</VMessage>
+    <VMessage Author="Wren Porter">新的航线图已经发到工作区了。</VMessage>
+    <VMessage Author="我" Outgoing>我来核对沿途的补给点。</VMessage>
+    <VMessage Author="Wren Porter">北岸的加油站周一休息，我标了备用点。</VMessage>
 </VMessageScroller>
 ```
 

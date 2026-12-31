@@ -3,7 +3,7 @@
 
 组合多轮消息、工具记录、流式回答和输入框。阅读历史时暂停自动滚动。
 
-[打开交互预览](https://velaui.dotnetgeek.club/components?name=VChat) · [组件对照表](../shadcn-coverage.md)
+[打开交互预览](https://velaui.dotnetgeek.club/components?name=VChat) · [Vela 组件索引](../component-index.md)
 
 [接入 Vela](../../README.md) 后，在 `_Imports.razor` 中引入以下命名空间。布局类见 [examples.css](../../samples/Vela.Docs/wwwroot/examples.css)。
 
@@ -142,7 +142,7 @@
 <VChat Label="评审记录" MaxHeight="165">
     <ChildContent>
         <VMessage Role="VMessageRole.System" Author="系统">本轮评审已归档</VMessage>
-        <VMessage Role="VMessageRole.User" Author="林夏">能用键盘发送消息吗？</VMessage>
+        <VMessage Role="VMessageRole.User" Author="Eden Blair">能用键盘发送消息吗？</VMessage>
         <VMessage Role="VMessageRole.Assistant" Author="Vela">按 Enter 发送，Shift + Enter 换行。</VMessage>
     </ChildContent>
 </VChat>

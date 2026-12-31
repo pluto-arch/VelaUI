@@ -3,7 +3,7 @@
 
 搜索、多列排序、列管理、跨页选择与 CSV 导出，支持远程分页和虚拟滚动。
 
-[打开交互预览](https://velaui.dotnetgeek.club/components?name=VDataGrid) · [组件对照表](../shadcn-coverage.md)
+[打开交互预览](https://velaui.dotnetgeek.club/components?name=VDataGrid) · [Vela 组件索引](../component-index.md)
 
 [接入 Vela](../../README.md) 后，在 `_Imports.razor` 中引入以下命名空间。布局类见 [examples.css](../../samples/Vela.Docs/wwwroot/examples.css)。
 
@@ -15,7 +15,7 @@
 
 ## 本地排序与筛选
 
-先翻页，再点任务数按数值排序。输入“林夏”筛选负责人，删除搜索词恢复全部项目。 [查看 GridBasic.razor](../../samples/Vela.Docs/Blocks/GridBasic.razor)
+先翻页，再点任务数按数值排序。输入“Sadie Wells”筛选负责人，删除搜索词恢复全部项目。 [查看 GridBasic.razor](../../samples/Vela.Docs/Blocks/GridBasic.razor)
 
 ```razor
 <VDataGrid Caption="项目概览" Items="@projects" Columns="@columns" RowKey="p => p.Name"
@@ -23,9 +23,9 @@
 @code {
     record Project(string Name, string Owner, int Tasks);
     readonly Project[] projects = [
-        new("Atlas", "林夏", 28), new("Beacon", "沈川", 7),
-        new("Coast", "许言", 42), new("Drift", "林夏", 12),
-        new("Echo", "陆遥", 3), new("Fjord", "沈川", 16)
+        new("Atlas", "Sadie Wells", 28), new("Beacon", "Owen Blake", 7),
+        new("Coast", "Nora Finch", 42), new("Drift", "Sadie Wells", 12),
+        new("Echo", "Miles Reed", 3), new("Fjord", "Owen Blake", 16)
     ];
     readonly VGridColumn<Project>[] columns = [
         new("project", "项目", p => p.Name), new("owner", "负责人", p => p.Owner),
@@ -171,7 +171,7 @@
         new("target", "目标环境", id => id % 2 == 0 ? "预发布" : "开发", Searchable: false),
         new("tests", "已通过测试", id => 100 + id % 80, Searchable: false),
         new("duration", "用时（秒）", id => 60 + id % 30, Searchable: false),
-        new("owner", "负责人", id => id % 2 == 0 ? "林夏" : "许言", Searchable: false)
+        new("owner", "负责人", id => id % 2 == 0 ? "Caleb Moss" : "Eden Blair", Searchable: false)
     ];
 }
 ```

@@ -29,7 +29,7 @@ internal sealed class DemoSession(IJSRuntime js) : AuthenticationStateProvider
         if (data?.Team is not { Members: not null, Options: not null } ||
             data.Team.Members.Any(member => member is null)) return anonymous;
         Workspace = new LocalTeam(this, data);
-        var name = data.Admin ? "林夏" : "苏远";
+        var name = data.Admin ? "Sadie Wells" : "Theo Frost";
         return new(new ClaimsPrincipal(new ClaimsIdentity([
             new Claim(ClaimTypes.Name, name),
             new Claim(ClaimTypes.Role, data.Admin ? Team.Admin : Team.Viewer)

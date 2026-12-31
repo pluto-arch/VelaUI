@@ -3,7 +3,7 @@
 
 用可展开的层级节点浏览文件、组织和分类，分别维护焦点、单选值与展开状态。
 
-[打开交互预览](https://velaui.dotnetgeek.club/components?name=VTreeView) · [组件对照表](../shadcn-coverage.md)
+[打开交互预览](https://velaui.dotnetgeek.club/components?name=VTreeView) · [Vela 组件索引](../component-index.md)
 
 [接入 Vela](../../README.md) 后，在 `_Imports.razor` 中引入以下命名空间。布局类见 [examples.css](../../samples/Vela.Docs/wwwroot/examples.css)。
 
@@ -60,8 +60,8 @@
     void Expand() => expanded = ["east", "west"];
     string[] expanded = [];
     readonly VTreeNode[] teams = [
-        new("east", "杭州", [new("lin", "林夏"), new("xu", "许言")]),
-        new("west", "成都", [new("shen", "沈川")])
+        new("east", "杭州", [new("sadie", "Sadie Wells"), new("nora", "Nora Finch")]),
+        new("west", "成都", [new("owen", "Owen Blake")])
     ];
 }
 ```

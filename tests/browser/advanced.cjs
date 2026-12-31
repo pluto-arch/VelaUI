@@ -91,12 +91,12 @@ module.exports = async function advanced({page, visit, audit, shot}) {
   const owner = page.getByRole('combobox',{name:'负责人'});
   await button('分配任务').click();
   await page.getByRole('alert').filter({hasText:'请从列表选择一位成员'}).waitFor();
-  await owner.fill('lin');
+  await owner.fill('wells');
   await owner.press('Enter');
-  await page.waitForFunction(()=>document.querySelector('#ComboForm input[type=hidden][value=l2]'));
-  assert.deepEqual(await owner.evaluate(input => new FormData(input.form).getAll('owner')),['l2']);
+  await page.waitForFunction(()=>document.querySelector('#ComboForm input[type=hidden][value=m2]'));
+  assert.deepEqual(await owner.evaluate(input => new FormData(input.form).getAll('owner')),['m2']);
   await button('分配任务').click();
-  await page.getByText('已分配给 Lin Chen').waitFor();
+  await page.getByText('已分配给 Sadie Wells').waitFor();
   console.log('Combobox filtering, typed text rollback, mouse, clear and form binding passed');
 
   await guide('VToast');
@@ -133,14 +133,14 @@ module.exports = async function advanced({page, visit, audit, shot}) {
   const table = page.locator('#PagedMembers');
   const next = table.getByRole('button',{name:'下一页'});
   await next.click();
-  await table.locator('tbody').getByText('Lin').waitFor();
+  await table.locator('tbody').getByText('Sadie Wells').waitFor();
   await next.click();
-  await table.locator('tbody').getByText('Zoë').waitFor();
+  await table.locator('tbody').getByText('Wren Porter').waitFor();
   assert.equal(await table.locator('tbody tr').count(),1);
   assert.ok(await next.isDisabled());
   await table.getByRole('button',{name:/姓名/}).click();
   await table.locator('[aria-current=page]').filter({hasText:'1'}).waitFor();
-  assert.equal(await table.locator('tbody th').first().textContent(),'Zoë');
+  assert.equal(await table.locator('tbody th').first().textContent(),'Wren Porter');
   await guide('VPagination');
   const pages = page.locator('#PaginationBasic');
   assert.equal(await pages.locator('nav [aria-hidden=true]:not(svg)').count(),2);

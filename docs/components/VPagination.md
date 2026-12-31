@@ -3,7 +3,7 @@
 
 根据记录总数显示页码，应用决定如何切片或请求下一页数据。
 
-[打开交互预览](https://velaui.dotnetgeek.club/components?name=VPagination) · [组件对照表](../shadcn-coverage.md)
+[打开交互预览](https://velaui.dotnetgeek.club/components?name=VPagination) · [Vela 组件索引](../component-index.md)
 
 [接入 Vela](../../README.md) 后，在 `_Imports.razor` 中引入以下命名空间。布局类见 [examples.css](../../samples/Vela.Docs/wwwroot/examples.css)。
 
@@ -59,9 +59,9 @@
 @code {
     private sealed record Member(string Name, string Role, int Commits);
     private readonly Member[] members = [
-        new("Alex", "管理", 36), new("Evan", "开发", 21), new("Ivy", "设计", 15),
-        new("Lin", "开发", 24), new("Noah", "测试", 12), new("Zoë", "设计", 16),
-        new("Maya", "开发", 9)
+        new("Ava Quinn", "管理", 36), new("Finn Hale", "开发", 21), new("Iris Lane", "设计", 15),
+        new("Sadie Wells", "开发", 24), new("Theo Frost", "测试", 12), new("Wren Porter", "设计", 16),
+        new("Miles Reed", "开发", 9)
     ];
     private const int size = 3;
     private bool ascending = true;

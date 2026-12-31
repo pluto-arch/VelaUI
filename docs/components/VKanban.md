@@ -3,7 +3,7 @@
 
 按工作状态组织卡片，支持跨列拖动、键盘和触屏移动。
 
-[打开交互预览](https://velaui.dotnetgeek.club/components?name=VKanban) · [组件对照表](../shadcn-coverage.md)
+[打开交互预览](https://velaui.dotnetgeek.club/components?name=VKanban) · [Vela 组件索引](../component-index.md)
 
 [接入 Vela](../../README.md) 后，在 `_Imports.razor` 中引入以下命名空间。布局类见 [examples.css](../../samples/Vela.Docs/wwwroot/examples.css)。
 
@@ -22,7 +22,7 @@
 @code {
     private readonly VKanbanLane[] lanes = [new("todo","待处理"), new("doing","处理中",1), new("done","完成")];
     private VKanbanCard[] cards = [
-        new("a","todo","整理反馈","林夏"), new("b","doing","表单联调","许言"),
+        new("a","todo","整理反馈","Finn Hale"), new("b","doing","表单联调","Iris Lane"),
         new("c","done","创建项目","已锁定",true)
     ];
     private void Move(VKanbanMove change) => cards = cards.Select(c =>

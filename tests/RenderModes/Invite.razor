@@ -31,7 +31,7 @@
     private static async Task<IReadOnlyList<VFormError>> Check(InvitationModel model, CancellationToken token)
     {
         await Task.Delay(50, token);
-        return string.Equals(model.Email?.Trim(), "alex@example.com", StringComparison.OrdinalIgnoreCase)
+        return string.Equals(model.Email?.Trim(), "ava@example.com", StringComparison.OrdinalIgnoreCase)
             ? [new("Already a member", new FieldIdentifier(model, nameof(model.Email)))] : [];
     }
 

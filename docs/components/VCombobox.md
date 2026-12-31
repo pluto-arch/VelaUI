@@ -3,7 +3,7 @@
 
 从本地列表中过滤并选择一项。搜索显示文字，表单保存选项值。
 
-[打开交互预览](https://velaui.dotnetgeek.club/components?name=VCombobox) · [组件对照表](../shadcn-coverage.md)
+[打开交互预览](https://velaui.dotnetgeek.club/components?name=VCombobox) · [Vela 组件索引](../component-index.md)
 
 [接入 Vela](../../README.md) 后，在 `_Imports.razor` 中引入以下命名空间。布局类见 [examples.css](../../samples/Vela.Docs/wwwroot/examples.css)。
 
@@ -36,7 +36,7 @@
 
 ## 表单验证
 
-先尝试空提交，再输入 lin，从候选列表中选择负责人。 [查看 ComboForm.razor](../../samples/Vela.Docs/Blocks/ComboForm.razor)
+先提交空表单，再输入 Wells，选择 Sadie Wells 并分配任务。 [查看 ComboForm.razor](../../samples/Vela.Docs/Blocks/ComboForm.razor)
 
 ```razor
 @using System.ComponentModel.DataAnnotations
@@ -61,7 +61,7 @@
         public string? Owner { get; set; }
     }
     private readonly Assignment request = new();
-    private readonly VOption[] people = [new("a1", "Alex Morgan"), new("l2", "Lin Chen"), new("n3", "Noah Kim")];
+    private readonly VOption[] people = [new("m1", "Ava Quinn"), new("m2", "Sadie Wells"), new("m3", "Theo Frost")];
     private string? assigned;
     private void Assign() => assigned = people.Single(p => p.Value == request.Owner).Label;
 }

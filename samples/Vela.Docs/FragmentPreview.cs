@@ -32,7 +32,7 @@ internal static class FragmentPreview
             """, true, "Class"),
         new(typeof(VAlert), english ? """<VAlert Tone="VTone.Success" Title="Upload successful">File saved.</VAlert>""" : """<VAlert Tone="VTone.Success" Title="上传成功">文件已保存。</VAlert>""", true, "Title", "Tone"),
         new(typeof(VBadge), english ? """<VBadge Tone="VTone.Accent">In progress</VBadge>""" : """<VBadge Tone="VTone.Accent">进行中</VBadge>""", true, "Tone"),
-        new(typeof(VAvatar), english ? """<VAvatar Name="Lin Xia" Size="VSize.Large" />""" : """<VAvatar Name="林夏" Size="VSize.Large" />""", false, "Name", "Size", "Fallback"),
+        new(typeof(VAvatar), """<VAvatar Name="Iris Lane" Size="VSize.Large" />""", false, "Name", "Size", "Fallback"),
         new(typeof(VProgress), english ? """<VProgress Label="Progress" Value="68" Max="100" />""" : """<VProgress Label="完成进度" Value="68" Max="100" />""", false, "Label", "Value", "Max"),
         new(typeof(VSpinner), english ? """<VSpinner Label="Loading" Size="VSize.Large" />""" : """<VSpinner Label="加载中" Size="VSize.Large" />""", false, "Label", "Size"),
         new(typeof(VKbd), """<VKbd>Ctrl + K</VKbd>""", true),

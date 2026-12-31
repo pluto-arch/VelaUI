@@ -70,7 +70,7 @@ internal static class GuideExport
             var previewLink = guide.Name == "VNavigationProgress"
                 ? "[后台路由示例](../../samples/Vela.Admin/Components/Routes.razor)"
                 : $"[打开交互预览](https://velaui.dotnetgeek.club/{guide.Url})";
-            md.AppendLine($"{previewLink} · [组件对照表](../shadcn-coverage.md)").AppendLine();
+            md.AppendLine($"{previewLink} · [Vela 组件索引](../component-index.md)").AppendLine();
             md.AppendLine("[接入 Vela](../../README.md) 后，在 `_Imports.razor` 中引入以下命名空间。布局类见 [examples.css](../../samples/Vela.Docs/wwwroot/examples.css)。").AppendLine();
             md.AppendLine("```razor").AppendLine(GuidePage.Imports).AppendLine("```");
             if (guide.Name == "VNavigationProgress")

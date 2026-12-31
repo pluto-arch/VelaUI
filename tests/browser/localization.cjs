@@ -71,6 +71,20 @@ module.exports = async function localization({page, visit, url, audit}) {
   await counter.filter({hasText:"Add to list (1)"}).waitFor();
   await audit('English component guide');
 
+  // The search term in the guide must work in both the preview and the copied example.
+  await visit('/components?name=VDataGrid#GridBasic');
+  const grid = page.locator('#GridBasic');
+  for (const lang of ['en-US', 'zh-CN']) {
+    if (lang === 'zh-CN') await switchLanguage(lang);
+    const owner = 'Sadie Wells';
+    assert.ok((await grid.locator('code').first().textContent()).includes(owner));
+    assert.ok((await grid.locator('p').first().textContent()).includes(owner));
+    await grid.getByRole('searchbox').fill(owner);
+    await grid.locator('.live tbody tr').nth(2).waitFor({state:'detached'});
+    assert.deepEqual(await grid.locator('.live tbody tr td:nth-child(2)').allTextContents(), [owner, owner]);
+  }
+  await switchLanguage('en-US');
+
   await page.setViewportSize({width:320,height:800});
   await visit('/components?name=VCalendar');
   const calendar = page.locator('#CalendarBasic .v-calendar');

@@ -3,7 +3,7 @@
 
 悬停或聚焦触发元素时显示丰富的只读预览。
 
-[打开交互预览](https://velaui.dotnetgeek.club/components?name=VHoverCard) · [组件对照表](../shadcn-coverage.md)
+[打开交互预览](https://velaui.dotnetgeek.club/components?name=VHoverCard) · [Vela 组件索引](../component-index.md)
 
 [接入 Vela](../../README.md) 后，在 `_Imports.razor` 中引入以下命名空间。布局类见 [examples.css](../../samples/Vela.Docs/wwwroot/examples.css)。
 

@@ -20,7 +20,7 @@
         public string? Owner { get; set; }
     }
     private readonly Assignment request = new();
-    private readonly VOption[] people = [new("a1", "Alex Morgan"), new("l2", "Lin Chen"), new("n3", "Noah Kim")];
+    private readonly VOption[] people = [new("m1", "Ava Quinn"), new("m2", "Sadie Wells"), new("m3", "Theo Frost")];
     private string? assigned;
     private void Assign() => assigned = people.Single(p => p.Value == request.Owner).Label;
 }

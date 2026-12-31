@@ -3,7 +3,7 @@
 
 将多条可折叠说明组织为单开或多开分组。
 
-[打开交互预览](https://velaui.dotnetgeek.club/components?name=VAccordion) · [组件对照表](../shadcn-coverage.md)
+[打开交互预览](https://velaui.dotnetgeek.club/components?name=VAccordion) · [Vela 组件索引](../component-index.md)
 
 [接入 Vela](../../README.md) 后，在 `_Imports.razor` 中引入以下命名空间。布局类见 [examples.css](../../samples/Vela.Docs/wwwroot/examples.css)。
 
@@ -21,7 +21,7 @@
 <VAccordion Items="@questions" />
 @code {
     VSection[] questions = [
-        new("可以离线使用吗？", "样式和交互脚本随组件包分发。"),
+        new("预览页需要加载外部样式吗？", "组件样式随包提供，加载项目里的样式文件即可。"),
         new("如何覆盖主题色？", "在工作区容器上设置 --vela-accent。"),
         new("能使用静态 SSR 吗？", "手风琴由浏览器原生处理。")
     ];
@@ -35,7 +35,7 @@
 ```razor
 <VAccordion Multiple Items="@details" />
 @code {
-    VSection[] details = [new("发货", "两个工作日内发出。"), new("退换", "保留包装和订单号。")];
+    VSection[] details = [new("出航前", "核对潮汐表，标出浅滩和备用泊位。"), new("返航后", "记录靠岸时间，把航线交给下一班船员。")];
 }
 ```
 

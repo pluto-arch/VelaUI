@@ -42,7 +42,7 @@ public static partial class Library
                     new("EmptyContent", "RenderFragment?", "空", "无匹配行时的提示。"),
                     error with { Description = "加载、保存或导出异常时通知宿主，取消请求不会报错。保存错误保留草稿。" }, Class
                 ],
-                new("本地排序与筛选", typeof(GridBasic), "先翻页，再点任务数按数值排序。输入“林夏”筛选负责人，删除搜索词恢复全部项目。"),
+                new("本地排序与筛选", typeof(GridBasic), "先翻页，再点任务数按数值排序。输入“Sadie Wells”筛选负责人，删除搜索词恢复全部项目。"),
                 new("跨页多选与单元格模板", typeof(GridSelection), "勾选本页后翻页追加选择。状态列使用 VBadge，筛选时保留已选批次。"),
                 new("远程分页与失败重试", typeof(GridRemote), "在内存中模拟 120 条任务的请求延迟。点击模拟加载失败，再用表格内的重新加载恢复。"), explorer,
                 new("固定列与虚拟滚动", typeof(GridWindow), "拖动列分隔线，横向滚动观察首列，再滚动到第 10,000 行。"),

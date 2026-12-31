@@ -90,10 +90,12 @@ public class Team(bool canEdit)
 
     private static List<Member> Seed()
     {
-        string[] names = ["许知遥", "陈晨", "宋屿", "林夏", "苏远", "吴青", "陆舟", "顾宁", "李澄", "温岚", "沈亦", "叶安"];
-        string[] aliases = ["xu", "chen", "song", "lin", "su", "wu", "lu", "gu", "li", "wen", "shen", "ye"];
+        string[] names = [
+            "Nora Finch", "Owen Blake", "Iris Lane", "Sadie Wells", "Theo Frost", "Finn Hale",
+            "Miles Reed", "Ruby West", "Ava Quinn", "Wren Porter", "Jude Ellis", "Eden Blair"
+        ];
         int[] days = [0, 1, 1, 2, 5, 6, 6, 7, 9, 11, 12, 16];
-        return names.Select((name, i) => new Member(i+1, name, $"{aliases[i]}@example.com",
+        return names.Select((name, i) => new Member(i+1, name, $"{name.Split(' ')[0].ToLowerInvariant()}@example.com",
             i is 1 or 3 or 8 ? Admin : Viewer, i is not (2 or 7), Today.AddDays(-days[i]))).ToList();
     }
 }

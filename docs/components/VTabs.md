@@ -3,7 +3,7 @@
 
 在同一页面的关联视图间切换，保留各面板内的输入与组件状态。
 
-[打开交互预览](https://velaui.dotnetgeek.club/components?name=VTabs) · [组件对照表](../shadcn-coverage.md)
+[打开交互预览](https://velaui.dotnetgeek.club/components?name=VTabs) · [Vela 组件索引](../component-index.md)
 
 [接入 Vela](../../README.md) 后，在 `_Imports.razor` 中引入以下命名空间。布局类见 [examples.css](../../samples/Vela.Docs/wwwroot/examples.css)。
 
@@ -25,7 +25,7 @@
     }
     else
     {
-        <span>林澈更新了项目说明。</span>
+        <span>Miles Reed 补充了东码头的靠泊说明。</span>
     }
 </VTabs>
 

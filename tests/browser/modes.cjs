@@ -28,7 +28,7 @@ async function staticForm(browser) {
   assert.equal(await email.inputValue(),'bad');
   assert.equal(await page.locator('#role').inputValue(),'editor');
   assert.ok(await page.locator('#notify').isChecked());
-  await submit('alex@example.com');
+  await submit('ava@example.com');
   await page.getByText('Already a member').waitFor();
   await submit('team@example.com');
   await page.getByText('Invited team@example.com · editor · notify').waitFor();

@@ -24,7 +24,7 @@ public record Guide(string Name, string Title, string Group, string Intro, strin
         "VDataGrid" => "DataTable 表格 虚拟滚动 固定列 列宽 编辑 远程窗口 CSV 多列排序",
         "VChart" => "条形图 折线图 面积图 环形图 柱线组合图 Line Area Donut Combo",
         "VTreeView" => "Tree 树形控件",
-        "VNavigationProgress" => "NProgress 路由加载 顶部进度条",
+        "VNavigationProgress" => "导航进度 路由加载 顶部进度条",
         "VVirtualList" => "VirtualScroll Virtualize 虚拟列表",
         "VDateRangePicker" => "RangeCalendar 日期区间",
         "VDisclosure" => "Collapsible",
@@ -70,7 +70,7 @@ public static partial class Library
     ];
 
     private static readonly Demo Project = new("创建项目", typeof(ProjectForm), "不填写名称直接提交，查看 EditForm 的必填校验。", "表单");
-    private static readonly Demo TeamDemo = new("团队成员", typeof(Team), "点击邀请成员，输入 alex@example.com 触发重复提示，再更换邮箱重试。");
+    private static readonly Demo TeamDemo = new("团队成员", typeof(Team), "点击邀请成员，输入 ava@example.com 触发重复提示，再更换邮箱重试。");
     private static readonly Demo ButtonVariants = new("按钮", typeof(Buttons), "比较五种外观与禁用状态。删除按钮仅演示外观。");
     private static readonly Demo ButtonSizes = new("尺寸与加载", typeof(Sizes), "选择尺寸，再触发加载。等待期间按钮保留原有宽度。");
     private static readonly Demo Status = new("状态标签", typeof(Badges), "颜色表示语义，文字说明具体状态。", "反馈");

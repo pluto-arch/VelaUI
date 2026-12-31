@@ -7,7 +7,7 @@
 
 ## 操作示例
 
-仅使用示例信息，切勿填写真实密码。演示邮箱 lin@example.com，演示密码 vela-demo，验证码 246810。可输入错误验证码检查提示。注册和重置不会创建账户或修改演示密码。
+仅使用示例信息，切勿填写真实密码。演示邮箱 sadie@example.com，演示密码 vela-demo，验证码 246810。可输入错误验证码检查提示。注册和重置不会创建账户或修改演示密码。
 
 ## 接入步骤
 
@@ -75,7 +75,7 @@
                     @if (step is Step.Login or Step.Register or Step.Forgot)
                     {
                         <VField Label="邮箱" Error="@emailError">
-                            <VTextInput type="email" @bind-Value="email" placeholder="lin@example.com" />
+                            <VTextInput type="email" @bind-Value="email" placeholder="sadie@example.com" />
                         </VField>
                     }
                     @if (step is Step.Login or Step.Register or Step.Reset)
@@ -117,7 +117,7 @@
 
     enum Step { Login, Register, Forgot, Code, Reset, Done }
     Step step, origin;
-    string? name, email = "lin@example.com", password, code, result;
+    string? name, email = "sadie@example.com", password, code, result;
     string? nameError, emailError, passwordError, codeError;
 
     string Heading => step switch {

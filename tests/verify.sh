@@ -21,4 +21,8 @@ dotnet "$docs" --export-docs "$work/components"
 dotnet "$docs" --export-blocks "$work/blocks"
 diff -ru docs/components "$work/components"
 diff -ru docs/blocks "$work/blocks"
+# Each guide should have exactly one entry in the task-oriented index.
+for file in "$work"/components/*.md; do basename "$file"; done | sort > "$work/guides.txt"
+sed -nE 's/^\| \[[^]]+\]\(components\/(V[A-Za-z0-9]+\.md)\).*/\1/p' docs/component-index.md | sort > "$work/index.txt"
+diff -u "$work/guides.txt" "$work/index.txt"
 echo "Vela.Blazor $version · build, component tests, API docs and templates passed"

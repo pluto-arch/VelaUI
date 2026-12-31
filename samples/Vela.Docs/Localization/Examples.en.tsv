@@ -12,17 +12,16 @@
 编辑	Edit
 已应用	Applied
 项权限	permissions
-可以离线使用吗？	Can I use it offline?
-样式和交互脚本随组件包分发。	Styles and scripts ship with the component package.
+预览页需要加载外部样式吗？	Does the preview need an external stylesheet?
+组件样式随包提供，加载项目里的样式文件即可。	The package includes the styles. Load the stylesheet served by your app.
 如何覆盖主题色？	How do I override the accent color?
-在工作区容器上设置	Set this on the workspace container:
-能使用静态	Can I use static
-吗？	?
-手风琴由浏览器原生处理。	The browser handles accordion behavior natively.
-发货	Shipping
-两个工作日内发出。	Ships within two business days.
-退换	Returns
-保留包装和订单号。	Keep the packaging and order number.
+在工作区容器上设置 --vela-accent。	Set --vela-accent on the workspace container.
+能使用静态 SSR 吗？	Does the accordion work with static SSR?
+手风琴由浏览器原生处理。	Yes. The browser handles expanding and collapsing each section.
+出航前	Before departure
+核对潮汐表，标出浅滩和备用泊位。	Check the tide table and mark shoals and alternate berths.
+返航后	Back in port
+记录靠岸时间，把航线交给下一班船员。	Log the arrival time and share the route with the next crew.
 成员管理	Members
 工作区	Workspace
 组织与权限	Organization and permissions
@@ -83,7 +82,6 @@
 分析任务	Analysis task
 已批准	Approved
 已拒绝	Rejected
-林夏	Lin Xia
 工作区对话	Workspace chat
 今天想完成什么？	What would you like to do?
 选择一项建议，或在下方输入任务。	Choose a suggestion or enter a task below.
@@ -244,8 +242,6 @@
 已完成注册演示。	Demo registration complete.
 已完成验证码登录演示。	Code sign-in complete.
 已完成重置演示，演示密码保持不变。	Reset simulated. Demo password unchanged.
-北岸	North Shore
-海风工作室	Breeze Studio
 文档站预览	Docs preview
 构建成功	Build passed
 进行中	In progress
@@ -257,7 +253,6 @@
 处理中	In progress
 整理反馈	Organize feedback
 表单联调	Form integration
-许言	Xu Yan
 创建项目	Create project
 已锁定	Locked
 工单流转	Ticket workflow
@@ -297,8 +292,9 @@
 已选	Selected
 预约日期	Booking date
 中文	Chinese
+航线规划组	Route planning
 设计系统	Design system
-基础色板、间距和排版规范。	Core colors, spacing and typography.
+在同一张色板上检查日间与夜间的文字对比度。	Check text contrast in day and night modes on the same palette.
 项目设置	Project settings
 允许成员编辑	Allow member edits
 封面	Cover
@@ -453,11 +449,10 @@
 失败次数	Failed runs
 定时执行	Scheduled
 手动触发	Manual
-同步组件文档	Sync component docs
-沈川	Shen Chuan
-检查预览环境	Check preview
+发布航线图预览	Publish route map preview
+同步港口时刻表	Sync port schedules
 等待重试	Waiting for retry
-生成质量报告	Generate quality report
+导出航行周报	Export weekly sailing report
 截止日期	Due date
 尚未安排	Unscheduled
 日至	through
@@ -468,7 +463,7 @@
 取消	Cancel
 保存草稿	Save draft
 草稿已保存（演示	Draft saved (demo
-需要安装	Do I need
+需要安装 Node.js 吗？	Do I need Node.js?
 使用组件库只需要	Using the library only requires
 浏览器自动化测试才需要	Only browser automation requires
 怎样启用暗色主题？	How do I enable dark mode?
@@ -488,9 +483,9 @@
 位成员	members
 个项目	projects
 没有匹配的项目	No matching projects
-试试其他关键词，或查看所有项目。	Try other keywords or view all projects.
+清除筛选后，可以重新查看工作区里的航线项目。	Clear the filter to see the route project in this workspace.
 清除筛选	Clear filters
-团队项目	Team projects
+沿岸航线规划	Coastal route planning
 暂无成员	No members yet
 邀请同伴加入这个工作区。	Invite someone to join this workspace.
 工作区标识	Workspace ID
@@ -523,7 +518,6 @@
 名单中已有该邮箱	Duplicate email in this list
 项目概览	Project overview
 搜索项目或负责人	Search projects or owners
-陆遥	Lu Yao
 项目	Project
 任务数	Tasks
 维护项目	Maintain projects
@@ -616,8 +610,8 @@
 项目操作	Project actions
 可以关联标签与错误提示。	links labels and error messages.
 有帮助	Helpful
-今天检查哪些页面？	Which pages should we check today?
-先看登录页，再看工作区。	Start with sign-in, then check the workspace.
+明早从哪个码头出发？	Which pier do we leave from tomorrow?
+从东码头出发，七点在灯塔旁集合。	East Pier. Meet by the lighthouse at seven.
 已切换到项目文档	Switched to project docs
 怎样显示运行进度？	How do I show progress?
 文档助手	Docs assistant
@@ -628,9 +622,9 @@
 追加消息	Append message
 团队会话	Team chat
 最新消息	Latest message
-设计稿已更新。	The design is updated.
-收到，正在核对。	Got it. Reviewing now.
-记得查看深色主题。	Remember to check dark mode.
+新的航线图已经发到工作区了。	The new route map is in the workspace.
+我来核对沿途的补给点。	I’ll check the supply stops along the route.
+北岸的加油站周一休息，我标了备用点。	The fuel station on the north shore closes on Mondays. I marked a backup.
 快速回答	Quick answers
 长文分析	Long-form analysis
 暂不可用	Unavailable
@@ -814,7 +808,7 @@
 可用	Available
 请输入联系邮箱	Enter a contact email
 邮箱格式不正确	Invalid email format
-设计系统与开发工具	Design systems and developer tools
+负责沿岸航线规划和每周的航行简报。	I plan coastal routes and write the weekly sailing brief.
 资料	Profile
 安全	Security
 通知	Notifications
@@ -923,7 +917,7 @@
 项目视图	Project views
 项任务，还有	tasks,
 项待处理。	pending.
-林澈更新了项目说明。	Lin Chen updated the project description.
+补充了东码头的靠泊说明。	added docking instructions for East Pier.
 动态	Activity
 工作区设置	Workspace settings
 工作区名称	Workspace name

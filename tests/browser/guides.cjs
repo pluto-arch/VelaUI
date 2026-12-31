@@ -97,9 +97,10 @@ module.exports = async function guides({page, visit, audit, shot}) {
   await page.locator('#TabsBound [aria-selected=true]').filter({hasText:'常规'}).waitFor();
   assert.ok(await tab('账单').isDisabled());
   await page.locator('.launch').click();
-  await page.locator('dialog[open]').waitFor();
-  await page.keyboard.press('Escape');
-  await page.locator('dialog[open]').waitFor({state:'detached'});
+  await page.waitForURL('**/start');
+  await page.locator('#install code').first().waitFor();
+  await page.goBack();
+  await page.locator('#TabsBasic').waitFor();
   await page.locator('.toc').getByText('参数与事件').click();
   await page.waitForURL(/#api$/);
   await page.waitForFunction(()=>document.querySelector('#api').getBoundingClientRect().top < 100);

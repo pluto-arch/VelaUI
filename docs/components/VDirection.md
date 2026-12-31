@@ -3,7 +3,7 @@
 
 在页面局部切换文字流向和逻辑边距。
 
-[打开交互预览](https://velaui.dotnetgeek.club/components?name=VDirection) · [组件对照表](../shadcn-coverage.md)
+[打开交互预览](https://velaui.dotnetgeek.club/components?name=VDirection) · [Vela 组件索引](../component-index.md)
 
 [接入 Vela](../../README.md) 后，在 `_Imports.razor` 中引入以下命名空间。布局类见 [examples.css](../../samples/Vela.Docs/wwwroot/examples.css)。
 
@@ -20,7 +20,7 @@
 ```razor
 <VDirection Dir="rtl" lang="ar">
     <VItem Title="فريق التصميم" Description="مساحة العمل">
-        <Media><VAvatar Name="ليلى" /></Media>
+        <Media><VAvatar Name="Lily Rowe" /></Media>
     </VItem>
 </VDirection>
 ```

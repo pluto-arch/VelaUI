@@ -85,7 +85,7 @@
 
 @code {
     int current;
-    string name = "林夏";
+    string name = "Sadie Wells";
     string? scheme;
     bool signedOut;
     readonly VLink[] pages = [
@@ -97,7 +97,7 @@
     void Exit()
     {
         current = 0;
-        name = "林夏";
+        name = "Sadie Wells";
         scheme = null;
         signedOut = true;
     }

@@ -61,7 +61,7 @@
             <VConversation Items="@(sessions.Select(s => s.Item).ToArray())" Value="@Current.Item.Id"
                            ValueChanged="Switch" OnCreate="Create" OnRename="Rename" />
         </Navigation>
-        <Footer><div class="vb-inline"><VAvatar Name="林夏" Size="VSize.Small" />林夏</div></Footer>
+        <Footer><div class="vb-inline"><VAvatar Name="Ruby West" Size="VSize.Small" />Ruby West</div></Footer>
         <Actions>
             <VBadge Tone="VTone.Accent">@EnvironmentLabel</VBadge>
         </Actions>

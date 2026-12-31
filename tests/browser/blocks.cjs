@@ -137,7 +137,7 @@ module.exports = async function blocks({page,visit,audit,shot}) {
   await see('邮箱格式不正确');
   await click('撤销');
   await stage.locator('[role=alert]').waitFor({state:'hidden'});
-  assert.equal(await input('联系邮箱').inputValue(),'lin@example.com');
+  assert.equal(await input('联系邮箱').inputValue(),'sadie@example.com');
   await tab('安全');
   await click('移除设备');
   await click('确认移除');
@@ -162,7 +162,7 @@ module.exports = async function blocks({page,visit,audit,shot}) {
   await see('已保存 Wind');
   await click('编辑 Wind');
   await input('项目名称').fill('Wind 2');
-  await input('负责人').selectOption('许言');
+  await input('负责人').selectOption('Nora Finch');
   await click('保存项目');
   await see('已保存 Wind 2');
   await input('选择 P-109').check();

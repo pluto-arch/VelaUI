@@ -25,7 +25,7 @@ module.exports = async function data({page, visit, audit, shot}) {
   assert.equal(await grid.locator('tbody tr').count(),4);
   await button(grid,'任务数').click();
   await until(first,'Coast');
-  await grid.getByRole('searchbox').fill('林夏');
+  await grid.getByRole('searchbox').fill('Sadie Wells');
   await until(grid,'共 2 条');
   assert.equal(await grid.locator('tbody tr').count(),2);
   await grid.getByRole('searchbox').fill('missing');
@@ -107,9 +107,9 @@ module.exports = async function data({page, visit, audit, shot}) {
   await page.keyboard.press('Home');
   await focused('src');
   await button(page,'展开全部').click();
-  await until(block('TreeBound'),'沈川');
+  await until(block('TreeBound'),'Owen Blake');
   await button(page,'收起全部').click();
-  await block('TreeBound').getByText('沈川').waitFor({state:'detached'});
+  await block('TreeBound').getByText('Owen Blake').waitFor({state:'detached'});
   console.log('Tree roving focus, expansion, selection, disabled nodes and controlled keys passed');
 
   await guide('VirtualList');

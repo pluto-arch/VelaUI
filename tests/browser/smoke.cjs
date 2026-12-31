@@ -69,7 +69,7 @@ async function main() {
       await page.locator('#invite-email').fill('bad');
       await click('发送邀请');
       await page.getByText('请输入有效的邮箱地址').waitFor();
-      await page.locator('#invite-email').fill('alex@example.com');
+      await page.locator('#invite-email').fill('ava@example.com');
       await click('发送邀请');
       await page.getByText('该成员已在团队中',{exact:false}).waitFor();
       await page.locator('#invite-email').fill('vela@example.com');

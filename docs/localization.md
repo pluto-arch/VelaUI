@@ -2,7 +2,9 @@
 
 ## 文档站的语言偏好
 
-点击页头的地球图标，在简体中文（zh-CN）和 English（en-US）之间切换。首次访问默认显示简体中文。导航、目录、搜索结果、参数说明、预览、可复制的 Razor 源码和后台模板使用指南 跟随站点语言。搜索框和组件目录都支持中英文关键词。独立的 Vela.Admin 应用有自己的界面和配置。
+点击页头的地球图标，在简体中文（zh-CN）和 English（en-US）之间切换。首次访问默认显示简体中文。导航、目录、搜索结果、参数说明、预览、可复制的 Razor 源码和后台模板使用指南跟随站点语言。搜索框和组件目录都支持中英文关键词。独立的 Vela.Admin 应用有自己的界面和配置。
+
+示例使用虚构的英文姓名和 `example.com` 邮箱。切换语言后，同一位成员的姓名和邮箱保持不变。例如，在[项目表格](https://velaui.dotnetgeek.club/components?name=VDataGrid#GridBasic)中搜索 `Sadie Wells`，两种语言下都会显示 Atlas 和 Drift。
 
 切换时会重新加载当前地址，保留组件名、示例和锚点。请先复制 Playground 中尚未保存的修改。浏览器在当前主机下用 `vela-docs-language` Cookie 保存选择一年，清除该 Cookie 后恢复中文。localhost 和局域网 IP 各自保存偏好。站点使用 ASP.NET Core 请求本地化中间件，预渲染与交互连接使用同一个语言设置。
 

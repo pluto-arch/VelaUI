@@ -3,7 +3,7 @@
 
 显示用户图片，缺少图片时以姓名或缩写占位。
 
-[打开交互预览](https://velaui.dotnetgeek.club/components?name=VAvatar) · [组件对照表](../shadcn-coverage.md)
+[打开交互预览](https://velaui.dotnetgeek.club/components?name=VAvatar) · [Vela 组件索引](../component-index.md)
 
 [接入 Vela](../../README.md) 后，在 `_Imports.razor` 中引入以下命名空间。布局类见 [examples.css](../../samples/Vela.Docs/wwwroot/examples.css)。
 
@@ -15,13 +15,13 @@
 
 ## 成员头像
 
-可为同名成员提供不同缩写。 [查看 AvatarBasic.razor](../../samples/Vela.Docs/Blocks/AvatarBasic.razor)
+默认显示名字的首字母。用 Fallback 指定姓名缩写，例如 JE 和 RW。 [查看 AvatarBasic.razor](../../samples/Vela.Docs/Blocks/AvatarBasic.razor)
 
 ```razor
 <div class="wrap">
-    <VAvatar Name="林夏" Size="VSize.Small" />
-    <VAvatar Name="Mira Chen" Fallback="MC" />
-    <VAvatar Name="北岸" Size="VSize.Large" Fallback="北岸" />
+    <VAvatar Name="Iris Lane" Size="VSize.Small" />
+    <VAvatar Name="Jude Ellis" Fallback="JE" />
+    <VAvatar Name="Ruby West" Size="VSize.Large" Fallback="RW" />
 </div>
 ```
 
@@ -31,8 +31,8 @@
 
 ```razor
 <div class="person">
-    <VAvatar Name="海风工作室" Src="@logo" />
-    <strong>海风工作室</strong>
+    <VAvatar Name="Vela Studio" Src="@logo" />
+    <strong>Vela Studio</strong>
 </div>
 @code {
     const string logo = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23156962' d='M0 0h40v40H0z'/%3E%3Cpath fill='white' d='M8 28 26 7 23 28z'/%3E%3C/svg%3E";

@@ -3,7 +3,7 @@
 
 在页面顶部显示一条细线，提示用户正在切换页面或等待任务完成。
 
-[后台路由示例](../../samples/Vela.Admin/Components/Routes.razor) · [组件对照表](../shadcn-coverage.md)
+[后台路由示例](../../samples/Vela.Admin/Components/Routes.razor) · [Vela 组件索引](../component-index.md)
 
 [接入 Vela](../../README.md) 后，在 `_Imports.razor` 中引入以下命名空间。布局类见 [examples.css](../../samples/Vela.Docs/wwwroot/examples.css)。
 

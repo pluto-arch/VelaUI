@@ -3,7 +3,7 @@
 
 将品牌、导航、页面内容和常用操作组织为响应式工作区。
 
-[打开交互预览](https://velaui.dotnetgeek.club/components?name=VAppShell) · [组件对照表](../shadcn-coverage.md)
+[打开交互预览](https://velaui.dotnetgeek.club/components?name=VAppShell) · [Vela 组件索引](../component-index.md)
 
 [接入 Vela](../../README.md) 后，在 `_Imports.razor` 中引入以下命名空间。布局类见 [examples.css](../../samples/Vela.Docs/wwwroot/examples.css)。
 
@@ -21,7 +21,7 @@
 <VAppShell Title="项目中心" Items="pages" ShowBreadcrumbs Current="workspace/projects">
     <Brand><strong>Vela Studio</strong></Brand>
     <CollapsedBrand><strong>V</strong></CollapsedBrand>
-    <Actions><VAvatar Name="林夏" Size="VSize.Small" /></Actions>
+    <Actions><VAvatar Name="Lily Rowe" Size="VSize.Small" /></Actions>
     <ChildContent><VCard>点击项目链接进入使用 Router 和 Layout 的工作区。</VCard></ChildContent>
 </VAppShell>
 @code {

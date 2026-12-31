@@ -3,7 +3,7 @@
 
 在一行中排列标题、描述、图标和操作。
 
-[打开交互预览](https://velaui.dotnetgeek.club/components?name=VItem) · [组件对照表](../shadcn-coverage.md)
+[打开交互预览](https://velaui.dotnetgeek.club/components?name=VItem) · [Vela 组件索引](../component-index.md)
 
 [接入 Vela](../../README.md) 后，在 `_Imports.razor` 中引入以下命名空间。布局类见 [examples.css](../../samples/Vela.Docs/wwwroot/examples.css)。
 
@@ -18,8 +18,8 @@
 用两个插槽分别展示头像与角色。 [查看 ItemBasic.razor](../../samples/Vela.Docs/Blocks/ItemBasic.razor)
 
 ```razor
-<VItem Title="林夏" Description="设计系统">
-    <Media><VAvatar Name="林夏" /></Media>
+<VItem Title="Jude Ellis" Description="航线规划组">
+    <Media><VAvatar Name="Jude Ellis" /></Media>
     <ChildContent><VBadge>管理员</VBadge></ChildContent>
 </VItem>
 ```

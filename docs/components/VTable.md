@@ -3,7 +3,7 @@
 
 用强类型行模板呈现列表，保留原生表头和单元格语义。
 
-[打开交互预览](https://velaui.dotnetgeek.club/components?name=VTable) · [组件对照表](../shadcn-coverage.md)
+[打开交互预览](https://velaui.dotnetgeek.club/components?name=VTable) · [Vela 组件索引](../component-index.md)
 
 [接入 Vela](../../README.md) 后，在 `_Imports.razor` 中引入以下命名空间。布局类见 [examples.css](../../samples/Vela.Docs/wwwroot/examples.css)。
 
@@ -38,7 +38,7 @@
 @code {
     private sealed record Project(string Name, string Owner, bool Live);
     private readonly Project[] projects = [
-        new("官网", "Alex", true), new("移动端", "Lin", false), new("文档站", "Noah", true)
+        new("官网", "Ava Quinn", true), new("移动端", "Sadie Wells", false), new("文档站", "Theo Frost", true)
     ];
 }
 ```
@@ -94,9 +94,9 @@
 @code {
     private sealed record Member(string Name, string Role, int Commits);
     private readonly Member[] members = [
-        new("Alex", "管理", 36), new("Evan", "开发", 21), new("Ivy", "设计", 15),
-        new("Lin", "开发", 24), new("Noah", "测试", 12), new("Zoë", "设计", 16),
-        new("Maya", "开发", 9)
+        new("Ava Quinn", "管理", 36), new("Finn Hale", "开发", 21), new("Iris Lane", "设计", 15),
+        new("Sadie Wells", "开发", 24), new("Theo Frost", "测试", 12), new("Wren Porter", "设计", 16),
+        new("Miles Reed", "开发", 9)
     ];
     private const int size = 3;
     private bool ascending = true;

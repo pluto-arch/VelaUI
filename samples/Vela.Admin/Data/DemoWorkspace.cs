@@ -35,7 +35,7 @@ internal static class DemoWorkspace
             if (profile is not ("admin" or "viewer")) return Results.BadRequest();
             var identity = new ClaimsIdentity([
                 new Claim(ClaimTypes.NameIdentifier, Guid.NewGuid().ToString("N")),
-                new Claim(ClaimTypes.Name, profile == "admin" ? "林夏" : "苏远"),
+                new Claim(ClaimTypes.Name, profile == "admin" ? "Sadie Wells" : "Theo Frost"),
                 new Claim(ClaimTypes.Role, profile == "admin" ? Team.Admin : Team.Viewer)
             ], CookieAuthenticationDefaults.AuthenticationScheme);
             await context.SignInAsync(new ClaimsPrincipal(identity));

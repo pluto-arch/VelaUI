@@ -2,7 +2,7 @@
 
 [官方文档](https://velaui.dotnetgeek.club/) · [组件库](https://www.nuget.org/packages/Vela.Blazor) · [后台模板](https://www.nuget.org/packages/Vela.Blazor.Templates) · [问题反馈](https://github.com/pluto-arch/VelaUI/issues) · [MIT 许可](LICENSE)
 
-Vela 是面向 Blazor 和 Coding Agent 的开源 UI 组件库，提供表单、数据表格、导航、图表、AI 对话组件和后台项目模板。组件库支持 .NET 10 和 .NET 11，不需要 Node.js、Tailwind 或全局 Provider。
+Vela 是面向 Blazor 和 Coding Agent 的开源 UI 组件库，提供表单、数据表格、导航、图表、AI 对话组件和后台项目模板。组件库支持 .NET 10 和 .NET 11，样式和交互脚本随 NuGet 包提供。
 
 ## 快速开始
 
@@ -150,7 +150,7 @@ VAppShell 是包内布局组件。上表的九个模板由应用复制和维护�
 
 ## 组件文档
 
-当前预览包含 93 个组件、204 份组件示例和 9 份页面模板。组件文档共 213 处可运行展示。6 个组合示例跨页复用。参见 [shadcn/ui 目录对照与功能边界](docs/shadcn-coverage.md)。
+在 [Vela 组件索引](docs/component-index.md) 里按使用场景查找 93 个组件。当前版本提供 204 份组件示例和 9 份页面模板，部分组合示例在多个组件页面展示。
 
 在线[组件目录](https://velaui.dotnetgeek.club/components)提供交互示例、可复制的 Razor 源码、参数与事件表、渲染方式和键盘操作说明。下表链接到同一份数据生成的离线文档。
 

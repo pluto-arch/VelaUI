@@ -3,7 +3,7 @@
 
 按顺序显示任务进度，向宿主报告人工确认、拒绝和重试请求。
 
-[打开交互预览](https://velaui.dotnetgeek.club/components?name=VAgentSteps) · [组件对照表](../shadcn-coverage.md)
+[打开交互预览](https://velaui.dotnetgeek.club/components?name=VAgentSteps) · [Vela 组件索引](../component-index.md)
 
 [接入 Vela](../../README.md) 后，在 `_Imports.razor` 中引入以下命名空间。布局类见 [examples.css](../../samples/Vela.Docs/wwwroot/examples.css)。
 

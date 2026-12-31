@@ -32,7 +32,7 @@ public static partial class Library
                     Size,
                     Class
                 ],
-                new("成员头像", typeof(AvatarBasic), "可为同名成员提供不同缩写。"),
+                new("成员头像", typeof(AvatarBasic), "默认显示名字的首字母。用 Fallback 指定姓名缩写，例如 JE 和 RW。"),
                 new("本地图片", typeof(AvatarImage), "这里内嵌一张矢量头像，实际应用可直接传图片路径。")),
         new("VKbd", "按键提示", "布局与内容", "在文字或操作旁标注快捷键。", Native,
                 "每个键用独立的 kbd 表达。此组件只展示提示，快捷键由宿主处理。",
@@ -53,7 +53,7 @@ public static partial class Library
                 new("版本记录", typeof(ScrollAreaBasic), "聚焦区域后向下滚动。"),
                 new("横向浏览", typeof(ScrollAreaHorizontal), "使用触控板或左右方向键查看完整路径。")),
         new("VEmpty", "空状态", "布局与内容", "解释列表为空的原因，并提供下一步操作。", Native,
-                "Media 放头像或图标，ChildContent 放操作。标题为普通文本，放入列表时由外层提供 ul 和 li 语义。",
+                "Title 说明为什么没有结果，Description 提示如何恢复。将清除筛选等操作放入 ChildContent，也可用 Media 添加图标。",
                 [
                     new("Title", "string", "必填", "主标题。"),
                     new("Description", "string?", "空", "补充说明。"),

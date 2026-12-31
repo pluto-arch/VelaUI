@@ -3,7 +3,7 @@
 
 将作者、时间、正文和可选操作组合成一条会话记录。
 
-[打开交互预览](https://velaui.dotnetgeek.club/components?name=VMessage) · [组件对照表](../shadcn-coverage.md)
+[打开交互预览](https://velaui.dotnetgeek.club/components?name=VMessage) · [Vela 组件索引](../component-index.md)
 
 [接入 Vela](../../README.md) 后，在 `_Imports.razor` 中引入以下命名空间。布局类见 [examples.css](../../samples/Vela.Docs/wwwroot/examples.css)。
 
@@ -19,8 +19,8 @@
 
 ```razor
 <div class="stack">
-    <VMessage Author="我" Time="09:40" Outgoing>今天检查哪些页面？</VMessage>
-    <VMessage Author="林夏" Time="09:42">先看登录页，再看工作区。</VMessage>
+    <VMessage Author="我" Time="09:40" Outgoing>明早从哪个码头出发？</VMessage>
+    <VMessage Author="Caleb Moss" Time="09:42">从东码头出发，七点在灯塔旁集合。</VMessage>
 </div>
 ```
 

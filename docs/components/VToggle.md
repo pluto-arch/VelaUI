@@ -3,7 +3,7 @@
 
 通过按钮的按下状态表达独立开关。
 
-[打开交互预览](https://velaui.dotnetgeek.club/components?name=VToggle) · [组件对照表](../shadcn-coverage.md)
+[打开交互预览](https://velaui.dotnetgeek.club/components?name=VToggle) · [Vela 组件索引](../component-index.md)
 
 [接入 Vela](../../README.md) 后，在 `_Imports.razor` 中引入以下命名空间。布局类见 [examples.css](../../samples/Vela.Docs/wwwroot/examples.css)。
 

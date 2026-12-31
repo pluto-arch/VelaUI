@@ -117,10 +117,10 @@ NameChanged 返回保存的显示名称，SchemeChanged 返回 light、dark 或 
     sealed record Profile
     {
         [Required(ErrorMessage = "请输入显示名称")]
-        public string Name { get; set; } = "林夏";
+        public string Name { get; set; } = "Sadie Wells";
         [Required(ErrorMessage = "请输入联系邮箱"), EmailAddress(ErrorMessage = "邮箱格式不正确")]
-        public string Email { get; set; } = "lin@example.com";
-        public string? Bio { get; set; } = "设计系统与开发工具";
+        public string Email { get; set; } = "sadie@example.com";
+        public string? Bio { get; set; } = "负责沿岸航线规划和每周的航行简报。";
     }
 
     int editKey;

@@ -36,7 +36,7 @@
                     @if (step is Step.Login or Step.Register or Step.Forgot)
                     {
                         <VField Label="邮箱" Error="@emailError">
-                            <VTextInput type="email" @bind-Value="email" placeholder="lin@example.com" />
+                            <VTextInput type="email" @bind-Value="email" placeholder="sadie@example.com" />
                         </VField>
                     }
                     @if (step is Step.Login or Step.Register or Step.Reset)
@@ -78,7 +78,7 @@
 
     enum Step { Login, Register, Forgot, Code, Reset, Done }
     Step step, origin;
-    string? name, email = "lin@example.com", password, code, result;
+    string? name, email = "sadie@example.com", password, code, result;
     string? nameError, emailError, passwordError, codeError;
 
     string Heading => step switch {

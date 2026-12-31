@@ -25,7 +25,7 @@
         <DataAnnotationsValidator />
         <span class="muted">仅预览邀请流程，不会发送邮件。</span>
         <VField Id="invite-email" Label="邮箱地址">
-            <VTextInput @bind-Value="invite.Email" type="email" placeholder="alex@example.com" autofocus disabled="@sending" />
+            <VTextInput @bind-Value="invite.Email" type="email" placeholder="ava@example.com" autofocus disabled="@sending" />
         </VField>
         <VField Id="invite-role" Label="项目角色">
             <VSelect @bind-Value="invite.Role" disabled="@sending">
@@ -46,9 +46,9 @@
 
 @code {
     private readonly List<(string Name, string Email, string Role)> members = [
-        ("Alex Morgan", "alex@example.com", "所有者"),
-        ("Lin Chen", "lin@example.com", "编辑者"),
-        ("Noah Kim", "noah@example.com", "查看者")
+        ("Ava Quinn", "ava@example.com", "所有者"),
+        ("Sadie Wells", "sadie@example.com", "编辑者"),
+        ("Theo Frost", "theo@example.com", "查看者")
     ];
     private bool open, sending, failed;
     private string? added;

@@ -3,7 +3,7 @@
 
 分阶段填写信息，前进时支持异步校验，已完成步骤可以返回修改。
 
-[打开交互预览](https://velaui.dotnetgeek.club/components?name=VStepper) · [组件对照表](../shadcn-coverage.md)
+[打开交互预览](https://velaui.dotnetgeek.club/components?name=VStepper) · [Vela 组件索引](../component-index.md)
 
 [接入 Vela](../../README.md) 后，在 `_Imports.razor` 中引入以下命名空间。布局类见 [examples.css](../../samples/Vela.Docs/wwwroot/examples.css)。
 

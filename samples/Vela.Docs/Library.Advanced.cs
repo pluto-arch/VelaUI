@@ -57,7 +57,7 @@ public static partial class Library
                     new("EmptyText", "string?", "跟随语言（没有匹配项）", "没有结果时的说明。"), disabled
                 ],
                 new("搜索并选择", typeof(ComboBasic), "输入“广”并按回车，查看绑定的区域代码。北京是禁用项。"),
-                new("表单验证", typeof(ComboForm), "先尝试空提交，再输入 lin，从候选列表中选择负责人。")),
+                new("表单验证", typeof(ComboForm), "先提交空表单，再输入 Wells，选择 Sadie Wells 并分配任务。")),
             new("VTable", "表格", "数据与选择", "用强类型行模板呈现列表，保留原生表头和单元格语义。", Native,
                 "Header 中写 th，RowTemplate 中写 th 或 td，组件负责生成 tr。表格容器支持横向滚动。行键须唯一、稳定。排序和分页由调用方控制，空数据使用空集合。设置 VirtualHeight 后使用固定高度窗口，交互时按需渲染，静态 SSR 仅输出首批行。建议传数组或列表。",
                 [
