@@ -1,6 +1,10 @@
 # Vela for Blazor
 
-面向开发者与 Coding Agent 的 Blazor 基础组件。当前版本为本地预览版 `0.1.0-preview.13`。组件库基于 .NET 10 Razor Class Library，无需 Node、Tailwind、全局 Provider 或在线服务。
+面向开发者与 Coding Agent 的 Blazor 基础组件。当前预览版 `0.1.0-preview.1`。组件库基于 .NET 10 Razor Class Library，无需 Node、Tailwind、全局 Provider 或在线服务。
+
+```sh
+dotnet add MyApp package Vela.Blazor --version 0.1.0-preview.1
+```
 
 ## 文档站
 
@@ -22,7 +26,11 @@
 
 ### 从 NuGet 模板创建后台
 
-执行 `bash tests/nuget.sh` 打包并验证两个 NuGet 包。安装 `artifacts/nuget` 下的 `Vela.Blazor.Templates` 包后，任选一个命令创建扁平的后台项目。首次还原时还需提供同目录下的 Vela.Blazor 包。详见[本地安装、验证与发布配置](docs/nuget.md)。
+先安装模板包，再从下表任选一个命令创建后台项目。生成的项目引用同版组件库。源码打包和离线试用见[本地安装、验证与发布配置](docs/nuget.md)。
+
+```sh
+dotnet new install Vela.Blazor.Templates@0.1.0-preview.1
+```
 
 | 运行模式 | 创建命令 | 生成结构 |
 | --- | --- | --- |
@@ -42,16 +50,10 @@ dotnet build Vela.slnx
 dotnet run --project samples/Vela.Docs
 ```
 
-在同一工作区使用项目引用，或打包后从本地目录安装。以下两种方式任选其一，将 MyApp 替换成实际项目路径。
+使用 NuGet.org 时执行本文开头的安装命令。开发组件库时也可以从仓库根目录添加项目引用，将 MyApp 替换成实际项目路径。
 
 ```sh
 dotnet add MyApp reference src/Vela.Blazor
-```
-
-```sh
-dotnet pack src/Vela.Blazor -c Release -o artifacts/packages
-dotnet add MyApp package Vela.Blazor --version 0.1.0-preview.13 --no-restore
-dotnet restore MyApp --source ./artifacts/packages --source https://api.nuget.org/v3/index.json
 ```
 
 在 `_Imports.razor` 加入 `@using Vela.Blazor`。宿主在 head 引入 `<link rel="stylesheet" href="_content/Vela.Blazor/vela.css" />`。Blazor Web App 使用 `MapStaticAssets()` 时也可从 `@Assets["_content/Vela.Blazor/vela.css"]` 获取指纹路径。交互由宿主选择，库内不设置渲染模式。

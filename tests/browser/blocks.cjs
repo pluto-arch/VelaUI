@@ -16,6 +16,7 @@ module.exports = async function blocks({page,visit,audit,shot}) {
   const instructions = page.locator('.admin-templates');
   await instructions.locator('summary').click();
   const commands = await instructions.locator('code').innerText();
+  assert.ok(commands.includes('dotnet new install Vela.Blazor.Templates@'));
   assert.match(commands, /vela-admin -n BackOffice/);
   assert.match(commands, /--interactivity Auto/);
   assert.match(commands, /--interactivity WebAssembly/);

@@ -3,7 +3,7 @@
 .NET 10 Blazor 后台模板。Web App 支持 Server、Auto 和 WebAssembly。独立 WebAssembly 可以直接部署到静态站点。
 
 ```sh
-dotnet new install Vela.Blazor.Templates
+dotnet new install Vela.Blazor.Templates@0.1.0-preview.1
 dotnet new vela-admin -n BackOffice
 dotnet new vela-admin -n Portal --interactivity Auto
 dotnet new vela-admin -n Hosted --interactivity WebAssembly

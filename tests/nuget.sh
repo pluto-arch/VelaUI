@@ -9,12 +9,14 @@ export DOTNET_NOLOGO=1
 version=$(dotnet msbuild src/Vela.Blazor/Vela.Blazor.csproj -getProperty:Version)
 feed="$work/feed"
 mkdir -p "$feed"
-dotnet pack src/Vela.Blazor -c Release -warnaserror -o "$feed"
+dotnet pack src/Vela.Blazor -c Release -warnaserror -p:ContinuousIntegrationBuild=true -o "$feed"
 dotnet pack templates/Vela.Templates.csproj -c Release -warnaserror -o "$feed"
 ui="Vela.Blazor.$version.nupkg"
 templates="Vela.Blazor.Templates.$version.nupkg"
 test -s "$feed/$ui"
 test -s "$feed/$templates"
+unzip -p "$feed/$ui" README.md | cmp - src/Vela.Blazor/README.md
+unzip -p "$feed/$templates" README.md | cmp - templates/README.md
 VELA_PACKAGE="$feed/$ui" bash tests/package.sh
 
 # Never install test templates into the developer's account or use a stale global Vela package.

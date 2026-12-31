@@ -148,8 +148,13 @@ module.exports = async function site({page, visit, audit}) {
   await visit('/start');
   await capture('start');
   await audit('Getting started');
-  await click('本地 NuGet');
-  await page.locator('#install pre').filter({hasText:'--no-restore'}).waitFor();
+  const install = page.locator('#install pre');
+  const nuget = 'dotnet add MyApp package Vela.Blazor --version ' + build.libraryVersion;
+  assert.equal(await install.innerText(), nuget);
+  await click('项目引用');
+  await install.filter({hasText:'reference src/Vela.Blazor'}).waitFor();
+  await click('NuGet.org');
+  await install.filter({hasText:nuget}).waitFor();
   await click('已点击 0 次');
   await button('已点击 1 次').waitFor();
   await click('静态 SSR');
@@ -167,7 +172,7 @@ module.exports = async function site({page, visit, audit}) {
   await region.getByRole('button',{name:'选择月份，2028 年 2 月'}).waitFor();
   await mockCopy();
   await page.locator('#install .snippet').getByRole('button',{name:'复制',exact:true}).click();
-  await page.waitForFunction(()=>window.copied?.startsWith('dotnet pack'));
+  await page.waitForFunction(expected=>window.copied === expected, nuget);
   assert.equal(await page.evaluate(()=>window.copied),await page.locator('#install pre').textContent());
   await page.keyboard.press('Control+k');
   const term = page.getByLabel('组件名称');

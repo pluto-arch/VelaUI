@@ -9,7 +9,7 @@
 | `Vela.Blazor` | UI 组件库、静态资源、Coding Agent Skill 和示例 |
 | `Vela.Blazor.Templates` | `dotnet new` 模板。生成的项目通过 `VelaPackages.props` 引用同版组件库 |
 
-版本来自 [Directory.Build.props](../Directory.Build.props)。发布新版本时同步更新 [README](../README.md) 中的预览版号和安装命令。NuGet.org 的包版本不能覆盖。
+版本来自 [Directory.Build.props](../Directory.Build.props)。发布新版本时同步更新[仓库首页](../README.md)、[组件包说明](../src/Vela.Blazor/README.md)和[模板包说明](../templates/README.md)中的版本号和安装命令。NuGet.org 的包版本不能覆盖。
 
 ## 本地打包和试用
 

@@ -5,10 +5,10 @@
     <article>
         <section id="install">
             <h2>@L("01　引用组件库", "01 · Reference the library")</h2>
-            <p>@L("当前版本为本地预览版。以下命令从 Vela 仓库根目录执行，将 MyApp 替换成你的项目路径。", "This is a local preview. Run these commands from the Vela repository root. Replace MyApp with your project path.")</p>
+            <p>@L("将 MyApp 替换成实际项目路径。使用项目引用时，请从 Vela 仓库根目录执行。", "Replace MyApp with your project path. Run the project reference command from the Vela repository root.")</p>
             <div class="segmented">
                 <button aria-pressed="@Pressed(!package)" @onclick="() => package = false">@L("项目引用", "Project reference")</button>
-                <button aria-pressed="@Pressed(package)" @onclick="() => package = true">@L("本地 NuGet", "Local NuGet")</button>
+                <button aria-pressed="@Pressed(package)" @onclick="() => package = true">NuGet.org</button>
             </div>
             <Code Language="Shell" Text="@(package ? Package : Reference)" />
         </section>
@@ -65,7 +65,7 @@
         </section>
         <section id="skills">
             <h2>@L("05　让 Coding Agent 了解组件 API", "05 · Component APIs for coding agents")</h2>
-            <p>@L("本地 NuGet 包附带 skills/vela-blazor/SKILL.md 及示例索引。还原后查看包缓存中的对应版本，核对内容后再同步到客户端支持的技能目录。项目引用不会安装技能。", "The local NuGet package includes skills/vela-blazor/SKILL.md and an example index. Inspect the restored package before copying files to your agent’s skills folder. Project references do not install skills.")</p>
+            <p>@L("NuGet 包附带 skills/vela-blazor/SKILL.md 及示例索引。还原后查看包缓存中的对应版本，核对内容后再同步到客户端支持的技能目录。项目引用不会安装技能。", "The NuGet package includes skills/vela-blazor/SKILL.md and an example index. Inspect the restored package before copying files to your agent’s skills folder. Project references do not install skills.")</p>
             <Code Language="Shell" Text="dotnet nuget locals global-packages --list" />
         </section>
         <nav class="neighbors"><a href="design">@L("定制主题", "Customize theme") <Icon Name="arrow"/></a><a href="components">@L("浏览组件", "Browse components") <Icon Name="arrow"/></a></nav>
@@ -80,16 +80,12 @@
     </aside>
 </div>
 @code {
-    private bool package, interactive = true;
+    private bool package = true, interactive = true;
     private int count;
     private static string Pressed(bool value) => value ? "true" : "false";
     internal const string Reference = "dotnet add MyApp reference src/Vela.Blazor";
     internal const string Stylesheet = """<link rel="stylesheet" href="_content/Vela.Blazor/vela.css" />""";
-    internal static readonly string Package = $"""
-        dotnet pack src/Vela.Blazor -c Release -o artifacts/packages
-        dotnet add MyApp package Vela.Blazor --version {Library.Version} --no-restore
-        dotnet restore MyApp --source ./artifacts/packages --source https://api.nuget.org/v3/index.json
-        """;
+    internal static readonly string Package = $"dotnet add MyApp package Vela.Blazor --version {Library.Version}";
     private static string Counter => $$"""
         <VButton OnClick="() => count++">{{L("已点击 @count 次", "Clicks: @count")}}</VButton>
 

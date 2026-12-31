@@ -5,11 +5,14 @@ cd "$(dirname "$0")/.."
 dotnet build Vela.slnx -c Release -warnaserror
 dotnet test tests/Vela.Tests -c Release --no-build
 version=$(dotnet msbuild src/Vela.Blazor/Vela.Blazor.csproj -getProperty:Version)
-if ! grep -Fq -- "Vela.Blazor --version $version --no-restore" README.md ||
-   ! grep -Fq -- "本地预览版 \`$version\`" README.md; then
-    echo "README.md should reference Vela.Blazor $version" >&2
-    exit 1
-fi
+for guide in README.md src/Vela.Blazor/README.md; do
+    grep -Fxq "dotnet add MyApp package Vela.Blazor --version $version" "$guide" ||
+        { echo "Update Vela.Blazor to $version in $guide" >&2; exit 1; }
+done
+for guide in README.md templates/README.md; do
+    grep -Fxq "dotnet new install Vela.Blazor.Templates@$version" "$guide" ||
+        { echo "Update Vela.Blazor.Templates to $version in $guide" >&2; exit 1; }
+done
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT

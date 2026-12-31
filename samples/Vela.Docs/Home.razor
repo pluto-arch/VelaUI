@@ -126,15 +126,15 @@
 </footer>
 
 <VDialog Title="@L("快速开始", "Get started")" @bind-Open="guide" Class="wide">
-    <p>@L("当前为本地预览版。在 Vela 仓库根目录，为应用添加项目引用。", "This is a local preview. Add a project reference from the Vela repository root.")</p>
-    <Code Text="@Start.Reference" Language="Shell"/>
+    <p>@L("从 NuGet.org 安装 Vela 预览版。", "Install the Vela preview from NuGet.org.")</p>
+    <Code Text="@Start.Package" Language="Shell"/>
     <p>@L("在应用的 _Imports.razor 中引入命名空间。", "Import the namespace in your app’s _Imports.razor.")</p>
     <Code Text="@("@using Vela.Blazor")"/>
     <p>@L("在页面 head 中加载样式，随后即可使用组件。", "Load the stylesheet in the page head.")</p>
     <Code Text="@Start.Stylesheet" Language="HTML"/>
     <Code Text="@L("<VButton>保存更改</VButton>", "<VButton>Save changes</VButton>")"/>
     <p>@L("需要点击回调或弹窗时，由宿主开启交互式渲染。MyApp 替换为你的项目路径。", "Enable interactivity for callbacks and dialogs. Replace MyApp with your project path.")</p>
-    <a class="text-link" href="start">@L("完整接入指南与本地 NuGet 安装", "Full setup guide and local NuGet installation") <Icon Name="arrow"/></a>
+    <a class="text-link" href="start">@L("完整接入指南", "Full setup guide") <Icon Name="arrow"/></a>
 </VDialog>
 <SearchDialog @ref="search" />
 <VDialog Title="@L("调整圆角", "Corner radius")" @bind-Open="customize">
