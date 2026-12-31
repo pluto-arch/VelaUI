@@ -10,7 +10,7 @@
 | 自定义表头与行 | [VTable](components/VTable.md) 配合 VirtualHeight | 宿主控制筛选和排序。传数组或列表，避免每次渲染枚举远程查询 |
 | 后端只读取可见区数据 | [VVirtualList](components/VVirtualList.md) 的 ItemsProvider | 使用起始索引、数量和取消令牌请求窗口 |
 
-虚拟行的高度按内容最高的状态设置。多行说明、展开详情或可变高度编辑器建议使用分页，或在独立弹窗中编辑。可试用[万行明细](http://127.0.0.1:5168/components?name=VDataGrid#GridWindow)和[编辑项目](http://127.0.0.1:5168/components?name=VDataGrid#GridEdit)。
+虚拟行的高度按内容最高的状态设置。多行说明、展开详情或可变高度编辑器建议使用分页，或在独立弹窗中编辑。可试用[万行明细](https://velaui.dotnetgeek.club/components?name=VDataGrid#GridWindow)和[编辑项目](https://velaui.dotnetgeek.club/components?name=VDataGrid#GridEdit)。
 
 ## 复现方法
 

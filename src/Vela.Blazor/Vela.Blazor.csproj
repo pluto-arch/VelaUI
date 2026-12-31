@@ -11,6 +11,7 @@
     <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="$(VelaAspNetVersion)" />
     <PackageReference Include="Markdig" Version="1.8.0" />
     <None Update="README.md" Pack="true" PackagePath="/" />
+    <None Include="../../LICENSE" Pack="true" PackagePath="/" />
     <None Update="skills/**/*" Pack="true" PackagePath="%(Identity)" />
     <SkillExample Include="../../samples/Vela.Docs/Blocks/*.razor;../../samples/Vela.Docs/wwwroot/examples.css;../../samples/Vela.Docs/wwwroot/blocks.css" />
   </ItemGroup>

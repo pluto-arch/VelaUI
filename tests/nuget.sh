@@ -15,6 +15,13 @@ ui="Vela.Blazor.$version.nupkg"
 templates="Vela.Blazor.Templates.$version.nupkg"
 test -s "$feed/$ui"
 test -s "$feed/$templates"
+for package in "$ui" "$templates"; do
+    unzip -p "$feed/$package" LICENSE | cmp - LICENSE
+    unzip -p "$feed/$package" '*.nuspec' > "$work/package.nuspec"
+    grep -Fq '<license type="expression">MIT</license>' "$work/package.nuspec"
+    grep -Fq '<projectUrl>https://velaui.dotnetgeek.club/</projectUrl>' "$work/package.nuspec"
+    grep -Fq 'url="https://github.com/pluto-arch/VelaUI"' "$work/package.nuspec"
+done
 unzip -p "$feed/$ui" README.md | cmp - src/Vela.Blazor/README.md
 unzip -p "$feed/$templates" README.md | cmp - templates/README.md
 VELA_PACKAGE="$feed/$ui" bash tests/package.sh
@@ -46,6 +53,7 @@ for mode in Server Auto WebAssembly Wasm; do
     esac
     project="$mode/$name.csproj"
     test -s "$project"
+    cmp "$repo/LICENSE" "$mode/VELA-LICENSE.txt"
     test ! -d "$mode/src"
     if [[ "$mode" == Auto || "$mode" == WebAssembly ]]; then
         test -s "$mode/Client/$name.Client.csproj"

@@ -1,16 +1,18 @@
 # Vela.Admin
 
+[组件文档](https://velaui.dotnetgeek.club/components) · [导航接入](https://github.com/pluto-arch/VelaUI/blob/main/docs/navigation.md) · [模板包](https://www.nuget.org/packages/Vela.Blazor.Templates) · [问题反馈](https://github.com/pluto-arch/VelaUI/issues)
+
 一个可单独运行的 .NET 10 Blazor Web App，使用 Interactive Server、Vela.Blazor 和中文界面。模板包含登录、工作台、成员与角色管理、系统设置、无权限和未找到页面。
 
 ## 启动
 
-安装 .NET 10 SDK，解压后在包含 Directory.Build.props 的根目录执行以下命令。首次还原需要连接 NuGet 或使用已有的依赖缓存。Vela.Blazor 随源码提供，无需单独安装。
+安装 .NET 10 SDK，在仓库或源码 ZIP 解压后包含 Directory.Build.props 的根目录执行以下命令。首次还原需要连接 NuGet 或使用已有的依赖缓存。Vela.Blazor 随源码提供，无需单独安装。
 
 ```sh
 dotnet run --project samples/Vela.Admin
 ```
 
-打开 [http://localhost:5179](http://localhost:5179)。用 Visual Studio 时可直接打开解压目录中的解决方案，将 Web 项目设为启动项目。
+在本机打开 `http://localhost:5179`。用 Visual Studio 时可直接打开解压目录中的解决方案，将 Web 项目设为启动项目。
 
 ## 用自己的项目名创建应用
 
@@ -45,3 +47,7 @@ dotnet run --project ../Northwind/samples/Northwind.Admin
 - 每次登录分配独立的内存数据。刷新保留当前会话，退出、进程重启或缓存失效后恢复示例数据。登录有效期为两小时。请勿录入真实信息。
 - 角色页展示预设角色和分配人数，点击角色可筛选成员。修改演示成员的角色不会创建或修改实际登录账户。
 - **上线前必须移除公开的演示登录端点**，改接自己的身份提供方，并在服务端校验业务权限。将内存数据换成持久化存储，按部署环境配置 HTTPS、密钥持久化与会话失效处理。
+
+## 许可
+
+Vela 提供的模板和示例采用 [MIT 许可证](https://github.com/pluto-arch/VelaUI/blob/main/LICENSE)。分发时请保留根目录 `LICENSE` 中的版权和许可声明。演示数据仅用于开发测试。

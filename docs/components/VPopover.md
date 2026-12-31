@@ -3,7 +3,7 @@
 
 在触发按钮旁显示项目详情或少量设置，保留页面上下文。
 
-[本地交互预览](http://127.0.0.1:5168/components?name=VPopover) · [组件对照表](../shadcn-coverage.md)
+[打开交互预览](https://velaui.dotnetgeek.club/components?name=VPopover) · [组件对照表](../shadcn-coverage.md)
 
 [接入 Vela](../../README.md) 后，在 `_Imports.razor` 中引入以下命名空间。布局类见 [examples.css](../../samples/Vela.Docs/wwwroot/examples.css)。
 
@@ -23,7 +23,7 @@
     <VPopover Label="项目详情">
         <div class="stack">
             <div class="between"><strong>设计系统</strong><VBadge Tone="VTone.Success">正常</VBadge></div>
-            <span>包含 Blazor 组件与使用示例。当前使用本地预览版。</span>
+            <span>包含 Blazor 组件与使用示例。当前使用预览版。</span>
         </div>
     </VPopover>
 </div>

@@ -3,7 +3,7 @@
 
 比较相邻周期的运行指标，查看趋势、触发来源和最近动态。
 
-[打开交互预览](http://127.0.0.1:5168/blocks?name=Dashboard) · [接入 Vela](../../README.md)
+[打开交互预览](https://velaui.dotnetgeek.club/blocks?name=Dashboard) · [接入 Vela](../../README.md)
 
 ## 操作示例
 

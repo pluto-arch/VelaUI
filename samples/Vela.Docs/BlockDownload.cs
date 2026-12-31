@@ -45,12 +45,16 @@ internal static class BlockDownload
                 Add($"VelaBlocks/{file.File}", file.Source);
             Add("VelaBlocks/_Imports.razor", GuidePage.Imports + Environment.NewLine);
             Add("wwwroot/blocks.css", Library.BlockStyles);
+            using var license = new StreamReader(typeof(BlockDownload).Assembly.GetManifestResourceStream("AdminBundle/LICENSE")!);
+            Add("VELA-LICENSE.txt", license.ReadToEnd());
             Add("README.md", DocsLanguage.IsEnglish ? $"""
                 # Vela · {template.Title}
 
                 {template.Intro}
 
                 ## Use in a Blazor app
+
+                [Documentation](https://velaui.dotnetgeek.club/blocks) · [Source](https://github.com/pluto-arch/VelaUI) · [MIT license](VELA-LICENSE.txt)
 
                 1. Reference Vela.Blazor {Library.Version} and enable static assets and interactive rendering.
                 2. Copy VelaBlocks to your components folder and wwwroot/blocks.css to your app's wwwroot.
@@ -70,6 +74,8 @@ internal static class BlockDownload
                 {template.Intro}
 
                 ## 在现有 Blazor 应用中使用
+
+                [官方文档](https://velaui.dotnetgeek.club/blocks) · [源码](https://github.com/pluto-arch/VelaUI) · [MIT 许可](VELA-LICENSE.txt)
 
                 1. 引用 Vela.Blazor {Library.Version}，启用静态资源和交互式渲染。
                 2. 将 VelaBlocks 放入项目的组件目录，将 wwwroot/blocks.css 放入应用的 wwwroot。

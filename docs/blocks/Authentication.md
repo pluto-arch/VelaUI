@@ -3,7 +3,7 @@
 
 演示密码登录、验证码登录、注册和找回密码。
 
-[打开交互预览](http://127.0.0.1:5168/blocks?name=Authentication) · [接入 Vela](../../README.md)
+[打开交互预览](https://velaui.dotnetgeek.club/blocks?name=Authentication) · [接入 Vela](../../README.md)
 
 ## 操作示例
 

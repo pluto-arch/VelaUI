@@ -3,7 +3,7 @@
 
 在同一个工作区内体验仪表盘、项目管理、设置与登录。
 
-[打开交互预览](http://127.0.0.1:5168/blocks?name=AppShell) · [接入 Vela](../../README.md)
+[打开交互预览](https://velaui.dotnetgeek.club/blocks?name=AppShell) · [接入 Vela](../../README.md)
 
 ## 操作示例
 

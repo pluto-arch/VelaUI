@@ -8,7 +8,7 @@
 
 ## 在局部切换组件语言
 
-在[快速开始](http://127.0.0.1:5168/start#locale)的日历示例中选一个日期，再用日历上方的按钮切换语言。月份、星期标题、周首日与日历的可访问名称会一起改变。选中的日期和当前月份会保留。完整代码见 [CalendarLocale.razor](../samples/Vela.Docs/Blocks/CalendarLocale.razor)。
+在[快速开始](https://velaui.dotnetgeek.club/start#locale)的日历示例中选一个日期，再用日历上方的按钮切换语言。月份、星期标题、周首日与日历的可访问名称会一起改变。选中的日期和当前月份会保留。完整代码见 [CalendarLocale.razor](../samples/Vela.Docs/Blocks/CalendarLocale.razor)。
 
 ## 从早期预览版升级
 

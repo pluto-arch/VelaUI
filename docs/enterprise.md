@@ -1,6 +1,6 @@
 # Vela 企业应用接入指南
 
-从[组件库接入](../README.md#运行与接入)开始。下列示例使用交互式渲染和内存数据，刷新后重置。下载页面模板后，把 Razor 文件放入应用，并在 vela.css 后加载 blocks.css。可在[本地文档站](http://127.0.0.1:5168/blocks)切换窄屏和深色模式。
+从[快速开始](../README.md#快速开始)接入组件库。下列示例使用交互式渲染和内存数据，刷新后重置。下载页面模板后，把 Razor 文件放入应用，并在 vela.css 后加载 blocks.css。可在[在线文档站](https://velaui.dotnetgeek.club/blocks)切换窄屏和深色模式。
 
 ## 成员与权限
 
@@ -34,7 +34,7 @@
 4. 打开 MultiSort 后按点击顺序追加排序条件，同列依次升序、降序、取消。ColumnPicker 隐藏列时会移除其排序条件。隐藏列仍可参与本地搜索。避免向浏览器发送操作者无权读取的字段。
 5. Exportable 使用可见列的 Value 生成 CSV，不包含单元格模板标记。VGridCsv.Write 处理引号、逗号和换行，数值使用固定文化格式。大批量导出应在服务端按同一筛选、排序和列权限生成。
 
-可在[十万行流水](http://127.0.0.1:5168/components?name=VDataGrid#GridStream)中滚动到底，搜索 66881，点击“模拟窗口失败”再重新加载。示例按请求计算行号，未连接数据库。
+可在[十万行流水](https://velaui.dotnetgeek.club/components?name=VDataGrid#GridStream)中滚动到底，搜索 66881，点击“模拟窗口失败”再重新加载。示例按请求计算行号，未连接数据库。
 
 ## 任务流转与文件操作
 

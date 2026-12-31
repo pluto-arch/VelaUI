@@ -18,6 +18,7 @@
   <!-- Both template roots consume the same audited Razor pages as the running sample. -->
   <ItemGroup>
     <None Include="README.md" Pack="true" PackagePath="/" />
+    <None Include="../LICENSE" Pack="true" PackagePath="/" />
     <Content Include="web/**/*.cs;web/**/*.csproj;web/**/*.md;web/.template.config/template.json;
                       wasm/**/*.cs;wasm/**/*.csproj;wasm/**/*.md;wasm/**/*.razor;wasm/wwwroot/index.html;wasm/.template.config/template.json"
              Exclude="**/bin/**;**/obj/**" PackagePath="content/%(Identity)" />
@@ -34,10 +35,12 @@
   </ItemGroup>
 
   <Target Name="EmbedVersions" BeforeTargets="_GetPackageFiles">
+    <Copy SourceFiles="../LICENSE" DestinationFiles="$(IntermediateOutputPath)VELA-LICENSE.txt" />
     <WriteLinesToFile File="$(IntermediateOutputPath)VelaPackages.props" Overwrite="true"
       Lines="&lt;Project&gt;&lt;PropertyGroup&gt;&lt;VelaVersion&gt;$(PackageVersion)&lt;/VelaVersion&gt;&lt;VelaAspNetVersion&gt;$(VelaAspNetVersion)&lt;/VelaAspNetVersion&gt;&lt;/PropertyGroup&gt;&lt;/Project&gt;" />
     <ItemGroup>
       <Content Include="$(IntermediateOutputPath)VelaPackages.props" PackagePath="content/web/host/;content/wasm/" />
+      <Content Include="$(IntermediateOutputPath)VELA-LICENSE.txt" PackagePath="content/web/host/;content/wasm/" />
     </ItemGroup>
   </Target>
 </Project>

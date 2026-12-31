@@ -1,5 +1,6 @@
 **
 !Directory.Build.props
+!LICENSE
 !README.md
 !src/Vela.Blazor/**
 !samples/Vela.Docs/**

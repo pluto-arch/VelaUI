@@ -22,7 +22,7 @@
     <EmbeddedResource Include="../../src/Vela.Blazor/Components/*.razor;../../src/Vela.Blazor/Components/*.cs" LogicalName="AdminBundle/src/Vela.Blazor/Components/%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../src/Vela.Blazor/VTheme.cs;../../src/Vela.Blazor/Vela.Blazor.csproj" LogicalName="AdminBundle/src/Vela.Blazor/%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../src/Vela.Blazor/wwwroot/*.css;../../src/Vela.Blazor/wwwroot/*.js" LogicalName="AdminBundle/src/Vela.Blazor/wwwroot/%(Filename)%(Extension)" />
-    <EmbeddedResource Include="../../Directory.Build.props;../Vela.Admin/README.md;../../templates/vela-admin/Vela.Admin.slnx" LogicalName="AdminBundle/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../LICENSE;../../Directory.Build.props;../Vela.Admin/README.md;../../templates/vela-admin/Vela.Admin.slnx" LogicalName="AdminBundle/%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../templates/vela-admin/.template.config/template.json" LogicalName="AdminBundle/.template.config/template.json" />
   </ItemGroup>
 </Project>

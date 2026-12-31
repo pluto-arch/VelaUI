@@ -1,6 +1,6 @@
 # Vela 设计系统
 
-[打开主题编辑器](http://127.0.0.1:5168/design) · [交互示例](http://127.0.0.1:5168/playground) · [首次接入](http://127.0.0.1:5168/start)
+[打开主题编辑器](https://velaui.dotnetgeek.club/design) · [交互示例](https://velaui.dotnetgeek.club/playground) · [首次接入](https://velaui.dotnetgeek.club/start)
 
 ## 制作主题
 
@@ -17,7 +17,7 @@
 
 ## 在 Razor 中使用预设
 
-预设随 Vela.Blazor 一同提供，无需注册服务。将 Style 放到带 data-vela-theme 的容器上，或将 Css 保存为样式表。可运行的[局部主题示例](http://127.0.0.1:5168/components?name=VCard#ThemeScope)在同一页面使用两套主题。
+预设随 Vela.Blazor 一同提供，无需注册服务。将 Style 放到带 data-vela-theme 的容器上，或将 Css 保存为样式表。可运行的[局部主题示例](https://velaui.dotnetgeek.club/components?name=VCard#ThemeScope)在同一页面使用两套主题。
 
 | 预设 | C# | 字体 | 高度 / 基础间距 | 动效 |
 | --- | --- | --- | --- | --- |
@@ -105,11 +105,11 @@ VTheme 通过 with 生成新配置。Style 和 Css 输出前会调用 Normalize�
 
 在“动效预览”分别打开弹窗、侧栏和浮层。Speed 可设为 0 到 300 毫秒，控制界面过渡和入场持续时间。设为 0 仍会保留加载指示。系统开启减少动态效果时，组件停用过渡、滑入和持续旋转，按钮加载指示改用静态虚线。弹窗关闭沿用原生焦点恢复，无需等待过渡结束。
 
-[图表示例](http://127.0.0.1:5168/components?name=VChart)支持鼠标悬停、键盘聚焦和触屏点选。趋势图的“查看数据”可展开完整数值，在静态 SSR 下也能使用。选择浅色和深色时都要检查两个系列能否分辨。双折线使用实线和虚线区分，组合图用柱和线区分。窄屏会抽取关键刻度，原始数据点全部保留。
+[图表示例](https://velaui.dotnetgeek.club/components?name=VChart)支持鼠标悬停、键盘聚焦和触屏点选。趋势图的“查看数据”可展开完整数值，在静态 SSR 下也能使用。选择浅色和深色时都要检查两个系列能否分辨。双折线使用实线和虚线区分，组合图用柱和线区分。窄屏会抽取关键刻度，原始数据点全部保留。
 
 ## 按组件覆盖
 
-在应用的局部容器上声明变量，可只改变一个工具栏中的按钮和输入框。没有设置覆盖值的组件继续跟随通用圆角。查看[可运行的按钮示例](http://127.0.0.1:5168/components?name=VButton#ButtonTheme)。
+在应用的局部容器上声明变量，可只改变一个工具栏中的按钮和输入框。没有设置覆盖值的组件继续跟随通用圆角。查看[可运行的按钮示例](https://velaui.dotnetgeek.club/components?name=VButton#ButtonTheme)。
 
 ```css
 .project-tools {

@@ -3,7 +3,7 @@
 
 管理多个会话，选择模型并生成 Markdown 草稿。在成果区检查源码后确认导出。
 
-[打开交互预览](http://127.0.0.1:5168/blocks?name=AIWorkspace) · [接入 Vela](../../README.md)
+[打开交互预览](https://velaui.dotnetgeek.club/blocks?name=AIWorkspace) · [接入 Vela](../../README.md)
 
 ## 操作示例
 

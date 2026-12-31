@@ -17,7 +17,7 @@ internal static class GuideExport
             md.AppendLine("<!-- Generated from Library.Blocks.cs and Blocks. -->");
             md.AppendLine($"# {block.Title} · {block.Key}").AppendLine();
             md.AppendLine(block.Intro).AppendLine();
-            md.AppendLine($"[打开交互预览](http://127.0.0.1:5168/{block.Url}) · [接入 Vela](../../README.md)").AppendLine();
+            md.AppendLine($"[打开交互预览](https://velaui.dotnetgeek.club/{block.Url}) · [接入 Vela](../../README.md)").AppendLine();
             md.AppendLine("## 操作示例").AppendLine().AppendLine(block.Usage).AppendLine();
             md.AppendLine("## 接入步骤").AppendLine();
             md.AppendLine("1. 引用 Vela.Blazor 并加载 vela.css。复制 [blocks.css](../../samples/Vela.Docs/wwwroot/blocks.css)，在组件库样式之后引入。");
@@ -48,7 +48,10 @@ internal static class GuideExport
             md.AppendLine("<!-- Generated from Vela.Docs/Library*.cs and Blocks. -->");
             md.AppendLine($"# {guide.Name} · {guide.Title}").AppendLine();
             md.AppendLine(guide.Intro).AppendLine();
-            md.AppendLine($"[本地交互预览](http://127.0.0.1:5168/{guide.Url}) · [组件对照表](../shadcn-coverage.md)").AppendLine();
+            var previewLink = guide.Name == "VNavigationProgress"
+                ? "[后台路由示例](../../samples/Vela.Admin/Components/Routes.razor)"
+                : $"[打开交互预览](https://velaui.dotnetgeek.club/{guide.Url})";
+            md.AppendLine($"{previewLink} · [组件对照表](../shadcn-coverage.md)").AppendLine();
             md.AppendLine("[接入 Vela](../../README.md) 后，在 `_Imports.razor` 中引入以下命名空间。布局类见 [examples.css](../../samples/Vela.Docs/wwwroot/examples.css)。").AppendLine();
             md.AppendLine("```razor").AppendLine(GuidePage.Imports).AppendLine("```");
             if (guide.Name == "VNavigationProgress")

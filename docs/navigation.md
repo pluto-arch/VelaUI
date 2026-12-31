@@ -1,6 +1,6 @@
 # 在 Blazor 应用中接入 Vela 导航
 
-运行文档站，进入[路由工作区](http://127.0.0.1:5168/workspace/projects)。选择 Atlas，再点面包屑中的“全部项目”。折叠侧栏，悬停文件夹切换到“团队成员”，用浏览器后退验证状态。
+进入[路由工作区](https://velaui.dotnetgeek.club/workspace/projects)。选择 Atlas，再点面包屑中的“全部项目”。折叠侧栏，悬停文件夹切换到“团队成员”，用浏览器后退验证状态。
 
 ## 路由入口
 

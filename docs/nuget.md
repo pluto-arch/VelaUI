@@ -1,6 +1,6 @@
 # Vela NuGet 打包与发布
 
-[工作流](../.github/workflows/nuget.yml) 只接受手动触发。首次运行把 `publish_version` 留空，即可验证并下载两个包，无需 NuGet 凭据。推送分支或标签都不会运行这个工作流。文档站的镜像工作流仍监听 `v*` 标签。
+[工作流](../.github/workflows/nuget.yml) 只接受手动触发。试打包时把 `publish_version` 留空，即可验证并下载两个包，无需 NuGet 凭据。推送分支或标签都不会运行这个工作流。文档站的镜像工作流仍监听 `v*` 标签。
 
 ## 两个同版包
 
@@ -10,6 +10,8 @@
 | `Vela.Blazor.Templates` | `dotnet new` 模板。生成的项目通过 `VelaPackages.props` 引用同版组件库 |
 
 版本来自 [Directory.Build.props](../Directory.Build.props)。发布新版本时同步更新[仓库首页](../README.md)、[组件包说明](../src/Vela.Blazor/README.md)和[模板包说明](../templates/README.md)中的版本号和安装命令。NuGet.org 的包版本不能覆盖。
+
+从 `0.1.0-preview.2` 开始，两包在 NuGet 元数据中声明 [MIT](../LICENSE)，随包提供许可全文、项目主页和 GitHub 源码地址。生成的后台项目包含 `VELA-LICENSE.txt`，分发时请保留。已发布的 `0.1.0-preview.1` 保留原有元数据。
 
 ## 本地打包和试用
 
@@ -36,7 +38,7 @@ dotnet restore artifacts/MyPortal/MyPortal.csproj --source "$feed" --source http
 dotnet run --no-restore --project artifacts/MyPortal/MyPortal.csproj
 ```
 
-手动安装后可用 `dotnet new uninstall Vela.Blazor.Templates` 卸载。首次公开发布前，单独安装模板不足以还原 UI 包，请保留两个文件。若本机缓存中已有同一版本的旧包，试用时将 `NUGET_PACKAGES` 指向新的临时目录。
+手动安装后可用 `dotnet new uninstall Vela.Blazor.Templates` 卸载。测试尚未发布的版本时，请保留两个文件。若本机缓存中已有同一版本的旧包，试用时将 `NUGET_PACKAGES` 指向新的临时目录。
 
 ## 模板选择
 
@@ -65,14 +67,24 @@ dotnet run --no-restore --project artifacts/MyPortal/MyPortal.csproj
 | Workflow file | `nuget.yml` |
 | Environment | 留空 |
 
-私有仓库的策略可能先获得 7 天临时有效期。若界面显示临时策略已过期，首次发布前重新激活。工作流只在发布作业申请 `id-token: write`，无需长期 `NUGET_API_KEY`、PAT、镜像仓库或服务器凭据。
+工作流只在发布作业申请 `id-token: write`，无需长期 `NUGET_API_KEY`、PAT、镜像仓库或服务器凭据。请限制仓库写权限并审核工作流修改，特别是具有 OIDC 权限的步骤。
 
-默认配置适用于 GitHub Free 私有仓库。请限制仓库写权限并审核工作流修改，特别是具有 OIDC 权限的步骤。如果账号支持[私有仓库部署环境](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)，建议在 Settings → Environments 新建 `nuget`，只允许 `main` 部署，并在方案允许时设置审核人。采用该配置时，在工作流的 `publish` 作业添加 `environment: nuget`，把 `NUGET_USER` 移到该环境，并在 NuGet 策略中同步填写 `nuget`。
+如果后续使用 [GitHub 部署环境](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)，建议创建仅允许 `main` 部署的 `nuget` 环境并设置审核人。在 `publish` 作业添加 `environment: nuget`，把 `NUGET_USER` 移到该环境，并在 NuGet 策略中同步填写 `nuget`。
 
 ## GitHub Actions 操作
 
-1. 工作流进入默认分支后，打开 Actions → Vela NuGet → Run workflow，选 `main`，留空 `publish_version`。下载 `vela-nuget-版本号` 构件并确认内容。
-2. 确认包名可用或所有者有发布权，核对 README、示例、Skill、模板源码和授权条款。**即使 GitHub 仓库私有，推送到 NuGet.org 的包仍会公开。**
+1. 打开 [Vela NuGet](https://github.com/pluto-arch/VelaUI/actions/workflows/nuget.yml) → Run workflow，选 `main`，留空 `publish_version`。下载 `vela-nuget-版本号` 构件并确认内容。
+2. 确认包名可用或所有者有发布权，核对 README、示例、Skill、模板源码和授权条款。推送到 NuGet.org 后，包内容公开可见。
 3. 准备正式发布时再次手动运行，在 `publish_version` 填入与项目完全相同的版本号，不带 v 前缀。非 main 分支或版本不符会失败。
 4. 工作流重新构建并运行验证，发布作业只下载同一次运行中验证过的构件，依次上传 UI 包和模板包。若首包已成功而次包失败，核对已发布内容后可重试同一版本。`--skip-duplicate` 会跳过已存在的版本，不会更新其内容。
 5. 等待 NuGet 索引可用后，再用 `dotnet new install Vela.Blazor.Templates@版本号` 在干净环境验证。预发布版本请写完整版本号。
+
+## 自愿赞助
+
+[GitHub Sponsors 按钮](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/displaying-a-sponsor-button-in-your-repository)与 NuGet 发布独立。维护者开通 GitHub Sponsors 并确认公开赞助页可以访问后，在默认分支创建 `.github/FUNDING.yml`，填入以下内容，再在仓库设置中开启 Sponsorships。
+
+```yaml
+github: [pluto-arch]
+```
+
+赞助不改变 MIT 许可，也不需要重新打包。若赞助账号有变，请在启用前核对收款主体。

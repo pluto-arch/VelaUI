@@ -3,7 +3,7 @@
 
 把多个问题组织为可回退的步骤，复用现有表单控件。
 
-[本地交互预览](http://127.0.0.1:5168/components?name=VQuestionnaire) · [组件对照表](../shadcn-coverage.md)
+[打开交互预览](https://velaui.dotnetgeek.club/components?name=VQuestionnaire) · [组件对照表](../shadcn-coverage.md)
 
 [接入 Vela](../../README.md) 后，在 `_Imports.razor` 中引入以下命名空间。布局类见 [examples.css](../../samples/Vela.Docs/wwwroot/examples.css)。
 

@@ -4,7 +4,7 @@
 
 ## GitHub 和腾讯云
 
-在腾讯云 TCR 创建独立的私有镜像仓库。在 [VelaUI Actions 设置](https://github.com/pluto-arch/VelaUI/settings/secrets/actions) 或 `production` 环境配置以下项目。
+在腾讯云 TCR 创建独立的私有镜像仓库。在 仓库的 Settings → Secrets and variables → Actions 或 `production` 环境配置以下项目。
 
 | 位置 | 名称 | 配置值 |
 | --- | --- | --- |

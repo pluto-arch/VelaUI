@@ -2,7 +2,7 @@
 
 沿用上一阶段查看的 [shadcn/ui Components](https://ui.shadcn.com/docs/components) 主目录为参照。本表保留 66 个参考项。Vela 现有 93 个公共组件，其中 [VTreeView](components/VTreeView.md) 和 [VVirtualList](components/VVirtualList.md) 提供额外的数据浏览能力。[VAppShell](components/VAppShell.md) 提供应用布局，另有 [九份可复制的页面模板](../README.md#页面模板-blocks)。表中按场景归类，API 和行为以各自的 Vela 文档为准。[AI 原生组件](../README.md#ai-原生组件)和 [AI Agent 应用组件](../README.md#ai-agent-应用组件)另列，单独的 AI Elements 目录不计入本表。
 
-本地启动后可在[预览站](http://127.0.0.1:5168/components)按 Ctrl + K 或 ⌘ + K 搜索。离线文档包含可编译的 Razor 示例、参数默认值和渲染要求。
+在[文档站](https://velaui.dotnetgeek.club/components)按 Ctrl + K 或 ⌘ + K 搜索。离线文档包含可编译的 Razor 示例、参数默认值和渲染要求。
 
 | 参考项 | Vela 文档 | 本版支持范围 |
 | --- | --- | --- |

@@ -1,6 +1,6 @@
 # 在 AI 工作区接入 Microsoft.Extensions.AI
 
-[运行工作区](http://127.0.0.1:5168/blocks?name=AIWorkspace) · [页面模板](blocks/AIWorkspace.md) · [可编译的适配器](../samples/Vela.Docs/WorkspaceChat.cs)
+[运行工作区](https://velaui.dotnetgeek.club/blocks?name=AIWorkspace) · [页面模板](blocks/AIWorkspace.md) · [可编译的适配器](../samples/Vela.Docs/WorkspaceChat.cs)
 
 ## 先运行本地演示
 

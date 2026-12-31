@@ -1,6 +1,13 @@
 <Project>
   <PropertyGroup>
-    <Version>0.1.0-preview.1</Version>
+    <Version>0.1.0-preview.2</Version>
     <VelaAspNetVersion>10.0.16</VelaAspNetVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Vela.Blazor' or '$(MSBuildProjectName)' == 'Vela.Templates'">
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <Copyright>Copyright (c) 2026 pluto-arch and Vela contributors</Copyright>
+    <PackageProjectUrl>https://velaui.dotnetgeek.club/</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/pluto-arch/VelaUI</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
   </PropertyGroup>
 </Project>

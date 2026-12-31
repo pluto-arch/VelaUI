@@ -3,7 +3,7 @@
 
 用可折叠时间线展示工具调用、文件变更和公开的执行结果。
 
-[本地交互预览](http://127.0.0.1:5168/components?name=VTrace) · [组件对照表](../shadcn-coverage.md)
+[打开交互预览](https://velaui.dotnetgeek.club/components?name=VTrace) · [组件对照表](../shadcn-coverage.md)
 
 [接入 Vela](../../README.md) 后，在 `_Imports.razor` 中引入以下命名空间。布局类见 [examples.css](../../samples/Vela.Docs/wwwroot/examples.css)。
 

@@ -3,7 +3,7 @@
 
 查看 Agent 队列、审批受限任务并追踪每次流转。
 
-[打开交互预览](http://127.0.0.1:5168/blocks?name=AgentConsole) · [接入 Vela](../../README.md)
+[打开交互预览](https://velaui.dotnetgeek.club/blocks?name=AgentConsole) · [接入 Vela](../../README.md)
 
 ## 操作示例
 
