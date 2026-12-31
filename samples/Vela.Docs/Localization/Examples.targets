@@ -1,5 +1,5 @@
 <Project>
-  <!-- Compile the same Razor that the English source viewer and downloads expose. -->
+  <!-- Compile the same Razor that the English source viewer exposes. -->
   <UsingTask TaskName="LocalizeExamples" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
     <ParameterGroup>
       <Inputs ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />

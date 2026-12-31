@@ -34,7 +34,7 @@ dotnet add MyApp package Vela.Blazor --version 0.1.0-preview.2
 
 按 Ctrl + K 或 ⌘ K 搜索组件、参数、示例和模板。每个示例都能在 Playground 中运行、重置和复制链接。片段编辑器支持 16 个组件的常量参数，不执行任意 C# 或 HTML。请勿在编辑器中粘贴敏感数据。
 
-文档站默认由服务器预渲染 HTML，随后由 Blazor WebAssembly 在浏览器中运行示例、搜索和站内导航。第一次访问要下载运行时，后续点击计数、开关和切换组件无需等待服务器响应。切换语言、刷新页面和下载模板仍需网络。可用 `Vela__UseServerInteractivity=true` 切回 Interactive Server，详见[性能检查](docs/deploy-docs.md#交互模式与性能检查)。这个设置只影响文档站，使用 Vela 的应用自行选择渲染模式。
+文档站默认由服务器预渲染 HTML，随后由 Blazor WebAssembly 在浏览器中运行示例、搜索和站内导航。第一次访问要下载运行时，后续点击计数、开关和切换组件无需等待服务器响应。切换语言和刷新页面仍需网络。可用 `Vela__UseServerInteractivity=true` 切回 Interactive Server，详见[性能检查](docs/deploy-docs.md#交互模式与性能检查)。这个设置只影响文档站，使用 Vela 的应用自行选择渲染模式。
 
 ## Vela Admin 后台项目模板
 
@@ -42,11 +42,11 @@ dotnet add MyApp package Vela.Blazor --version 0.1.0-preview.2
 
 在仓库根目录运行 `dotnet run --project samples/Vela.Admin`，在本机访问 `http://localhost:5179`。四个页面共用一份导航配置。成员详情、搜索和分页都支持地址栏与浏览器历史。管理员可编辑成员和系统设置，只读访客可查看成员与角色。示例使用公开的演示登录入口和隔离的内存数据，接入正式业务前请替换身份验证和数据层。
 
-在当前仓库运行 `dotnet run --project samples/Vela.Docs -- --export-admin Vela.Admin.zip` 导出。要显示预览入口，启动后台后为文档站设置环境变量 `Vela__AdminPreviewPort=5179`。在解压目录执行 `dotnet new install .` 可注册独立的源码模板 `vela-admin-source`。
+如需离线 Server 源码，在仓库根目录运行 `dotnet run --project samples/Vela.Docs -- --export-admin Vela.Admin.zip`。要显示预览入口，启动后台后为文档站设置环境变量 `Vela__AdminPreviewPort=5179`。在解压目录执行 `dotnet new install .` 可注册独立的源码模板 `vela-admin-source`。
 
 ### 从 NuGet 模板创建后台
 
-先安装模板包，再从下表任选一个命令创建后台项目。生成的项目引用同版组件库。源码打包和离线试用见[本地安装、验证与发布配置](docs/nuget.md)。
+参见[快速开始中的后台模板指南](https://velaui.dotnetgeek.club/start#templates)。先安装模板包，再从下表任选一个命令创建后台项目。生成的项目引用同版组件库。源码打包和离线试用见[本地安装、验证与发布配置](docs/nuget.md)。
 
 ```sh
 dotnet new install Vela.Blazor.Templates@0.1.0-preview.2
@@ -126,7 +126,7 @@ dotnet add MyApp reference src/Vela.Blazor
 
 ## 页面模板 Blocks
 
-[打开模板预览](https://velaui.dotnetgeek.club/blocks)。可以切换窄屏、全屏和明暗主题，点击“查看源码”复制文件或下载 ZIP。下载包含模板、导入声明、公共样式、接入说明和许可声明，适合合并到已有的 Blazor 项目。页面示例需要交互式渲染。
+[打开模板预览](https://velaui.dotnetgeek.club/blocks)。可以切换窄屏、全屏和明暗主题，点击“查看源码”复制 Razor 文件、导入声明和公共样式。将页面示例集成到应用中时，请保留 [MIT 许可声明](LICENSE)。页面示例需要交互式渲染。
 
 | 模板 | 入口文件 | 主要交互 |
 | --- | --- | --- |

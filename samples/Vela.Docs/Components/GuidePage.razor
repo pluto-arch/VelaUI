@@ -117,7 +117,7 @@
         </section>
         <section id="imports">
             <h2>@L("使用示例前", "Before using examples")</h2>
-            <p>@L("先按", "Follow") <button type="button" class="launch" @onclick="Start">@L("快速开始", "Get started")</button> @L("引入组件包与 vela.css。把以下命名空间加入 _Imports.razor。示例中的网格与间距类来自可选的布局样式。", "to install the package and vela.css. Add these namespaces to _Imports.razor. Optional layout styles provide grid and spacing utilities.")</p>
+            <p>@L("先按", "Follow") <a class="launch" href="start">@L("快速开始", "Get started")</a> @L("引入组件包与 vela.css。把以下命名空间加入 _Imports.razor。示例中的网格与间距类来自可选的布局样式。", "to install the package and vela.css. Add these namespaces to _Imports.razor. Optional layout styles provide grid and spacing utilities.")</p>
             <Code Text="@Imports"/>
             <details class="layout-source"><summary>@L("布局样式 · examples.css", "Layout styles · examples.css")</summary><Code Text="@Library.Layout" Language="CSS"/></details>
         </section>
@@ -156,7 +156,6 @@
     }
 
     [Parameter, EditorRequired] public Guide Current { get; set; } = default!;
-    [Parameter] public EventCallback Start { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
     private string? displayedGuide;
 

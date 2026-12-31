@@ -25,6 +25,10 @@ module.exports = async function localization({page, visit, url, audit}) {
   const other = await page.context().newPage();
   await other.goto(url + '/start');
   await other.locator('html[lang="en-US"] #find[data-ready=true]').waitFor();
+  await other.getByRole('heading', {name:/Create an admin app/}).waitFor();
+  await other.getByRole('button',{name:'Standalone WASM'}).click();
+  await other.locator('#templates pre').filter({hasText:'dotnet new vela-admin-wasm'}).waitFor();
+  assert.doesNotMatch(await other.locator('footer.docs-version').innerText(),/Vela\.Blazor|Commit|sha-/i);
   await other.close();
 
   // Read server HTML with the same cookie. This also checks hidden code samples and aria labels.

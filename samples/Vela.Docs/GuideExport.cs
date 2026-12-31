@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Reflection;
 using System.Text;
 using Microsoft.AspNetCore.Components;
@@ -8,6 +9,24 @@ namespace Vela.Docs;
 
 internal static class GuideExport
 {
+    public static byte[] AdminArchive()
+    {
+        const string prefix = "AdminBundle/";
+        var assembly = typeof(GuideExport).Assembly;
+        using var buffer = new MemoryStream();
+        using (var zip = new ZipArchive(buffer, ZipArchiveMode.Create, leaveOpen: true))
+        {
+            foreach (var name in assembly.GetManifestResourceNames().Order(StringComparer.Ordinal))
+            {
+                if (!name.StartsWith(prefix, StringComparison.Ordinal)) continue;
+                using var source = assembly.GetManifestResourceStream(name)!;
+                using var target = zip.CreateEntry(name[prefix.Length..].Replace('\\', '/')).Open();
+                source.CopyTo(target);
+            }
+        }
+        return buffer.ToArray();
+    }
+
     public static void WriteBlocks(string destination)
     {
         Directory.CreateDirectory(destination);

@@ -10,6 +10,13 @@ window.velaDemo = {
     return getComputedStyle(document.documentElement).colorScheme === 'dark' ||
       (document.documentElement.dataset.velaTheme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
   },
+  revealStartSection() {
+    // A cross-page Blazor navigation can reset the scroll position after the fragment changes.
+    requestAnimationFrame(() => {
+      const section = document.getElementById(location.hash.slice(1));
+      if (section?.matches('.start-grid section')) section.scrollIntoView();
+    });
+  },
   revealActive() {
     const current = document.querySelector('.directory [aria-current="page"]');
     if (!current) return;

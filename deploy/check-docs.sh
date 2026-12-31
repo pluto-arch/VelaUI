@@ -28,8 +28,10 @@ if grep -Fq '"type":"webassembly"' "$work/button"; then
 fi
 get "$css" css
 grep -q '\.v-button' "$work/css"
-get blocks/download/VelaAdmin admin.zip
-unzip -Z1 "$work/admin.zip" > "$work/files"
-grep -Fqx 'samples/Vela.Admin/Vela.Admin.csproj' "$work/files"
-grep -Fqx '.template.config/template.json' "$work/files"
-echo 'Vela Docs, Blazor assets, component styles and admin download passed.'
+get start start
+grep -Fq 'id="install"' "$work/start"
+grep -Fq 'id="templates"' "$work/start"
+grep -Fq 'https://www.nuget.org/packages/Vela.Blazor.Templates' "$work/start"
+get blocks blocks
+grep -Fq 'href="start#templates"' "$work/blocks"
+echo 'Vela Docs, Blazor assets, component styles and getting started guide passed.'

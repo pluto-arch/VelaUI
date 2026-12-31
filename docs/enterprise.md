@@ -1,6 +1,6 @@
 # Vela 企业应用接入指南
 
-从[快速开始](../README.md#快速开始)接入组件库。下列示例使用交互式渲染和内存数据，刷新后重置。下载页面模板后，把 Razor 文件放入应用，并在 vela.css 后加载 blocks.css。可在[在线文档站](https://velaui.dotnetgeek.club/blocks)切换窄屏和深色模式。
+从[快速开始](../README.md#快速开始)接入组件库。下列示例使用交互式渲染和内存数据，刷新后重置。在页面模板的“查看源码”中复制 Razor 文件到应用，并在 vela.css 后加载 blocks.css。可在[在线文档站](https://velaui.dotnetgeek.club/blocks)切换窄屏和深色模式。
 
 ## 成员与权限
 

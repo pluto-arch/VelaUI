@@ -16,7 +16,7 @@ if (args is ["--export-blocks", var blocks])
 
 if (args is ["--export-admin", var target])
 {
-    File.WriteAllBytes(target, BlockDownload.AdminArchive());
+    File.WriteAllBytes(target, GuideExport.AdminArchive());
     return;
 }
 
@@ -58,7 +58,6 @@ app.MapGet("/version.json", (HttpResponse response) =>
     return docs.Build;
 });
 app.MapStaticAssets();
-app.MapGet("/blocks/download/{key}", BlockDownload.Get);
 var pages = app.MapRazorComponents<App>().AddAdditionalAssemblies(typeof(Routes).Assembly);
 if (docs.UseServer) pages.AddInteractiveServerRenderMode();
 else pages.AddInteractiveWebAssemblyRenderMode();

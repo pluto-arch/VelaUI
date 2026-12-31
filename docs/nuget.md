@@ -51,7 +51,7 @@ dotnet run --no-restore --project artifacts/MyPortal/MyPortal.csproj
 
 全部从根项目启动。Web 模板在同一主机处理 Cookie 登录和工作区数据，没有额外的业务层、数据库项目或独立 API 项目。[浏览器交互模式](https://learn.microsoft.com/aspnet/core/blazor/components/render-modes?view=aspnetcore-10.0)需要独立的 Client 构建入口。独立 WASM 只在当前标签页中模拟登录和数据。所有模板都允许自行选择演示身份，接入生产前应替换身份提供方、数据存储并在服务端授权。
 
-文档站 ZIP 另带完整 Server 源码，短名称为 `vela-admin-source`。如以前通过 ZIP 安装过同名的 `vela-admin`，请用 `dotnet new uninstall` 查看安装目录，再用 `dotnet new uninstall <旧目录的绝对路径>` 移除旧注册。
+仓库维护者可用 `dotnet run --project samples/Vela.Docs -- --export-admin Vela.Admin.zip` 在本地导出完整的 Server 源码。离线模板的短名称为 `vela-admin-source`。如以前通过 ZIP 安装过同名的 `vela-admin`，请用 `dotnet new uninstall` 查看安装目录，再用 `dotnet new uninstall <旧目录的绝对路径>` 移除旧注册。
 
 ## 公开发布前的配置清单
 

@@ -100,7 +100,29 @@
 
 /* Installation and playground */
 .start-grid { display:grid; grid-template-columns:minmax(0,1fr) 180px; gap:60px; max-width:1060px; margin-bottom:64px }
+.start-title { max-width:1060px }
+.start-grid article { min-width:0; overflow-wrap:anywhere }
+.start-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-bottom:26px }
+.start-options a { display:flex; gap:14px; align-items:center; padding:18px; border:1px solid var(--vela-line); border-radius:12px; background:var(--vela-surface) }
+.start-options a:hover,.start-options a:focus-visible { border-color:var(--vela-accent); background:color-mix(in srgb,var(--vela-accent) 4%,var(--vela-surface)) }
+.start-options a > svg { flex:none; color:var(--vela-accent) }
+.start-options a > svg:last-child { margin-left:auto; color:var(--vela-muted) }
+.start-options strong,.start-options small { display:block }
+.start-options strong { font-size:15px; font-weight:600 }
+.start-options small { margin-top:4px; font:12px/1.5 ui-monospace,monospace; color:var(--vela-muted) }
+.start-heading { display:flex; align-items:center; flex-wrap:wrap; gap:8px 20px; justify-content:space-between }
 .start-grid section { border-top:1px solid var(--vela-line); padding:24px 0; scroll-margin:14px }
+.start-grid h3 { margin:22px 0 12px; font-size:15px; font-weight:600 }
+.start-grid section:target h2 { color:var(--vela-accent) }
+.start-grid .start-modes { display:grid; grid-template-columns:repeat(4,1fr); width:fit-content; margin-bottom:0 }
+.start-grid #templates > .text-link { margin-top:20px }
+.start-grid .toc a:focus-visible,.start-options a:focus-visible { outline:2px solid var(--vela-accent); outline-offset:3px }
+@media (max-width:700px) {
+  .start-options { grid-template-columns:1fr; gap:8px; margin-bottom:18px }
+  .start-options a { padding:12px 14px; gap:10px }
+  .start-grid .start-modes { grid-template-columns:repeat(2,minmax(0,1fr)); width:100% }
+  .start-grid .start-modes button { white-space:normal; padding:6px; font-size:12px }
+}
 .start-grid .live { border:1px solid var(--vela-line); border-radius:10px; margin-bottom:10px }
 .start-grid h2 { font-size:20px }
 .start-grid .segmented { margin-bottom:14px }

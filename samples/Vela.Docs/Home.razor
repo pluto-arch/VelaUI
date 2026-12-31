@@ -45,7 +45,7 @@
                 <h1>Vela for Blazor<span>.</span></h1>
                 <p>@L("为开发者与 AI Agent 打造的现代极简 Blazor 组件库。", "A minimal Blazor component library for developers and AI agents.")</p>
                 <div class="actions">
-                    <VButton OnClick="() => guide = true">@L("快速开始", "Get started") <Icon Name="arrow"/></VButton>
+                    <a class="v-button" data-variant="Primary" data-size="Medium" href="start"><span data-part="content">@L("快速开始", "Get started") <Icon Name="arrow"/></span></a>
                     <a class="browse" href="components"><Icon Name="grid"/>@L("浏览组件", "Browse components")</a>
                     <a class="text-link" href="design"><Icon Name="sliders"/>@L("定制主题", "Customize theme")</a>
                 </div>
@@ -96,7 +96,7 @@
     }
     else if (Page == "components")
     {
-        <GuidePage Current="active" Start="() => guide = true">
+        <GuidePage Current="active">
             @PaletteControl
         </GuidePage>
     }
@@ -111,31 +111,15 @@
     }
 </main>
 <footer class="frame docs-version" id="version">
-    <span>Vela.Blazor v@(Build.LibraryVersion)</span>
     <a href="version.json" target="_blank" rel="noopener" title="@L("查看版本 JSON", "View version JSON")">
-        @L("文档站", "Docs") @(Build.DocsVersion == "local" ? L("本地构建", "Local build") : Build.DocsVersion)
+        @L("文档站", "Docs") @DocsVersionLabel
     </a>
-    @if (Build.Commit is { Length: > 0 } commit && Build.DocsVersion != $"sha-{commit}")
-    {
-        <span>@L("提交", "Commit") <code>@commit</code></span>
-    }
     @if (Build.BuiltAt is { } builtAt)
     {
         <span>@L("构建于", "Built") <time datetime="@builtAt.ToString("O")">@builtAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm 'UTC'")</time></span>
     }
 </footer>
 
-<VDialog Title="@L("快速开始", "Get started")" @bind-Open="guide" Class="wide">
-    <p>@L("从 NuGet.org 安装 Vela 预览版。", "Install the Vela preview from NuGet.org.")</p>
-    <Code Text="@Start.Package" Language="Shell"/>
-    <p>@L("在应用的 _Imports.razor 中引入命名空间。", "Import the namespace in your app’s _Imports.razor.")</p>
-    <Code Text="@("@using Vela.Blazor")"/>
-    <p>@L("在页面 head 中加载样式，随后即可使用组件。", "Load the stylesheet in the page head.")</p>
-    <Code Text="@Start.Stylesheet" Language="HTML"/>
-    <Code Text="@L("<VButton>保存更改</VButton>", "<VButton>Save changes</VButton>")"/>
-    <p>@L("需要点击回调或弹窗时，由宿主开启交互式渲染。MyApp 替换为你的项目路径。", "Enable interactivity for callbacks and dialogs. Replace MyApp with your project path.")</p>
-    <a class="text-link" href="start">@L("完整接入指南", "Full setup guide") <Icon Name="arrow"/></a>
-</VDialog>
 <SearchDialog @ref="search" />
 <VDialog Title="@L("调整圆角", "Corner radius")" @bind-Open="customize">
     <label class="stack">@L("控件圆角 ·", "Control radius ·") @theme.Radius px
@@ -156,6 +140,13 @@
 
 @code {
     [CascadingParameter] private DocsBuild Build { get; set; } = default!;
+    private string DocsVersionLabel => Build.DocsVersion switch
+    {
+        "local" => L("本地构建", "Local build"),
+        var version when version.StartsWith("sha-", StringComparison.OrdinalIgnoreCase)
+            || version == Build.Commit => L("手动构建", "Manual build"),
+        var version => version
+    };
     private string Page => Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].Trim('/');
     [SupplyParameterFromQuery(Name = "name")] public string? Selected { get; set; }
 
@@ -185,7 +176,7 @@
     private VTheme theme => Appearance.Theme;
     private SearchDialog? search;
     private string filter = Categories[0], sourceTitle = "", source = "";
-    private bool guide, showCode, customize;
+    private bool showCode, customize;
     private Guide active = DocsLanguage.Guides[0];
 
     protected override void OnParametersSet() => active = DocsLanguage.Guides.FirstOrDefault(x => x.Name.Equals(Selected, StringComparison.OrdinalIgnoreCase)) ?? DocsLanguage.Guides[0];

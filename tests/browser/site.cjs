@@ -30,9 +30,13 @@ module.exports = async function site({page, visit, audit}) {
   assert.doesNotMatch(await page.locator('.hero').innerText(), /文档站/);
   assert.equal(await page.locator('header a[href="version.json"], main a[href="version.json"]').count(), 0);
   const footer = page.locator('footer.docs-version');
-  const docsLabel = build.docsVersion === 'local' ? '本地构建' : build.docsVersion;
+  const docsLabel = build.docsVersion === 'local' ? '本地构建' :
+    /^sha-/i.test(build.docsVersion) || build.docsVersion === build.commit ? '手动构建' : build.docsVersion;
   assert.ok((await footer.locator('a[href="version.json"]').textContent()).includes(docsLabel));
-  if (build.commit) assert.ok((await footer.textContent()).includes(build.commit));
+  const footerText = await footer.textContent();
+  assert.doesNotMatch(footerText, /Vela\.Blazor|提交|Commit|sha-/i);
+  if (build.commit) assert.ok(!footerText.includes(build.commit));
+  assert.equal(await footer.locator(':scope > *').count(),build.builtAt ? 2 : 1);
   if (build.builtAt) {
     assert.equal(Date.parse(await footer.locator('time').getAttribute('datetime')), Date.parse(build.builtAt));
   } else {
@@ -145,7 +149,19 @@ module.exports = async function site({page, visit, audit}) {
   await audit('Design dark');
   await click('浅色');
   await page.locator('html[data-vela-theme=light]').waitFor();
-  await visit('/start');
+  await visit('/');
+  const startLink = page.locator('.headline a[href="start"]');
+  for (const theme of ['dark', 'light']) {
+    await page.locator('[data-docs-toggle]').click();
+    await page.locator(`html[data-vela-theme=${theme}]`).waitFor();
+    const [ink, fill] = await startLink.evaluate(link => {
+      const style = getComputedStyle(link);
+      return [style.color, style.backgroundColor];
+    });
+    assert.notEqual(ink, fill, 'Get started link needs visible text in ' + theme + ' mode');
+  }
+  await startLink.click();
+  await page.locator('#install').waitFor();
   await capture('start');
   await audit('Getting started');
   const install = page.locator('#install pre');
@@ -155,6 +171,23 @@ module.exports = async function site({page, visit, audit}) {
   await install.filter({hasText:'reference src/Vela.Blazor'}).waitFor();
   await click('NuGet.org');
   await install.filter({hasText:nuget}).waitFor();
+  const templates = page.locator('#templates');
+  const commands = templates.locator(':scope > .snippet pre');
+  assert.equal(await commands.first().innerText(),'dotnet new install Vela.Blazor.Templates@' + build.libraryVersion);
+  await page.locator('.start-options a[href="start#templates"]').click();
+  for (const [label,cli] of [
+    ['Server','vela-admin -n MyAdmin'],
+    ['Auto','vela-admin -n MyAdmin --interactivity Auto'],
+    ['托管 WASM','vela-admin -n MyAdmin --interactivity WebAssembly'],
+    ['独立 WASM','vela-admin-wasm -n MyAdmin']
+  ]) {
+    await templates.getByRole('button',{name:label,exact:true}).click();
+    await templates.locator('.start-modes [aria-pressed=true]').filter({hasText:label}).waitFor();
+    assert.equal(await commands.nth(1).innerText(), 'dotnet new '+cli+'\ndotnet run --project MyAdmin');
+  }
+  await templates.locator('summary').click();
+  await templates.getByText('dotnet new list vela-admin',{exact:true}).waitFor();
+  await templates.locator('summary').click();
   await click('已点击 0 次');
   await button('已点击 1 次').waitFor();
   await click('静态 SSR');

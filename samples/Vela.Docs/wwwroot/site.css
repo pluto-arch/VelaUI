@@ -3,7 +3,8 @@ body { margin:0; background:var(--vela-background); color:var(--vela-text); font
 body:has(dialog[open]) { overflow:hidden }
 h1,h2,p,pre { margin:0 }
 h2 { font-weight:620; font-size:18px; letter-spacing:-.02em }
-a:where(:not(.v-nav-entry,.v-breadcrumb a)) { text-decoration:none; color:inherit }
+a:where(:not(.v-nav-entry,.v-breadcrumb a,.v-button)) { text-decoration:none; color:inherit }
+a.v-button { text-decoration:none }
 button:where(.icon,.launch,#find,.palette button,.filters button,.snippet button):not(:where(.v-button)) { padding:0; font:inherit; cursor:pointer; background:transparent; border:0; color:inherit }
 a:focus-visible, button:where(.icon,.launch,#find,.palette button,.filters button,.snippet button):not(:where(.v-button)):focus-visible { outline:2px solid var(--vela-accent); outline-offset:3px }
 .frame { width:min(1184px,90%); margin:auto }
@@ -32,7 +33,6 @@ header { border-bottom:1px solid var(--vela-line) }
   display:flex; flex-wrap:wrap; align-items:center; gap:8px 24px; padding:20px 0 28px; border-top:1px solid var(--vela-line);
   color:var(--vela-muted); font-size:12px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere
 }
-.docs-version code { font:12px ui-monospace,SFMono-Regular,monospace }
 .docs-version a { text-decoration:underline dotted; text-underline-offset:4px; text-decoration-color:var(--vela-line) }
 .docs-version a:hover { color:var(--vela-accent); text-decoration-color:currentColor }
 h1 { font-size:clamp(46px,5.3vw,76px); line-height:1.1; letter-spacing:-.034em; font-weight:680; margin:15px 0 13px }
@@ -164,7 +164,6 @@ body:has(.block-gallery[data-full=true]) > :is(header,.docs-version) { display:n
   .brand { font-size:0; gap:0 }
   .bar nav { margin-left:5px; gap:9px }
 }
-.block-download { display:inline-block; font-weight:600; color:var(--vela-accent); text-decoration:underline; text-underline-offset:4px }
 
 .route-demo-link { color:var(--vela-accent); font-weight:550 }
 .route-demo-link:hover { text-decoration:underline }
@@ -185,8 +184,3 @@ body:has(.block-gallery[data-full=true]) > :is(header,.docs-version) { display:n
 .admin-starter { justify-content:space-between; padding:18px 20px; margin-top:22px; border:1px solid var(--vela-line); border-radius:12px; background:var(--vela-surface) }
 .admin-starter small { font:12px ui-monospace,monospace; letter-spacing:0 }
 .admin-starter p { margin-top:5px }
-.admin-templates { flex:1 0 100%; min-width:0; border-top:1px solid var(--vela-line); padding-top:12px }
-.admin-templates summary { cursor:pointer; color:var(--vela-accent); font-weight:550 }
-.admin-templates .snippet { margin:12px 0 }
-.admin-download { color:var(--vela-background); background:var(--vela-text); padding:8px 14px; border-radius:var(--vela-radius); font-weight:550 }
-.admin-download:hover { text-decoration:underline }

@@ -38,7 +38,7 @@ jobs:
       - name: Identify the docs build
         id: build
         run: |
-          version="sha-${GITHUB_SHA:0:12}"
+          version="build-${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}"
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
             [[ "$GITHUB_REF_NAME" =~ ^v[a-zA-Z0-9_.-]{1,127}$ ]]
             version="$GITHUB_REF_NAME"

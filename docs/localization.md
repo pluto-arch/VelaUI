@@ -2,7 +2,7 @@
 
 ## 文档站的语言偏好
 
-点击页头的地球图标，在简体中文（zh-CN）和 English（en-US）之间切换。首次访问默认显示简体中文。导航、目录、搜索结果、参数说明、预览、可复制的 Razor 源码和页面模板 ZIP 跟随站点语言。搜索框和组件目录都支持中英文关键词。独立的 Vela.Admin 应用有自己的界面和配置。
+点击页头的地球图标，在简体中文（zh-CN）和 English（en-US）之间切换。首次访问默认显示简体中文。导航、目录、搜索结果、参数说明、预览、可复制的 Razor 源码和后台模板使用指南 跟随站点语言。搜索框和组件目录都支持中英文关键词。独立的 Vela.Admin 应用有自己的界面和配置。
 
 切换时会重新加载当前地址，保留组件名、示例和锚点。请先复制 Playground 中尚未保存的修改。浏览器在当前主机下用 `vela-docs-language` Cookie 保存选择一年，清除该 Cookie 后恢复中文。localhost 和局域网 IP 各自保存偏好。站点使用 ASP.NET Core 请求本地化中间件，预渲染与交互连接使用同一个语言设置。
 
@@ -56,5 +56,5 @@
 ## 维护文档站翻译
 
 - 站点界面通过 `DocsLanguage.L` 选择中英文。组件说明、示例标题、参数和模板文案保留在 `Library*.cs`，英文对应项放入 [Guides.en.json](../samples/Vela.Docs/Localization/Guides.en.json)。`tests/verify.sh` 导出文档时也会检查英文目录。
-- 修改 `Blocks/*.razor` 中的示例后，在 [Examples.en.tsv](../samples/Vela.Docs/Localization/Examples.en.tsv) 中补齐英文文本。每行用一个制表符分隔原文与译文。含数字或英文标识符的混合短语优先匹配完整条目，适合日期或有语序变化的提示。构建时生成的英文 Razor 同时用于交互预览、源码面板和模板下载，缺少中文片段的译文时会报告对应文件。
+- 修改 `Blocks/*.razor` 中的示例后，在 [Examples.en.tsv](../samples/Vela.Docs/Localization/Examples.en.tsv) 中补齐英文文本。每行用一个制表符分隔原文与译文。含数字或英文标识符的混合短语优先匹配完整条目，适合日期或有语序变化的提示。构建时生成的英文 Razor 同时用于交互预览和源码面板，缺少中文片段的译文时会报告对应文件。
 - 运行文档站后执行 `VELA_LOCALIZATION_ONLY=1 node tests/browser/smoke.cjs`，检查语言切换、所有组件页的英文内容、双语搜索和不同浏览器会话之间的偏好隔离。

@@ -11,21 +11,15 @@
         <section class="admin-starter" aria-label="@L("独立应用模板", "Standalone starter")">
             <div>
                 <h2>Vela Admin <small>Blazor · .NET 10</small></h2>
-                <p>@L("登录、工作台、成员与角色管理、系统设置。源码 ZIP 使用 Interactive Server。", "Sign-in, dashboard, members, roles and settings. The source ZIP runs on Interactive Server.")</p>
+                <p>@L("用 dotnet new 创建带登录、工作台、成员管理和系统设置的后台应用。", "Create an admin app with sign-in, a dashboard, members and settings using dotnet new.")</p>
             </div>
             <div class="admin-links">
                 @if (Preview is not null)
                 {
                     <a class="route-demo-link" href="@Preview" target="_blank" rel="noopener">@L("预览后台 ↗", "Preview admin ↗")</a>
                 }
-                <a class="admin-download" href="blocks/download/VelaAdmin" download>@L("下载 Server 源码 ZIP", "Download Server ZIP")</a>
+                <a class="browse" href="start#templates">@L("使用项目模板", "Use the project template") <Icon Name="arrow" /></a>
             </div>
-            <details class="admin-templates">
-                <summary>@L("使用 dotnet new 创建 Server、Auto 或 WebAssembly 项目", "Create a Server, Auto or WebAssembly app with dotnet new")</summary>
-                <p>@L("安装 Vela.Blazor.Templates 后任选一条命令。Server 与独立 WebAssembly 是单项目。Auto 和托管 WebAssembly 只增加运行浏览器组件所需的 Client 项目。", "After installing Vela.Blazor.Templates, choose one command. Server and standalone WebAssembly each use one project. Auto and hosted WebAssembly add a Client project for browser components.")</p>
-                <Code Text="@AdminCommands" Language="Shell" />
-                <p>@L("独立 WebAssembly 使用当前标签页的演示数据。上线前请接入真实登录与服务端授权。", "Standalone WebAssembly stores demo data in the current tab. Replace the demo login and enforce authorization on the server before deployment.")</p>
-            </details>
         </section>
         <nav class="block-picker" aria-label="@L("选择模板", "Choose template")">
             @foreach (var item in DocsLanguage.Templates)
@@ -75,7 +69,6 @@
         </div>
     }
     <VDialog Title="@L($"{Current.Title} · 源码", $"{Current.Title} · Source")" Class="wide" @bind-Open="source">
-        <a class="block-download" href="@($"blocks/download/{Current.Key}")" download>@L("下载模板 ZIP", "Download template ZIP")</a>
         <p>@L("将列出的 Razor 文件放在同一目录。引入 Vela.Blazor、Forms 和 Web 命名空间，在交互页面中使用下面的入口，并在 vela.css 之后加载 blocks.css。", "Place the Razor files together. Import the Vela.Blazor, Forms and Web namespaces. Render the entry component below on an interactive page and load blocks.css after vela.css.")</p>
         <Code Text="@GuidePage.Imports" />
         <Code Text="@($"<{Current.Component.Name} />")" />
@@ -91,13 +84,6 @@
 </div>
 
 @code {
-    private static readonly string AdminCommands = $"""
-        dotnet new install Vela.Blazor.Templates@{Library.Version}
-        dotnet new vela-admin -n BackOffice
-        dotnet new vela-admin -n Portal --interactivity Auto
-        dotnet new vela-admin -n Hosted --interactivity WebAssembly
-        dotnet new vela-admin-wasm -n Dashboard
-        """;
     [Parameter, EditorRequired] public PageBlock Current { get; set; } = default!;
     [CascadingParameter(Name = "AdminPreviewPort")] private int? AdminPreviewPort { get; set; }
     private string? Preview => AdminPreviewPort is int port

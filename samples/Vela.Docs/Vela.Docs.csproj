@@ -9,10 +9,10 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="$(VelaAspNetVersion)" />
     <ProjectReference Include="../Vela.Docs.Client/Vela.Docs.Client.csproj" />
-    <Compile Include="Program.cs;GuideExport.cs;BlockDownload.cs;DocsHost.cs" />
+    <Compile Include="Program.cs;GuideExport.cs;DocsHost.cs" />
     <Content Remove="Home.razor;Routes.razor;Workspace/**/*.razor;Components/**/*.razor;Blocks/**/*.razor;Localization/**/*.json" />
   </ItemGroup>
-  <!-- The downloadable starter uses the same source files that the solution builds. -->
+  <!-- The offline admin export command uses the same source files that the solution builds. -->
   <ItemGroup>
     <EmbeddedResource Include="../Vela.Admin/Components/**/*.razor" LogicalName="AdminBundle/samples/Vela.Admin/Components/%(RecursiveDir)%(Filename)%(Extension)" />
     <EmbeddedResource Include="../Vela.Admin/Data/*.cs" LogicalName="AdminBundle/samples/Vela.Admin/Data/%(Filename)%(Extension)" />

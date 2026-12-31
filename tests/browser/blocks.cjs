@@ -13,18 +13,15 @@ module.exports = async function blocks({page,visit,audit,shot}) {
   await page.evaluate(()=>sessionStorage.clear()).catch(()=>{});
   await visit('/blocks');
   await stage.locator('.vb-app').waitFor();
-  const instructions = page.locator('.admin-templates');
-  await instructions.locator('summary').click();
-  const commands = await instructions.locator('code').innerText();
-  assert.ok(commands.includes('dotnet new install Vela.Blazor.Templates@'));
-  assert.match(commands, /vela-admin -n BackOffice/);
-  assert.match(commands, /--interactivity Auto/);
-  assert.match(commands, /--interactivity WebAssembly/);
-  assert.match(commands, /vela-admin-wasm/);
-  await instructions.locator('summary').click();
-  const [starter] = await Promise.all([page.waitForEvent('download'), page.locator('.admin-download').click()]);
-  assert.equal(starter.suggestedFilename(), 'Vela.Admin.zip');
-  assert.equal(await starter.failure(), null);
+  assert.equal(await page.locator('a[href*="blocks/download/"]').count(), 0);
+  for (const key of ['VelaAdmin','AppShell']) {
+    const result = await page.request.get(new URL('/blocks/download/' + key, page.url()).href);
+    assert.equal(result.status(), 404);
+  }
+  await page.locator('.admin-links a[href="start#templates"]').click();
+  await page.locator('#templates').waitFor();
+  assert.equal(new URL(page.url()).hash, '#templates');
+  await page.waitForFunction(() => Math.abs(document.getElementById('templates').getBoundingClientRect().top) < 80);
   for (const [name,file] of Object.entries({
     AppShell:'WorkspaceApp',Dashboard:'DashboardBlock',Authentication:'AuthBlock',
     Settings:'SettingsBlock',DataManagement:'ProjectsBlock',AIWorkspace:'AgentWorkspace',
@@ -36,9 +33,7 @@ module.exports = async function blocks({page,visit,audit,shot}) {
     await click('查看源码');
     const dialog = page.locator('dialog[open]');
     await dialog.waitFor();
-    const [archive] = await Promise.all([page.waitForEvent('download'), dialog.locator('.block-download').click()]);
-    assert.equal(archive.suggestedFilename(), 'Vela-' + name + '.zip');
-    assert.equal(await archive.failure(), null);
+    assert.equal(await dialog.locator('a[download]').count(), 0);
     assert.equal(await dialog.locator('details').count(),name==='AppShell'?6:2);
     await dialog.locator('summary').filter({hasText:file+'.razor'}).waitFor();
     await dialog.getByText('blocks.css',{exact:true}).click();

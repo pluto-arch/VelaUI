@@ -1,6 +1,6 @@
 # 开发与验证
 
-从仓库根目录执行命令。组件库与测试宿主使用 .NET 10。版本和 ASP.NET Core 包补丁在 [Directory.Build.props](../Directory.Build.props) 管理。文档站与模板下载说明从组件程序集读取版本。
+从仓库根目录执行命令。组件库与测试宿主使用 .NET 10。版本和 ASP.NET Core 包补丁在 [Directory.Build.props](../Directory.Build.props) 管理。文档站与模板安装说明从组件程序集读取版本。
 
 ## 日常检查
 

@@ -1,6 +1,6 @@
 # 发布 Vela 文档站
 
-站点使用 `https://velaui.dotnetgeek.club/`。GitHub Actions 负责测试文档站并推送镜像。宝塔计划任务以 `deploy` 用户在服务器上拉取更新。整条更新流程无需远程 SSH 登录，可以保留腾讯云扫码验证。后台模板随文档站提供 ZIP 下载。
+站点使用 `https://velaui.dotnetgeek.club/`。GitHub Actions 负责测试文档站并推送镜像。宝塔计划任务以 `deploy` 用户在服务器上拉取更新。整条更新流程无需远程 SSH 登录，可以保留腾讯云扫码验证。后台模板通过 NuGet 分发，文档站的快速开始页提供安装与运行命令。
 
 ## GitHub 和腾讯云
 
@@ -64,7 +64,7 @@ su - deploy -c 'bash "$HOME/vela-docs/deploy/update-docs.sh"'
 
 服务器每周检查一次 `latest`。一周内有多次发布时，服务器只拉取检查时的最新版本。需要提前上线时，等 GitHub Actions 推送镜像成功后，在宝塔点击该任务的「执行」即可。手动执行不会改变每周的计划，自动执行结果可在下一次计划时间后查看任务日志。
 
-执行成功后刷新文档页，到页脚查看完整的文档镜像标签、提交号和 UTC 构建时间。点击页脚的文档站版本号或直接打开 [version.json](https://velaui.dotnetgeek.club/version.json)，核对 `docsVersion` 是否为本次发布标签。手动从 `main` 构建时使用 `sha-<12 位提交号>`，未注入发布信息的本地构建显示 `local`。首页标题上方的 `libraryVersion` 是组件库版本，单独更新文档时可以保持不变。
+执行成功后刷新页面，页脚显示文档站版本和 UTC 构建时间。标签构建使用原始版本标签，从 `main` 手动构建时使用 `build-运行编号.尝试次数`。本地未注入版本信息时显示“本地构建”。首页标题上方显示组件库版本。点击页脚版本号可打开 [version.json](https://velaui.dotnetgeek.club/version.json)，查看部署核对所需的提交号、组件库版本和构建时间。
 
 脚本加锁防止任务重叠。镜像和端口未变化、服务健康时，日志显示 `already healthy`，容器继续运行。新版本按摘要启动，单实例切换时现有的 Blazor 会话可能需要刷新。脚本只管理 Compose 项目 `vela-docs`，不会清理其他应用或密钥卷。脚本与 Compose 文件仅在首次安装或部署配置变动时更新。
 
@@ -72,13 +72,13 @@ su - deploy -c 'bash "$HOME/vela-docs/deploy/update-docs.sh"'
 
 在宝塔网站列表选中 `velaui.dotnetgeek.club`，把根路径反代到 `http://127.0.0.1:5168`，保留原始 Host、启用 WebSocket、关闭代理缓存。使用[完整配置示例](../deploy/nginx-vela-docs.conf)时替换根反代，保留 HTTPS 证书和续期配置。检查通过后重载。Docker 仅监听回环地址，无需开放公网端口 5168。
 
-确保 `/_framework/`、`/_content/` 和下载链接均经过反代。保留源站的压缩和缓存响应头，避免把动态 HTML、`/version.json` 或错误页缓存为发布资源。从安装目录执行 `bash deploy/check-docs.sh https://velaui.dotnetgeek.club` 检查资源和模板（需要 unzip）。WebAssembly 模式还会检查运行时和客户端程序集。
+确保 `/_framework/`、`/_content/`、`/start` 和 `/blocks` 均经过反代。保留源站的压缩和缓存响应头，避免把动态 HTML、`/version.json` 或错误页缓存为发布资源。从安装目录执行 `bash deploy/check-docs.sh https://velaui.dotnetgeek.club` 检查资源、快速开始页面和模板入口。WebAssembly 模式还会检查运行时和客户端程序集。
 
 ## 交互模式与性能检查
 
-默认模式为 Interactive WebAssembly。服务器先输出可阅读的页面，浏览器加载 .NET 运行时后接管交互。初次访问或发布新版本时，下载量和浏览器启动时间会影响首次可操作时间。正常运行时无需建立 `/_blazor` 长连接。模板 ZIP、Markdown 导出和服务端配置保留在宿主项目，浏览器使用离线演示数据。
+默认模式为 Interactive WebAssembly。服务器先输出可阅读的页面，浏览器加载 .NET 运行时后接管交互。初次访问或发布新版本时，下载量和浏览器启动时间会影响首次可操作时间。正常运行时无需建立 `/_blazor` 长连接。离线源码导出、Markdown 导出和服务端配置保留在宿主项目，浏览器使用离线演示数据。
 
-在已安装浏览器测试依赖的开发机上，用 Release 发布目录启动文档站。从仓库根目录运行以下命令。脚本记录首次可操作时间和点击到 DOM 更新的耗时，页面就绪后在测试浏览器内断网，检查开关、目录导航、VButton 自增与清空。它只验证已加载页面中的操作，刷新、语言切换和下载仍需要服务器。
+在已安装浏览器测试依赖的开发机上，用 Release 发布目录启动文档站。从仓库根目录运行以下命令。脚本记录首次可操作时间和点击到 DOM 更新的耗时，页面就绪后在测试浏览器内断网，检查开关、目录导航、VButton 自增与清空。它只验证已加载页面中的操作，刷新和语言切换仍需要服务器。
 
 ```bash
 VELA_URL=http://127.0.0.1:5168 node tests/browser/transport.cjs

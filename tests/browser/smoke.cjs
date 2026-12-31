@@ -90,10 +90,8 @@ async function main() {
       await click('完成');
       await click('紫色');
       await page.waitForFunction(()=>getComputedStyle(document.querySelector('.v-input')).borderRadius === '14px');
-      await click('快速开始');
-      await page.locator('dialog[open] code').first().waitFor();
-      await page.keyboard.press('Escape');
-      await page.locator('dialog[open]').waitFor({state:'detached'});
+      await page.locator('.headline a[href="start"]').click();
+      await page.locator('#install code').first().waitFor();
       await page.keyboard.press('Control+k');
       await page.getByLabel('组件名称').fill('VSwitch');
       await page.locator('.results a').first().click();

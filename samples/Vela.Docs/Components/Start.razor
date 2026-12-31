@@ -1,22 +1,48 @@
-<div class="page-title"><div><h1>@L("快速开始", "Get started")</h1><p>@L("在已有的 .NET 10 或 .NET 11 Blazor 项目中引入 Vela。", "Add Vela to a .NET 10 or .NET 11 Blazor project.")</p></div>
-    <a class="browse" href="playground">@L("打开 Playground", "Open Playground") <Icon Name="arrow"/></a>
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+
+<div class="page-title start-title">
+    <div>
+        <h1>@L("快速开始", "Get started")</h1>
+        <p>@L("已有 Blazor 项目可以直接安装组件库。新建后台应用可以从 Vela Admin 模板开始。", "Install the library in an existing Blazor app, or start a new admin project with Vela Admin.")</p>
+    </div>
+    <a class="browse" href="playground">Playground <Icon Name="arrow"/></a>
 </div>
 <div class="start-grid">
     <article>
+        <nav class="start-options" aria-label="@L("选择接入方式", "Choose how to start")">
+            <a href="start#install">
+                <Icon Name="layers" Size="21" />
+                <span><strong>@L("安装组件库", "Install the library")</strong><small>Vela.Blazor</small></span>
+                <Icon Name="arrow"/>
+            </a>
+            <a href="start#templates">
+                <Icon Name="grid" Size="21" />
+                <span><strong>@L("创建后台项目", "Create an admin app")</strong><small>Vela.Blazor.Templates</small></span>
+                <Icon Name="arrow"/>
+            </a>
+        </nav>
         <section id="install">
-            <h2>@L("01　引用组件库", "01 · Reference the library")</h2>
-            <p>@L("将 MyApp 替换成实际项目路径。使用项目引用时，请从 Vela 仓库根目录执行。", "Replace MyApp with your project path. Run the project reference command from the Vela repository root.")</p>
-            <div class="segmented">
-                <button aria-pressed="@Pressed(!package)" @onclick="() => package = false">@L("项目引用", "Project reference")</button>
-                <button aria-pressed="@Pressed(package)" @onclick="() => package = true">NuGet.org</button>
+            <div class="start-heading">
+                <h2>@L("01　安装组件库", "01 · Install the library")</h2>
+                <a href="https://www.nuget.org/packages/Vela.Blazor" class="text-link">Vela.Blazor @Library.Version ↗</a>
             </div>
+            <p>@L("使用 .NET 10 或 .NET 11 SDK。将 MyApp 换成编译 Razor 页面的项目路径。Auto 或托管 WebAssembly 应用通常选择 MyApp.Client。", "Use the .NET 10 or 11 SDK. Replace MyApp with the path to the project that compiles your Razor pages, usually MyApp.Client for Auto or hosted WebAssembly.")</p>
+            <div class="segmented" role="group" aria-label="@L("引用方式", "Reference type")">
+                <button type="button" aria-pressed="@Pressed(package)" @onclick="() => package = true">NuGet.org</button>
+                <button type="button" aria-pressed="@Pressed(!package)" @onclick="() => package = false">@L("项目引用", "Project reference")</button>
+            </div>
+            @if (!package)
+            {
+                <p>@L("开发组件库时，从 Vela 源码仓库根目录执行此命令。同一项目只需选择一种引用方式。", "When working on Vela itself, run this from the Vela repository root. Choose only one reference type per project.")</p>
+            }
             <Code Language="Shell" Text="@(package ? Package : Reference)" />
         </section>
         <section id="configure">
             <h2>@L("02　导入命名空间和样式", "02 · Import namespaces and styles")</h2>
             <p>@L("在组件目录的 _Imports.razor 中加入以下声明。", "Add these directives to _Imports.razor in your components folder.")</p>
-            <Code Text="@GuidePage.Imports" />
-            <p>@L("在 App.razor 或 index.html 的 head 中引入样式。Blazor Web App 需要在宿主启用 MapStaticAssets()。", "Add the stylesheet to the head of App.razor or index.html. Enable MapStaticAssets() in the Blazor Web App host.")</p>
+            <Code Text="@("@using Vela.Blazor")" />
+            <p>@L("Blazor Web App 在宿主 Components/App.razor 的 head 中引入样式，并在 Program.cs 中启用 MapStaticAssets()。独立 WebAssembly 在 wwwroot/index.html 中引入样式。", "For Blazor Web Apps, add the stylesheet to the head in Components/App.razor and enable MapStaticAssets() in the host Program.cs. For standalone WebAssembly, use wwwroot/index.html.")</p>
             <Code Language="HTML" Text="@Stylesheet" />
         </section>
         <section id="first">
@@ -54,8 +80,35 @@
                 </details>
             }
         </section>
+        <section id="templates">
+            <div class="start-heading">
+                <h2>@L("04　创建后台项目", "04 · Create an admin app")</h2>
+                <a href="https://www.nuget.org/packages/Vela.Blazor.Templates" class="text-link">Vela.Blazor.Templates @Library.Version ↗</a>
+            </div>
+            <p>@L("从这里可以直接开始。模板需要 .NET 10 SDK，已配置同版组件库、样式、路由、侧栏和面包屑。", "Start here for a new project. The templates require the .NET 10 SDK and include the matching library, styles, routing, sidebar and breadcrumbs.")</p>
+            <h3>@L("安装模板包", "Install the templates")</h3>
+            <Code Language="Shell" Text="@TemplatePackage" />
+            <h3>@L("选择运行模式", "Choose a render mode")</h3>
+            <div class="segmented start-modes" role="group" aria-label="@L("后台运行模式", "Admin render mode")">
+                @foreach (var option in Modes)
+                {
+                    <button type="button" aria-pressed="@Pressed(mode == option)" @onclick="() => mode = option">@L(option.Label, option.EnglishLabel)</button>
+                }
+            </div>
+            <p aria-live="polite">@L(mode.Description, mode.EnglishDescription)</p>
+            <Code Language="Shell" Text="@($"{mode.Command}\ndotnet run --project MyAdmin")" />
+            <p>@L("在空目录中执行所选命令，打开终端显示的地址。用管理员身份编辑成员，或以访客身份查看只读页面。上线前请替换演示登录和数据存储，并在服务端校验权限。", "Run the selected commands in an empty directory and open the URL printed in the terminal. Try editing members as an admin or browsing as a viewer. Replace demo authentication and storage and enforce permissions on the server before deployment.")</p>
+            <details>
+                <summary>@L("查看或卸载已安装的模板", "List or uninstall templates")</summary>
+                <p>@L("确认已安装的两个模板短名称。", "Check the two installed template names.")</p>
+                <Code Language="Shell" Text="dotnet new list vela-admin" />
+                <p>@L("卸载模板包会保留已经创建的项目。", "Uninstalling the template package leaves existing projects intact.")</p>
+                <Code Language="Shell" Text="dotnet new uninstall Vela.Blazor.Templates" />
+            </details>
+            <a class="text-link" href="blocks">@L("预览页面模板并复制源码", "Preview pages and copy source") <Icon Name="arrow"/></a>
+        </section>
         <section id="locale">
-            <h2>@L("04　按区域设置语言", "04 · Set language by region")</h2>
+            <h2>@L("05　按区域设置语言", "05 · Set language by region")</h2>
             <p>@L("组件默认跟随宿主界面语言。通过 CascadingValue 可以单独切换一个区域的语言，显式传入的按钮文字或标签优先。", "Components follow the host UI language. CascadingValue can override a subtree. Explicit button text and labels take precedence.")</p>
             <div class="live">@if (IsEnglish) { <Vela.Docs.EnglishBlocks.CalendarLocale /> } else { <CalendarLocale /> }</div>
             <details>
@@ -64,7 +117,7 @@
             </details>
         </section>
         <section id="skills">
-            <h2>@L("05　让 Coding Agent 了解组件 API", "05 · Component APIs for coding agents")</h2>
+            <h2>@L("06　让 Coding Agent 了解组件 API", "06 · Component APIs for coding agents")</h2>
             <p>@L("NuGet 包附带 skills/vela-blazor/SKILL.md 及示例索引。还原后查看包缓存中的对应版本，核对内容后再同步到客户端支持的技能目录。项目引用不会安装技能。", "The NuGet package includes skills/vela-blazor/SKILL.md and an example index. Inspect the restored package before copying files to your agent’s skills folder. Project references do not install skills.")</p>
             <Code Language="Shell" Text="dotnet nuget locals global-packages --list" />
         </section>
@@ -72,20 +125,45 @@
     </article>
     <aside class="toc" aria-label="@L("快速开始目录", "Get started sections")">
         <strong>@L("本页内容", "On this page")</strong>
-        <a href="start#install">@L("引用组件库", "Reference the library")</a>
+        <a href="start#install">@L("安装组件库", "Install the library")</a>
         <a href="start#configure">@L("命名空间和样式", "Namespaces and styles")</a>
         <a href="start#first">@L("第一个组件", "First component")</a>
+        <a href="start#templates">@L("创建后台项目", "Create an admin app")</a>
         <a href="start#locale">@L("语言与日期", "Language and dates")</a>
         <a href="start#skills">@L("随包 Skill", "Bundled Skill")</a>
     </aside>
 </div>
 @code {
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && Navigation.ToAbsoluteUri(Navigation.Uri).Fragment.Length > 1)
+            await JS.InvokeVoidAsync("velaDemo.revealStartSection");
+    }
+
+    private sealed record AdminMode(string Label, string EnglishLabel, string Command, string Description, string EnglishDescription);
+    private static readonly AdminMode[] Modes =
+    [
+        new("Server", "Server", "dotnet new vela-admin -n MyAdmin",
+            "默认模式。单个 Web 项目，界面交互在服务器执行，需要持续连接。",
+            "The default. A single Web project runs interactions on the server over a persistent connection."),
+        new("Auto", "Auto", "dotnet new vela-admin -n MyAdmin --interactivity Auto",
+            "Web 主机和 Client 项目。首次访问可在服务器交互，浏览器缓存运行时后，后续访问可在本机交互。",
+            "A Web host and Client project. The first visit can use the server. Later visits can run in the browser once the runtime is cached."),
+        new("托管 WASM", "Hosted WASM", "dotnet new vela-admin -n MyAdmin --interactivity WebAssembly",
+            "Web 主机负责预渲染和数据接口，Client 项目在浏览器中处理交互。",
+            "The Web host prerenders pages and serves data. The Client project handles interactions in the browser."),
+        new("独立 WASM", "Standalone WASM", "dotnet new vela-admin-wasm -n MyAdmin",
+            "独立 WebAssembly 单项目，可部署到静态站点。演示身份和数据只保存在当前标签页。",
+            "One standalone WebAssembly project for static hosting. Demo identity and data stay in the current browser tab.")
+    ];
+    private AdminMode mode = Modes[0];
+    private static readonly string TemplatePackage = $"dotnet new install Vela.Blazor.Templates@{Library.Version}";
     private bool package = true, interactive = true;
     private int count;
     private static string Pressed(bool value) => value ? "true" : "false";
-    internal const string Reference = "dotnet add MyApp reference src/Vela.Blazor";
-    internal const string Stylesheet = """<link rel="stylesheet" href="_content/Vela.Blazor/vela.css" />""";
-    internal static readonly string Package = $"dotnet add MyApp package Vela.Blazor --version {Library.Version}";
+    private const string Reference = "dotnet add MyApp reference src/Vela.Blazor";
+    private const string Stylesheet = """<link rel="stylesheet" href="_content/Vela.Blazor/vela.css" />""";
+    private static readonly string Package = $"dotnet add MyApp package Vela.Blazor --version {Library.Version}";
     private static string Counter => $$"""
         <VButton OnClick="() => count++">{{L("已点击 @count 次", "Clicks: @count")}}</VButton>
 
