@@ -36,7 +36,15 @@ module.exports = async function site({page, visit, audit}) {
   const footerText = await footer.textContent();
   assert.doesNotMatch(footerText, /Vela\.Blazor|提交|Commit|sha-/i);
   if (build.commit) assert.ok(!footerText.includes(build.commit));
-  assert.equal(await footer.locator(':scope > *').count(),build.builtAt ? 2 : 1);
+  assert.equal(await footer.locator(':scope > *').count(),build.builtAt ? 3 : 2);
+  for (const area of [page.locator('header'), footer]) {
+    const repo = area.getByRole('link', {name:/GitHub/});
+    assert.ok(await repo.isVisible());
+    assert.equal(await repo.getAttribute('href'), 'https://github.com/pluto-arch/VelaUI');
+    assert.equal(await repo.getAttribute('target'), '_blank');
+    assert.match(await repo.getAttribute('rel'), /\bnoopener\b/);
+  }
+  assert.match(footerText, /pluto-arch\/VelaUI/);
   if (build.builtAt) {
     assert.equal(Date.parse(await footer.locator('time').getAttribute('datetime')), Date.parse(build.builtAt));
   } else {
@@ -303,7 +311,7 @@ module.exports = async function site({page, visit, audit}) {
   await page.locator('.vb-agent').waitFor();
   for (const name of ['start','agents','design','playground','playground?name=VChat','playground?name=VDataGrid','components?name=VButton']) {
     await visit('/'+name);
-    for (const width of [320,390,680,768,1024]) await fit(name,width);
+    for (const width of [320,390,680,691,768,841,1024]) await fit(name,width);
     if (name==='design') { await size(390); await capture('design-mobile'); }
     await size(1360);
   }

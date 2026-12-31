@@ -151,10 +151,12 @@
 .play-help > div:not(.snippet) { display:grid; grid-template-columns:minmax(106px,25%) 1fr; gap:12px; padding-block:8px }
 .play-help code { overflow-wrap:anywhere }
 
-@media (max-width:1020px) {
-  .bar { gap:12px }
+@media (max-width:1120px) {
   .bar nav { margin-left:10px; gap:16px }
-  #find { width:auto }
+}
+@media (max-width:1020px) {
+  #find { width:32px; padding:0; background:none; justify-content:center; color:var(--vela-text) }
+  #find span,#find kbd { display:none }
   .ds-layout { grid-template-columns:250px minmax(0,1fr) }
   .ds-controls { padding:16px }
   .ds-main .tokens,.contrast-row { grid-template-columns:minmax(0,1fr) }
@@ -163,16 +165,14 @@
   .play-select .v-select { max-width:252px }
 }
 @media (max-width:840px) {
-  #find { width:32px; padding:0; background:none; justify-content:center; color:var(--vela-text) }
-  #find span,#find kbd { display:none }
   .start-grid { grid-template-columns:minmax(0,1fr) }
   .start-grid .toc { display:none }
-}
-@media (max-width:690px) {
   .bar { height:auto; flex-wrap:wrap; padding-top:8px; gap:2px 8px }
   .bar .brand { font-size:21px; gap:6px }
   .bar nav { margin:0; order:1; width:100%; font-size:13px; overflow-x:auto; scrollbar-width:thin; gap:16px; padding:10px 2px }
   .bar nav a { line-height:26px }
+}
+@media (max-width:690px) {
   .page-title { padding:28px 0 22px }
   .page-title .palette { margin-left:0 }
   .page-title p { font-size:14px }
@@ -284,14 +284,19 @@
 .language-switch:focus-visible { outline:2px solid var(--vela-accent); outline-offset:2px }
 html:lang(en) .filters { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin; gap:clamp(16px,1.75vw,26px) }
 html:lang(en) .filters button { flex:none; white-space:nowrap; margin-bottom:0 }
-@media(max-width:1160px) {
+html:lang(en) .bar nav { margin-left:10px; gap:16px }
+@media(max-width:1280px) {
   html:lang(en) #find { width:32px; padding:0; background:none; justify-content:center }
   html:lang(en) #find span,html:lang(en) #find kbd { display:none }
 }
-@media(max-width:960px) {
+@media(max-width:1080px) {
   html:lang(en) .bar { height:auto; flex-wrap:wrap; padding-top:8px; gap:2px 8px }
   html:lang(en) .bar nav { margin:0; order:1; width:100%; font-size:13px; overflow-x:auto; scrollbar-width:thin; gap:16px; padding:10px 2px }
   html:lang(en) .bar nav a { line-height:26px }
+}
+@media(max-width:360px) {
+  .bar .repo-link svg { display:none }
+  .bar nav { gap:6px }
 }
 
 /* Package skills */

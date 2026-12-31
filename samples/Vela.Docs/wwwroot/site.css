@@ -16,12 +16,13 @@ a:focus-visible, button:where(.icon,.launch,#find,.palette button,.filters butto
 @keyframes docs-loading { from { visibility:hidden } }
 header { border-bottom:1px solid var(--vela-line) }
 .bar,.brand,.bar nav,#find,.icon,.browse,.actions,.toolbar,.filters,.palette,.demo-head,.results a { display:flex; align-items:center }
-.bar { height:68px; gap:18px }
+.bar { height:68px; gap:12px }
+.bar .icon { flex:none }
 .brand { font-size:25px; font-weight:700; letter-spacing:-.8px; gap:8px }
 .bar nav { gap:clamp(15px,2vw,28px); margin-left:20px; white-space:nowrap }
 .bar nav a { font-weight:500; color:var(--vela-muted) }
 .bar nav a:is([aria-current],:hover) { color:var(--vela-text); font-weight:600 }
-#find { margin-left:auto; gap:9px; padding:0 8px 0 12px; height:34px; width:218px; border-radius:8px; background:var(--vela-subtle); color:var(--vela-muted); font-size:13px }
+#find { margin-left:auto; gap:9px; padding:0 8px 0 12px; height:34px; width:218px; white-space:nowrap; border-radius:8px; background:var(--vela-subtle); color:var(--vela-muted); font-size:13px }
 #find kbd { font:12px system-ui; margin-left:auto; background:var(--vela-surface); border:1px solid var(--vela-line); border-radius:4px; padding:0 5px }
 .icon { width:32px; height:32px; justify-content:center; border-radius:7px }
 .icon:hover,.results a:hover,.browse:hover { background:var(--vela-subtle); color:var(--vela-text) }
@@ -35,6 +36,10 @@ header { border-bottom:1px solid var(--vela-line) }
 }
 .docs-version a { text-decoration:underline dotted; text-underline-offset:4px; text-decoration-color:var(--vela-line) }
 .docs-version a:hover { color:var(--vela-accent); text-decoration-color:currentColor }
+.repo-link { display:inline-flex; align-items:center; gap:4px; white-space:nowrap }
+.bar .repo-link { height:34px; padding:0 6px; font-size:13px; font-weight:600; border-radius:7px }
+.bar .repo-link:hover { background:var(--vela-subtle) }
+.docs-version .repo-link { margin-inline-start:auto; min-height:24px; text-decoration:none }
 h1 { font-size:clamp(46px,5.3vw,76px); line-height:1.1; letter-spacing:-.034em; font-weight:680; margin:15px 0 13px }
 h1 span { color:var(--vela-accent) }
 p:not(.v-markdown p),.muted,small { color:var(--vela-muted) }
@@ -104,6 +109,7 @@ main > .snippet { margin-bottom:70px }
   .brand svg { width:25px }
 }
 @media(max-width:610px) {
+  .docs-version .repo-link { margin-inline-start:0 }
   .ocean { position:relative; transform:none; width:100%; margin:-6px auto -4px; max-height:168px; right:auto; top:auto }
   .hero { display:flex; flex-direction:column-reverse; padding-bottom:0 }
   .headline p { font-size:14px }

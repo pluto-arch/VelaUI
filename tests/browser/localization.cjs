@@ -12,7 +12,9 @@ module.exports = async function localization({page, visit, url, audit}) {
   await visit('/components?name=VDateRangePicker#RangeBasic');
   await ready('zh-CN');
   await switchLanguage('en-US');
-  assert.match(await page.locator('.docs-version a').textContent(), /^Docs /);
+  const version = page.locator('.docs-version a[href="version.json"]');
+  assert.match(await version.textContent(), /^Docs /);
+  await page.getByRole('link', {name:'View VelaUI on GitHub (opens in a new tab)'}).waitFor();
   assert.match(await page.title(), /Date range/);
   await page.getByRole('link',{name:'Get started', exact:true}).first().waitFor();
   assert.deepEqual(await page.locator('.props thead th').allTextContents(), ['Parameter','Type','Default','Description']);
@@ -104,17 +106,21 @@ module.exports = async function localization({page, visit, url, audit}) {
   await visit('/blocks?name=Dashboard');
   await page.getByRole('heading',{name:'Page templates'}).waitFor();
   await visit('/');
-  assert.match(await page.locator('.docs-version a').textContent(), /^Docs /);
-  for (const width of [320,390,768,1024,1360]) {
+  assert.match(await version.textContent(), /^Docs /);
+  for (const width of [320,390,768,961,1024,1081,1161,1281,1360]) {
     await page.setViewportSize({width,height:900});
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth), width, 'English home overflow');
+    const repo = await page.locator('header .repo-link').boundingBox();
+    const theme = await page.locator('[data-docs-toggle]').boundingBox();
+    assert.ok(Math.abs(repo.y - theme.y) < 3, 'English toolbar wrapped at ' + width);
   }
   const isolated = await page.context().browser().newPage();
   await isolated.goto(url + '/');
   assert.equal(await isolated.locator('html').getAttribute('lang'), 'zh-CN');
   await isolated.close();
   await switchLanguage('zh-CN');
-  assert.match(await page.locator('.docs-version a').textContent(), /^文档站 /);
+  assert.match(await version.textContent(), /^文档站 /);
+  await page.getByRole('link', {name:'在 GitHub 上查看 VelaUI 仓库（新标签页）'}).waitFor();
   await visit('/components?name=VButton');
   await ready('zh-CN');
   await page.locator('#find').click();

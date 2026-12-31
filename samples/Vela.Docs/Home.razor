@@ -31,6 +31,8 @@
         <button type="button" id="find" data-ready="@(Appearance.Ready ? "true" : "false")" aria-label="@L("搜索组件", "Search components")" @onclick="Search">
             <Icon Name="search" /><span>@L("搜索文档…", "Search docs…")</span><kbd>⌘ K</kbd>
         </button>
+        <a class="repo-link" href="@RepositoryUrl" target="_blank" rel="noopener noreferrer"
+           aria-label="@RepositoryLabel" title="@RepositoryLabel">GitHub<Icon Name="external" Size="15" /></a>
         <LanguageSwitch />
         <button type="button" class="icon" data-docs-toggle aria-label="@L("切换明暗主题", "Toggle color scheme")" @onclick="ToggleTheme">
             <Icon Name="@(Appearance.Dark ? "sun" : "moon")" Size="19"/>
@@ -121,6 +123,8 @@
     {
         <span>@L("构建于", "Built") <time datetime="@builtAt.ToString("O")">@builtAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm 'UTC'")</time></span>
     }
+    <a class="repo-link" href="@RepositoryUrl" target="_blank" rel="noopener noreferrer"
+       title="@RepositoryLabel">GitHub · pluto-arch/VelaUI<Icon Name="external" Size="14" /></a>
 </footer>
 
 <SearchDialog @ref="search" />
@@ -142,6 +146,8 @@
 </VDialog>
 
 @code {
+    private const string RepositoryUrl = "https://github.com/pluto-arch/VelaUI";
+    private static string RepositoryLabel => L("在 GitHub 上查看 VelaUI 仓库（新标签页）", "View VelaUI on GitHub (opens in a new tab)");
     [CascadingParameter] private DocsBuild Build { get; set; } = default!;
     private string DocsVersionLabel => Build.DocsVersion switch
     {
