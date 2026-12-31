@@ -9,7 +9,7 @@
 | `Vela.Blazor` | UI 组件库、静态资源、Coding Agent Skill 和示例 |
 | `Vela.Blazor.Templates` | `dotnet new` 模板。生成的项目通过 `VelaPackages.props` 引用同版组件库 |
 
-版本来自 [Directory.Build.props](../Directory.Build.props)。发布新版本时同步更新[仓库首页](../README.md)、[组件包说明](../src/Vela.Blazor/README.md)和[模板包说明](../templates/README.md)中的版本号和安装命令。NuGet.org 的包版本不能覆盖。
+版本来自 [Directory.Build.props](../Directory.Build.props)。发布新版本时，同步更新仓库首页的[中文版](../README.md)和[英文版](../README.en.md)，以及[组件包说明](../src/Vela.Blazor/README.md)和[模板包说明](../templates/README.md)中的版本号与安装命令。NuGet.org 的包版本不能覆盖。
 
 从 `0.1.0-preview.2` 开始，两包在 NuGet 元数据中声明 [MIT](../LICENSE)，随包提供许可全文、项目主页和 GitHub 源码地址。生成的后台项目包含 `VELA-LICENSE.txt`，分发时请保留。已发布的 `0.1.0-preview.1` 保留原有元数据。
 

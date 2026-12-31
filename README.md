@@ -1,8 +1,12 @@
 # Vela for Blazor
 
+**简体中文** · [English](README.en.md)
+
 [官方文档](https://velaui.dotnetgeek.club/) · [组件库](https://www.nuget.org/packages/Vela.Blazor) · [后台模板](https://www.nuget.org/packages/Vela.Blazor.Templates) · [问题反馈](https://github.com/pluto-arch/VelaUI/issues) · [MIT 许可](LICENSE)
 
-Vela 是面向 Blazor 和 Coding Agent 的开源 UI 组件库，提供表单、数据表格、导航、图表、AI 对话组件和后台项目模板。组件库支持 .NET 10 和 .NET 11，样式和交互脚本随 NuGet 包提供。
+Vela 是支持 .NET 10 和 .NET 11 的开源 Blazor UI 组件库，提供表单、数据表格、导航、图表、AI 对话组件和后台项目模板。NuGet 包内包含样式、交互脚本和面向编程助手的六个 Skill。
+
+[快速开始](#快速开始) · [后台项目模板](#vela-admin-后台项目模板) · [从源码运行](#从源码运行) · [组件文档](#组件文档) · [AI Agent 集成](#ai-agent-集成)
 
 ## 快速开始
 
@@ -31,6 +35,8 @@ dotnet add MyApp package Vela.Blazor --version 0.1.0-preview.3
 ## 文档站
 
 [快速开始](https://velaui.dotnetgeek.club/start) · [组件目录](https://velaui.dotnetgeek.club/components) · [页面模板](https://velaui.dotnetgeek.club/blocks) · [设计系统](https://velaui.dotnetgeek.club/design) · [Playground](https://velaui.dotnetgeek.club/playground) · [路由工作区](https://velaui.dotnetgeek.club/workspace/projects)
+
+点击页头的地球图标可在简体中文和英文之间切换。文档站会记住语言偏好，并保留当前页面和示例位置。
 
 按 Ctrl + K 或 ⌘ K 搜索组件、参数、示例和模板。每个示例都能在 Playground 中运行、重置和复制链接。片段编辑器支持 16 个组件的常量参数，不执行任意 C# 或 HTML。请勿在编辑器中粘贴敏感数据。
 
@@ -101,7 +107,7 @@ dotnet add MyApp reference src/Vela.Blazor
 
 ## 语言与渲染模式
 
-组件内置简体中文与英语。宿主可用 `CascadingValue` 在交互式根组件内切换 `VelaLocale`。已有中文应用如需固定语言，请显式使用 `VelaLocale.Chinese`。见[语言与日期](docs/localization.md)、[可运行示例](https://velaui.dotnetgeek.club/start#locale)及[渲染模式验证](docs/engineering.md#渲染模式)。
+组件内置简体中文与英语，默认跟随宿主的界面语言。在交互式根组件内通过 `CascadingValue` 传递 `VelaLocale`，可为局部区域指定 `VelaLocale.Chinese` 或 `VelaLocale.English`。见[语言与日期](docs/localization.md)、[可运行示例](https://velaui.dotnetgeek.club/start#locale)及[渲染模式验证](docs/engineering.md#渲染模式)。
 
 静态 SSR 表单使用 `EditForm`、`FormName` 与 `SupplyParameterFromForm`。用 `VSelect.Items` 传入选项可在校验失败后保留选择。见[禁用 JavaScript 的邀请表单](tests/RenderModes/Invite.razor)。
 
@@ -280,7 +286,7 @@ VAppShell 是包内布局组件。上表的九个模板由应用复制和维护�
 
 浮层使用现代浏览器的原生 Popover API。启用交互后自动加载 `_content/Vela.Blazor/floating.js`。组合框适合本地数据，搜索词不会覆盖已确认的值。表格只渲染传入的记录，分页器只发出页码变更，数据加载和排序由宿主负责。见[可排序的分页示例](samples/Vela.Docs/Blocks/PagedMembers.razor)。
 
-文档元数据保存在 [Library.cs](samples/Vela.Docs/Library.cs)、[Library.Advanced.cs](samples/Vela.Docs/Library.Advanced.cs)、[Library.Common.cs](samples/Vela.Docs/Library.Common.cs)、[Library.Workspace.cs](samples/Vela.Docs/Library.Workspace.cs)、[Library.Data.cs](samples/Vela.Docs/Library.Data.cs)、[Library.Ai.cs](samples/Vela.Docs/Library.Ai.cs)、[Library.Agent.cs](samples/Vela.Docs/Library.Agent.cs) 和 [Library.Blocks.cs](samples/Vela.Docs/Library.Blocks.cs)。更新示例或参数后，在仓库根目录运行以下命令重新生成文档，并检查公开组件和参数是否有遗漏。
+文档元数据保存在 [Library.cs](samples/Vela.Docs/Library.cs)、[Library.Advanced.cs](samples/Vela.Docs/Library.Advanced.cs)、[Library.Common.cs](samples/Vela.Docs/Library.Common.cs)、[Library.Workspace.cs](samples/Vela.Docs/Library.Workspace.cs)、[Library.Data.cs](samples/Vela.Docs/Library.Data.cs)、[Library.Business.cs](samples/Vela.Docs/Library.Business.cs)、[Library.Ai.cs](samples/Vela.Docs/Library.Ai.cs)、[Library.Agent.cs](samples/Vela.Docs/Library.Agent.cs) 和 [Library.Blocks.cs](samples/Vela.Docs/Library.Blocks.cs)。更新示例或参数后，在仓库根目录运行以下命令重新生成文档，并检查公开组件和参数是否有遗漏。
 
 ```sh
 dotnet run --project samples/Vela.Docs -- --export-docs "$PWD/docs/components"

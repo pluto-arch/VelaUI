@@ -5,11 +5,16 @@ cd "$(dirname "$0")/.."
 dotnet build Vela.slnx -c Release -warnaserror
 dotnet test tests/Vela.Tests -c Release --no-build
 version=$(dotnet msbuild src/Vela.Blazor/Vela.Blazor.csproj -getProperty:Version)
-for guide in README.md src/Vela.Blazor/README.md; do
+readmes=(README.md README.en.md)
+for guide in "${readmes[@]}" src/Vela.Blazor/README.md templates/README.md; do
+    grep -Fq "dotnet-package-skills install --package Vela.Blazor@$version\`" "$guide" ||
+        { echo "Update the Vela skill install command to $version in $guide" >&2; exit 1; }
+done
+for guide in "${readmes[@]}" src/Vela.Blazor/README.md; do
     grep -Fxq "dotnet add MyApp package Vela.Blazor --version $version" "$guide" ||
         { echo "Update Vela.Blazor to $version in $guide" >&2; exit 1; }
 done
-for guide in README.md templates/README.md; do
+for guide in "${readmes[@]}" templates/README.md; do
     grep -Fxq "dotnet new install Vela.Blazor.Templates@$version" "$guide" ||
         { echo "Update Vela.Blazor.Templates to $version in $guide" >&2; exit 1; }
 done
