@@ -1,0 +1,59 @@
+@inherits VLocalizedComponent
+@implements IDisposable
+@inject IServiceProvider Services
+@using Microsoft.AspNetCore.Components.Routing
+
+<vela-navigation-progress @attributes="Attributes" class="v-navigation-progress @Class"
+                          role="progressbar" aria-label="@(Label ?? Locale.Loading)"
+                          data-delay="@Math.Max(0, Delay)" data-minimum="@Math.Max(0, MinimumDuration)"
+                          data-route="@route" data-busy="@(progress?.IsBusy == true ? "true" : null)"
+                          style="height:@(Math.Max(1, Height))px;@Attributes?.GetValueOrDefault("style")">
+    @if (ShowSpinner)
+    {
+        <span class="v-spinner" data-size="Small" aria-hidden="true"></span>
+    }
+</vela-navigation-progress>
+
+@code {
+    [Parameter] public int Height { get; set; } = 2;
+    [Parameter] public int Delay { get; set; } = 120;
+    [Parameter] public int MinimumDuration { get; set; } = 300;
+    [Parameter] public bool ShowSpinner { get; set; }
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    private NavigationManager? navigation;
+    private VNavigationProgressService? progress;
+    private string? route;
+
+    protected override void OnInitialized()
+    {
+        if (!RendererInfo.IsInteractive) return;
+        progress = Services.GetService(typeof(VNavigationProgressService)) as VNavigationProgressService;
+        if (progress is not null) progress.Changed += Refresh;
+        navigation = Services.GetService(typeof(NavigationManager)) as NavigationManager;
+        if (navigation is not null)
+        {
+            route = navigation.ToAbsoluteUri(navigation.Uri).PathAndQuery;
+            navigation.LocationChanged += OnLocationChanged;
+        }
+    }
+
+    // Acknowledge the destination in the render batch without a JS interop round trip.
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
+    {
+        var next = navigation!.ToAbsoluteUri(args.Location).PathAndQuery;
+        if (next == route) return;
+        route = next;
+        Refresh();
+    }
+
+    private void Refresh() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        if (navigation is not null) navigation.LocationChanged -= OnLocationChanged;
+        if (progress is not null) progress.Changed -= Refresh;
+    }
+}

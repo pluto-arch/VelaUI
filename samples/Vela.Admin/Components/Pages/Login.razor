@@ -18,12 +18,7 @@
             <div class="brand"><Sail />Vela Admin</div>
             <h1 tabindex="-1">登录管理后台</h1>
             <p>选择一个演示身份，进入独立的示例工作区。</p>
-            <form method="post" action="account/demo">
-                <AntiforgeryToken />
-                <input type="hidden" name="returnUrl" value="@ReturnUrl" />
-                <VButton Type="VButtonType.Submit" name="profile" value="admin" Size="VSize.Large">以管理员身份进入</VButton>
-                <VButton Type="VButtonType.Submit" name="profile" value="viewer" Variant="VVariant.Outline" Size="VSize.Large">以只读访客身份进入</VButton>
-            </form>
+            <SignIn ReturnUrl="@ReturnUrl" />
             <small>仅供演示，请勿填写真实个人信息。退出后数据重置。</small>
         </div>
     </section>

@@ -1,0 +1,11 @@
+@* Routes.razor
+   <VNavigationProgress />
+*@
+<VNavigationMenu Label="工作区" Items="pages" />
+
+@code {
+    private readonly VLink[] pages = [
+        new("项目空间", "workspace/projects") { Icon = VNavIcons.Folder },
+        new("团队成员", "workspace/members") { Icon = VNavIcons.Users }
+    ];
+}

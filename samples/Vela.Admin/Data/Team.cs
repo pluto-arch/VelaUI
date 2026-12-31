@@ -26,15 +26,15 @@ public sealed class Preferences
 }
 
 // One in-memory directory per demo sign-in. Member records never grant login access.
-public sealed class Team(bool canEdit)
+public class Team(bool canEdit)
 {
     public const string Admin = "管理员", Viewer = "只读访客";
     public static readonly string[] Roles = [Admin, Viewer];
     private readonly Lock gate = new();
-    private readonly List<Member> members = Seed();
-    private int nextId = 13;
+    protected readonly List<Member> members = Seed();
+    protected int nextId = 13;
     public bool CanEdit { get; } = canEdit;
-    public Preferences Options { get; private set; } = new();
+    public Preferences Options { get; protected set; } = new();
     public string Theme { get; set; } = "system";
     public bool? Collapsed { get; set; }
     public event Action? Changed;
@@ -42,7 +42,13 @@ public sealed class Team(bool canEdit)
     public Member[] Members { get { lock (gate) return members.ToArray(); } }
     public Member? Find(int id) { lock (gate) return members.Find(m => m.Id == id); }
 
-    public string? Save(int? id, MemberDraft draft)
+    protected virtual Task ChangedAsync()
+    {
+        Changed?.Invoke();
+        return Task.CompletedTask;
+    }
+
+    public virtual async Task<string?> SaveAsync(int? id, MemberDraft draft)
     {
         if (!CanEdit) return "当前身份没有编辑权限。";
         if (!Validator.TryValidateObject(draft, new(draft), null, true) || !Roles.Contains(draft.Role))
@@ -60,24 +66,24 @@ public sealed class Team(bool canEdit)
             }
             else members.Insert(0, new(nextId++, name, email, draft.Role, draft.Enabled, Today));
         }
-        Changed?.Invoke();
+        await ChangedAsync();
         return null;
     }
 
-    public void Remove(int id)
+    public virtual Task RemoveAsync(int id)
     {
         if (!CanEdit) throw new UnauthorizedAccessException();
         lock (gate) members.RemoveAll(m => m.Id == id);
-        Changed?.Invoke();
+        return ChangedAsync();
     }
 
-    public void Configure(Preferences draft)
+    public virtual Task ConfigureAsync(Preferences draft)
     {
         if (!CanEdit) throw new UnauthorizedAccessException();
         Validator.ValidateObject(draft, new(draft), true);
         if (!Roles.Contains(draft.DefaultRole)) throw new ArgumentException(nameof(draft.DefaultRole));
         Options = new() { Name = draft.Name!.Trim(), Dense = draft.Dense, DefaultRole = draft.DefaultRole };
-        Changed?.Invoke();
+        return ChangedAsync();
     }
 
     public static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);

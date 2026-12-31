@@ -1,0 +1,11 @@
+@inject DemoSession Session
+@inject NavigationManager Navigation
+
+<VButton Variant="VVariant.Ghost" Size="VSize.Small" OnClick="Logout">退出登录</VButton>
+@code {
+    private async Task Logout()
+    {
+        await Session.SignOutAsync();
+        Navigation.NavigateTo("login", forceLoad: true, replace: true);
+    }
+}

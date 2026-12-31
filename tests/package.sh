@@ -55,6 +55,7 @@ dotnet build --no-restore -warnaserror
 dotnet run --no-build
 root="$NUGET_PACKAGES/vela.blazor/$version"
 test -s "$root/staticwebassets/vela.css"
+cmp "$repo/src/Vela.Blazor/wwwroot/Vela.Blazor.lib.module.js" "$root"/staticwebassets/Vela.Blazor.*.lib.module.js
 test -s "$root/staticwebassets/dialog.js"
 test -s "$root/staticwebassets/tabs.js"
 test -s "$root/staticwebassets/floating.js"

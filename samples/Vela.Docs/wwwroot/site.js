@@ -40,27 +40,6 @@ try {
   if (['light', 'dark'].includes(theme)) velaDemo.theme(theme);
 } catch {}
 
-// Show the target while Blazor is waiting for the server. Only the router sets aria-current.
-let finishNavigation;
-document.addEventListener('click', event => {
-  const link = event.target.closest?.('.bar nav a, .directory nav a');
-  if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  finishNavigation?.();
-  if (link.matches('[aria-current]')) return;
-  link.dataset.pending = '';
-  const observer = new MutationObserver(() => {
-    if (!link.isConnected || link.matches('[aria-current]')) finish();
-  });
-  const timeout = setTimeout(finish, 10000);
-  function finish() {
-    observer.disconnect();
-    clearTimeout(timeout);
-    delete link.dataset.pending;
-    finishNavigation = null;
-  }
-  finishNavigation = finish;
-  observer.observe(document.body, { childList:true, attributes:true, attributeFilter:['aria-current'], subtree:true });
-}, true);
 // Clear the tab's overrides before an immediate navigation can tear down the server circuit.
 document.addEventListener('click', event => {
   if (event.target.closest?.('button[data-docs-toggle]')) {

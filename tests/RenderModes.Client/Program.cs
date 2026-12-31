@@ -1,3 +1,6 @@
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
+using Vela.Blazor;
 
-await WebAssemblyHostBuilder.CreateDefault(args).Build().RunAsync();
+var builder = WebAssemblyHostBuilder.CreateDefault(args);
+builder.Services.AddScoped<VNavigationProgressService>();
+await builder.Build().RunAsync();

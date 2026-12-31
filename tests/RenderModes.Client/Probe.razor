@@ -3,7 +3,10 @@
 @using Microsoft.AspNetCore.Components.Web
 @using Vela.Blazor
 @inject NavigationManager Navigation
+@inject VNavigationProgressService Progress
+@implements IDisposable
 
+<VNavigationProgress Height="3" ShowSpinner Label="Loading page" />
 <h1 data-renderer="@RendererInfo.Name">Vela · @RendererInfo.Name</h1>
 <CascadingValue Value="locale">
     <section lang="@locale.Culture.Name" data-vela-theme="light">
@@ -47,11 +50,24 @@
         </VTreeView>
         <VField Label="Choose file"><VTreeSelect Items="files" @bind-Value="fileKey" /></VField>
         <p id="file">File key @fileKey</p>
+        <VButton OnClick="ToggleProgress">Toggle progress</VButton>
         <output>@count · @decision · @starts</output>
     </section>
 </CascadingValue>
 
 @code {
+    private IDisposable? operation;
+    public void Dispose() => operation?.Dispose();
+    private void ToggleProgress()
+    {
+        if (operation is null) operation = Progress.Start();
+        else
+        {
+            operation.Dispose();
+            operation = null;
+        }
+    }
+
     private sealed class Project { public string? Name { get; set; } }
     private readonly Project project = new();
     private string? saved;

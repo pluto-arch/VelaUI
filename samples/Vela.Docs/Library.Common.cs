@@ -249,6 +249,19 @@ public static partial class Library
                 ],
                 new("站点导航", typeof(NavigationMenuBasic), "悬停文档或用键盘打开子菜单。"),
                 new("页内目录", typeof(NavigationMenuSections), "纵向排列的链接指向当前示例页的章节。")),
+        new("VNavigationProgress", "导航进度条", "导航", "在页面顶部显示一条细线，提示用户正在切换页面或等待任务完成。",
+                "支持 Interactive Server、WebAssembly、Auto 和静态 SSR 增强导航。保留 Blazor 启动脚本。整页刷新会重建进度条。",
+                "快速跳转和页内锚点不会显示进度条。路由更新后细线填满并淡出。若还需等待业务数据，注入 VNavigationProgressService，在异步方法中用 using 管理 Start() 返回的句柄。最后一个句柄释放后进度条才会收起。IsBusy 仅表示手动任务。预渲染的 WebAssembly 或 Auto 应用需在服务端和客户端都注册服务。",
+                [
+                    new("Height", "int", "2", "顶部细线的高度，单位为像素，最小为 1。"),
+                    new("Delay", "int", "120", "显示前的等待毫秒数。提前完成时不显示。"),
+                    new("MinimumDuration", "int", "300", "从首次显示到开始收尾的最短毫秒数。"),
+                    new("ShowSpinner", "bool", "false", "在页面顶部显示小型旋转指示器，默认靠右，从右到左布局时靠左。"),
+                    new("Label", "string?", "跟随语言", "为辅助技术提供可访问名称。"),
+                    Class
+                ],
+                new("跟随路由", typeof(NavigationProgressLinks), "本站已在 Router 前放置进度条。进入工作区后用浏览器后退，快速切换时进度条会保持隐藏。"),
+                new("并发任务与取消", typeof(NavigationProgressTasks), "点击刷新报表，观察页面顶部。第一份返回后进度条仍在，第二份完成或点击取消后收起。")),
         new("VAlertDialog", "确认对话框", "浮层与反馈", "要求用户确认会产生重要后果的操作。", "需要交互模式。复用 VDialog 和原生模态焦点管理，关闭后卸载内容并将焦点还给触发按钮。",
                 "使用 @bind-Open。取消、Esc 与关闭按钮均不触发确认。确认回调正常完成后关闭，等待时阻止重复提交。可恢复的表单错误建议使用 VDialog。",
                 [

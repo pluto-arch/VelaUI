@@ -16,9 +16,22 @@
 
 [下载完整项目](http://127.0.0.1:5168/blocks/download/VelaAdmin) · [启动说明](samples/Vela.Admin/README.md) · [路由入口](samples/Vela.Admin/Components/Routes.razor) · [主布局](samples/Vela.Admin/Components/Layout/MainLayout.razor)
 
-在仓库根目录运行 `dotnet run --project samples/Vela.Admin`，访问 [后台预览](http://localhost:5178)。四个页面共用一份导航配置。成员详情、搜索和分页都支持地址栏与浏览器历史。管理员可编辑成员和系统设置，只读访客可查看成员与角色。示例使用公开的演示登录入口和隔离的内存数据，接入正式业务前请替换身份验证和数据层。
+在仓库根目录运行 `dotnet run --project samples/Vela.Admin`，访问 [后台预览](http://localhost:5179)。四个页面共用一份导航配置。成员详情、搜索和分页都支持地址栏与浏览器历史。管理员可编辑成员和系统设置，只读访客可查看成员与角色。示例使用公开的演示登录入口和隔离的内存数据，接入正式业务前请替换身份验证和数据层。
 
-文档站的页面模板栏目提供 ZIP。也可以运行 `dotnet run --project samples/Vela.Docs -- --export-admin Vela.Admin.zip` 导出。要显示预览入口，启动后台后为文档站设置环境变量 `Vela__AdminPreviewPort=5178`。在解压目录执行 `dotnet new install .` 即可注册 `vela-admin` 模板。
+文档站的页面模板栏目提供 Server 源码 ZIP。也可以运行 `dotnet run --project samples/Vela.Docs -- --export-admin Vela.Admin.zip` 导出。要显示预览入口，启动后台后为文档站设置环境变量 `Vela__AdminPreviewPort=5179`。在解压目录执行 `dotnet new install .` 可注册独立的源码模板 `vela-admin-source`。
+
+### 从 NuGet 模板创建后台
+
+执行 `bash tests/nuget.sh` 打包并验证两个 NuGet 包。安装 `artifacts/nuget` 下的 `Vela.Blazor.Templates` 包后，任选一个命令创建扁平的后台项目。首次还原时还需提供同目录下的 Vela.Blazor 包。详见[本地安装、验证与发布配置](docs/nuget.md)。
+
+| 运行模式 | 创建命令 | 生成结构 |
+| --- | --- | --- |
+| Interactive Server | `dotnet new vela-admin -n BackOffice` | 单 Web 项目 |
+| Interactive Auto | `dotnet new vela-admin -n Portal --interactivity Auto` | Web 主机和 Client 浏览器入口 |
+| 托管 WebAssembly | `dotnet new vela-admin -n Hosted --interactivity WebAssembly` | Web 主机和 Client 浏览器入口 |
+| 独立 WebAssembly | `dotnet new vela-admin-wasm -n Dashboard` | 单项目，可静态部署 |
+
+Web 模板使用同一套 Cookie 演示身份和内存数据。Auto 切换到浏览器后通过同一主机的授权端点读写。独立版把示例数据放在当前标签页的 sessionStorage，角色切换仅供界面演示。所有模板都需要在正式使用前替换演示身份和数据存储。
 
 ## 运行与接入
 
@@ -107,13 +120,15 @@ dotnet restore MyApp --source ./artifacts/packages --source https://api.nuget.or
 
 在 Blazor 应用中使用 [Router 与 Layout 接入指南](docs/navigation.md)。[工作区布局](samples/Vela.Docs/Workspace/WorkspaceLayout.razor) 将菜单和面包屑绑定到同一份导航树，支持详情页高亮、折叠图标、悬浮子菜单和移动抽屉。
 
+在 `Routes.razor` 的 `Router` 前放置一个 `<VNavigationProgress />`，即可为慢导航显示顶部进度条。文档站和后台模板均已接入。需要等到接口请求完成时，可使用[手动任务与取消](docs/navigation.md#导航进度条)。
+
 VAppShell 是包内布局组件。上表的九个模板由应用复制和维护。单独使用时，WorkspaceApp 需要原有的工作区、仪表盘、身份验证、个人设置与项目管理五个文件。其余八个入口页面均可分别复制。将 [blocks.css](samples/Vela.Docs/wwwroot/blocks.css) 放入应用静态目录，并在 vela.css 后面加载。Vela 的主题变量在模板中继续生效。
 
 模板使用内存示例数据。切换工作区分区保留编辑状态，退出、重置或刷新会清空修改。身份页使用演示密码和固定示例验证码，不提供账户认证或邮件服务，请勿输入真实凭据。正式应用需要接入宿主的身份服务、访问控制与持久化。
 
 ## 组件文档
 
-当前预览包含 92 个组件、202 份组件示例和 9 份页面模板。组件文档共 211 处可运行展示。6 个组合示例跨页复用。参见 [shadcn/ui 目录对照与功能边界](docs/shadcn-coverage.md)。
+当前预览包含 93 个组件、204 份组件示例和 9 份页面模板。组件文档共 213 处可运行展示。6 个组合示例跨页复用。参见 [shadcn/ui 目录对照与功能边界](docs/shadcn-coverage.md)。
 
 本地预览站的[组件目录](http://127.0.0.1:5168/components)提供交互示例、可复制的 Razor 源码、参数与事件表、渲染方式和键盘操作说明。下表链接到同一份数据生成的离线文档。
 
@@ -210,6 +225,7 @@ VAppShell 是包内布局组件。上表的九个模板由应用复制和维护�
 | [VQuestionnaire](docs/components/VQuestionnaire.md) · 分步问卷 | 对话 | 把多个问题组织为可回退的步骤，复用现有表单控件。 |
 | [VBreadcrumb](docs/components/VBreadcrumb.md) · 面包屑 | 导航 | 显示当前位置以及可返回的上级路径。 |
 | [VNavigationMenu](docs/components/VNavigationMenu.md) · 导航菜单 | 导航 | 呈现一组可跳转的站点或章节链接。 |
+| [VNavigationProgress](docs/components/VNavigationProgress.md) · 导航进度条 | 导航 | 在页面顶部显示路由切换与并发任务的等待状态。 |
 | [VSidebar](docs/components/VSidebar.md) · 侧边栏 | 导航 | 为工作区提供可折叠的导航和辅助信息区。 |
 | [VMenubar](docs/components/VMenubar.md) · 菜单栏 | 导航 | 将多组下拉命令组合为一行工具栏。 |
 | [VSeparator](docs/components/VSeparator.md) · 分隔线 | 布局与内容 | 在相邻内容间建立清晰的视觉边界。 |

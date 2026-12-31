@@ -43,7 +43,7 @@ module.exports = async function site({page, visit, audit}) {
     const read = window.velaDemo.preferences;
     window.extraThemeReads = 0;
     window.velaDemo.preferences = () => { window.extraThemeReads++; return read(); };
-    // Sample inside the click. A fast Blazor response can clear the pending style before the next frame.
+    // Sample inside the click to catch even a single frame of unexpected link decoration.
     window.navDecorations = {};
     document.addEventListener('click', event => {
       const link = event.target.closest('.bar nav a, .directory nav a');
@@ -83,7 +83,7 @@ module.exports = async function site({page, visit, audit}) {
   await page.locator('.directory a[href="components?name=VSwitch"]').click();
   await checkRoute('/components?name=VSwitch','VSwitch');
   assert.ok(await directory.evaluate(el => el === document.querySelector('.directory')));
-  await page.locator('.directory a[data-pending]').waitFor({state:'detached'});
+  await page.locator('.v-navigation-progress').waitFor({state:'hidden'});
   const decorations = await page.evaluate(() => window.navDecorations);
   assert.equal(decorations.components, 'none', 'Header links should not flash an underline');
   assert.equal(decorations['components?name=VSwitch'], 'none', 'Directory links should not flash an underline');

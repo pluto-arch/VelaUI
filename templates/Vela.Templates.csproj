@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <PackageId>Vela.Blazor.Templates</PackageId>
+    <PackageType>Template</PackageType>
+    <Authors>Vela</Authors>
+    <Description>Vela Admin for .NET 10. Blazor Web App (Server, Auto or WebAssembly) and standalone Blazor WebAssembly.</Description>
+    <PackageTags>dotnet-new;templates;blazor;webassembly;admin;vela</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <NoBuild>true</NoBuild>
+    <NoDefaultExcludes>true</NoDefaultExcludes>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <Admin>../samples/Vela.Admin</Admin>
+  </PropertyGroup>
+
+  <!-- Both template roots consume the same audited Razor pages as the running sample. -->
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="/" />
+    <Content Include="web/**/*.cs;web/**/*.csproj;web/**/*.md;web/.template.config/template.json;
+                      wasm/**/*.cs;wasm/**/*.csproj;wasm/**/*.md;wasm/**/*.razor;wasm/wwwroot/index.html;wasm/.template.config/template.json"
+             Exclude="**/bin/**;**/obj/**" PackagePath="content/%(Identity)" />
+    <Content Include="$(Admin)/Components/**/*.razor"
+             Exclude="$(Admin)/Components/App.razor;$(Admin)/Components/Routes.razor;$(Admin)/Components/Shared/SignIn.razor;$(Admin)/Components/Shared/SignOut.razor"
+             PackagePath="content/web/ui/Components/;content/wasm/Components/" />
+    <Content Include="$(Admin)/Data/Team.cs" PackagePath="content/web/ui/Data/;content/wasm/Data/" />
+    <Content Include="$(Admin)/wwwroot/admin.css;$(Admin)/wwwroot/sail.svg" PackagePath="content/web/host/wwwroot/;content/wasm/wwwroot/" />
+    <Content Include="$(Admin)/Components/Shared/SignIn.razor;$(Admin)/Components/Shared/SignOut.razor" PackagePath="content/web/ui/Components/Shared/" />
+    <Content Include="$(Admin)/Components/App.razor" PackagePath="content/web/host/Components/" />
+    <Content Include="$(Admin)/Components/Routes.razor" PackagePath="content/web/ui/Components/" />
+    <Content Include="$(Admin)/Data/DemoWorkspace.cs" PackagePath="content/web/host/Data/" />
+    <Content Include="browser/*.cs" PackagePath="content/web/client/Data/;content/wasm/Data/" />
+  </ItemGroup>
+
+  <Target Name="EmbedVersions" BeforeTargets="_GetPackageFiles">
+    <WriteLinesToFile File="$(IntermediateOutputPath)VelaPackages.props" Overwrite="true"
+      Lines="&lt;Project&gt;&lt;PropertyGroup&gt;&lt;VelaVersion&gt;$(PackageVersion)&lt;/VelaVersion&gt;&lt;VelaAspNetVersion&gt;$(VelaAspNetVersion)&lt;/VelaAspNetVersion&gt;&lt;/PropertyGroup&gt;&lt;/Project&gt;" />
+    <ItemGroup>
+      <Content Include="$(IntermediateOutputPath)VelaPackages.props" PackagePath="content/web/host/;content/wasm/" />
+    </ItemGroup>
+  </Target>
+</Project>

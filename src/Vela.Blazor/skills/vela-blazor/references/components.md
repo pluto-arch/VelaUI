@@ -77,6 +77,7 @@ Import `@using Vela.Blazor` in Razor. Load `_content/Vela.Blazor/vela.css` once 
 - AdminCenter.razor.txt, AnalyticsCenter.razor.txt and AgentConsole.razor.txt use local sample records for member management, usage reporting and task approvals. Supply persistence and authorization in the application.
 
 - In a Blazor LayoutComponentBase put @Body inside VAppShell ChildContent. Supply Title, Items (VLink[]) and ShowBreadcrumbs. Use a stable RouteView with DefaultLayout. Avoid keying the layout by URL. The shell closes the mobile sheet on route changes. Bind @bind-Collapsed (bool?) for controlled state. Supply CollapsedBrand, CollapsedFooter and optionally CollapsedNavigation for custom content.
+- Place one <VNavigationProgress /> before Router or in a persistent layout. Keep the Blazor startup script for enhanced SSR. Automatic navigation needs no service. For manual operations register builder.Services.AddScoped<VNavigationProgressService>() on every rendering host, inject it as Progress and wrap each awaited operation with using var loading = Progress.Start(). The final disposal ends the shared indicator.
 - VLink supports Icon (RenderFragment, e.g. VNavIcons.Folder), Children (nested links), Expanded and Match (NavLinkMatch.All by default, Prefix for detail routes). Omit Href for groups. Use base-relative URLs. Omit Current to follow NavigationManager. Reuse the tree with VNavigationMenu Items, VSidebar Items or VBreadcrumb Routes. CurrentLabel appends a detail name. VBreadcrumb Items still accepts a fixed path. Use OnSelect on VNavigationMenu only for local sections, as it renders buttons instead of links.
 - The page sources are standalone templates for interactive hosts. Copy them as .razor files and load blocks.css.txt as blocks.css after vela.css. WorkspaceApp.razor.txt composes DashboardBlock.razor.txt, ProjectsBlock.razor.txt, SettingsBlock.razor.txt and AuthBlock.razor.txt. Keep the five files in one namespace. Each of the four individual pages can also be used independently.
 - SettingsBlock exposes NameChanged and SchemeChanged. AuthBlock.OnComplete only navigates the mock flow. Never treat demo codes, the mock form or hidden panels as authorization. Connect the application identity and persistence layers.
@@ -131,6 +132,7 @@ Files in this directory are copied directly from the compiled documentation proj
 | VAccordion | AccordionBasic.razor.txt | AccordionMultiple.razor.txt |
 | VBreadcrumb | BreadcrumbBasic.razor.txt | BreadcrumbCustom.razor.txt |
 | VNavigationMenu | NavigationMenuBasic.razor.txt | NavigationMenuSections.razor.txt |
+| VNavigationProgress | NavigationProgressLinks.razor.txt | NavigationProgressTasks.razor.txt |
 | VAlertDialog | AlertDialogBasic.razor.txt | AlertDialogAsync.razor.txt |
 | VSheet | SheetBasic.razor.txt | SheetDetails.razor.txt |
 | VDrawer | DrawerBasic.razor.txt | DrawerDetails.razor.txt |

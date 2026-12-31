@@ -36,7 +36,7 @@
 
     private async Task Submit()
     {
-        error = Store.Save(key, draft);
+        error = await Store.SaveAsync(key, draft);
         if (error is not null) return;
         open = false;
         await Saved.InvokeAsync();

@@ -24,6 +24,7 @@ public record Guide(string Name, string Title, string Group, string Intro, strin
         "VDataGrid" => "DataTable 表格 虚拟滚动 固定列 列宽 编辑 远程窗口 CSV 多列排序",
         "VChart" => "条形图 折线图 面积图 环形图 柱线组合图 Line Area Donut Combo",
         "VTreeView" => "Tree 树形控件",
+        "VNavigationProgress" => "NProgress 路由加载 顶部进度条",
         "VVirtualList" => "VirtualScroll Virtualize 虚拟列表",
         "VDateRangePicker" => "RangeCalendar 日期区间",
         "VDisclosure" => "Collapsible",

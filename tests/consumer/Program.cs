@@ -10,6 +10,7 @@ var html = await renderer.Dispatcher.InvokeAsync(async () =>
     (await renderer.RenderComponentAsync<Sample>()).ToHtmlString());
 
 foreach (var fragment in new[] {
+    "v-navigation-progress",
     "v-conversation", "Weekly report", "v-model", "Drafts", "v-suggestion", "Summarize",
     "v-artifact", "&lt;script&gt;untrusted()", "v-upload", "Add file", "v-agent-steps", "Prepare download",
     "v-chat", "v-thinking", "read_docs", "Read failed", "data-role=\"Assistant\"",

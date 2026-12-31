@@ -11,7 +11,7 @@ unzip -q "$work/admin.zip" -d "$work/template"
 cd "$work/template"
 dotnet build Vela.Admin.slnx -c Release -warnaserror
 dotnet new install .
-dotnet new vela-admin -n Northwind.Admin -o "$work/northwind"
+dotnet new vela-admin-source -n Northwind.Admin -o "$work/northwind"
 cd "$work/northwind"
 dotnet build Northwind.Admin.slnx -c Release -warnaserror
 echo "Admin archive and renamed dotnet new project passed"

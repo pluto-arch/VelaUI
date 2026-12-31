@@ -29,9 +29,9 @@
         var current = Store.Options;
         draft = new() { Name = current.Name, Dense = current.Dense, DefaultRole = current.DefaultRole };
     }
-    private void Save()
+    private async Task Save()
     {
-        Store.Configure(draft);
+        await Store.ConfigureAsync(draft);
         saved = true;
     }
 }

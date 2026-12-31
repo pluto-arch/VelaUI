@@ -42,9 +42,9 @@ else
     [Parameter] public int Id { get; set; }
     private MemberEditor editor = default!;
     private bool remove;
-    private void Delete()
+    private async Task Delete()
     {
-        Store.Remove(Id);
+        await Store.RemoveAsync(Id);
         Navigation.NavigateTo("members", replace: true);
     }
 }

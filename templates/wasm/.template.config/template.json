@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json.schemastore.org/template",
+  "author": "Vela",
+  "classifications": ["Web", "Blazor", "Admin", "WebAssembly"],
+  "identity": "Vela.Blazor.Admin.Standalone",
+  "name": "Vela Admin · Standalone Blazor WebAssembly",
+  "shortName": "vela-admin-wasm",
+  "sourceName": "Vela.Admin",
+  "preferNameDirectory": true,
+  "tags": { "language": "C#", "type": "project" },
+  "primaryOutputs": [ { "path": "Vela.Admin.csproj" } ]
+}

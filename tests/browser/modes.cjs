@@ -38,6 +38,31 @@ async function staticForm(browser) {
   await page.close();
 }
 
+async function enhancedProgress(browser) {
+  const page = await browser.newPage();
+  page.setDefaultTimeout(5000);
+  await page.goto(app+'/progress');
+  await page.waitForFunction(() => customElements.get('vela-navigation-progress') !== undefined);
+  const bar = page.locator('.v-navigation-progress');
+  const initial = await page.evaluate(()=>performance.timeOrigin);
+  let release;
+  const gate = new Promise(resolve => release = resolve);
+  await page.route('**/progress/next', async route => {
+    await gate;
+    await route.continue();
+  });
+  await page.getByText('Next step').click();
+  try {
+    await bar.waitFor();
+    assert.equal(await bar.getAttribute('data-state'), 'running');
+  } finally { release(); }
+  await page.getByRole('heading',{name:'progress/next'}).waitFor();
+  await bar.waitFor({state:'hidden'});
+  assert.equal(await page.evaluate(()=>performance.timeOrigin), initial);
+  await page.close();
+  console.log('Static SSR enhanced navigation showed progress until the response arrived');
+}
+
 async function reconnect(browser) {
   const page = await browser.newPage();
   page.setDefaultTimeout(18000);
@@ -110,6 +135,27 @@ async function exercise(page, path, expected, baseline) {
   const button = name => page.getByRole('button',{name,exact:true});
   await button('Count 0').click();
   await button('Count 1').waitFor();
+  const bar = page.getByRole('progressbar',{name:'Loading page'});
+  await page.locator('.v-navigation-progress').evaluate(el => {
+    window.progressStates = [];
+    new MutationObserver(() => window.progressStates.push([el.dataset.state,performance.now()]))
+      .observe(el,{attributes:true,attributeFilter:['data-state']});
+  });
+  if (renderer === 'WebAssembly') {
+    await button('Toggle progress').evaluate(el => { el.click(); el.click(); });
+    await page.waitForTimeout(180);
+    assert.equal(await page.evaluate(()=>window.progressStates.length),0,'Quick operations must not flash');
+  }
+  await button('Toggle progress').click();
+  await bar.locator('.v-spinner').waitFor();
+  assert.equal((await bar.boundingBox()).height,3);
+  assert.equal(await bar.getAttribute('aria-valuenow'),null);
+  await button('Toggle progress').click();
+  await bar.waitFor({state:'hidden'});
+  const [shown,finishing] = await page.evaluate(()=>window.progressStates);
+  assert.equal(shown[0],'running');
+  assert.equal(finishing[0],'finishing');
+  assert.ok(finishing[1] - shown[1] >= 295, 'Minimum display duration');
   // Enter activates a link inside a custom node, but must not reopen a tree picker.
   const destination = new URL('#file', page.url()).href;
   await page.locator('.v-tree a').press('Enter');
@@ -214,6 +260,7 @@ async function run(engine) {
     console.log(engine, browser.version());
     await staticForm(browser);
     console.log('Static SSR without JS: validation, duplicate, retry, select and checkbox passed');
+    await enhancedProgress(browser);
     const page = await browser.newPage({locale:'en-US'});
     page.setDefaultTimeout(20000);
     page.on('pageerror',e=>errors.push(e.message));

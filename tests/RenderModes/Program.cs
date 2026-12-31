@@ -1,6 +1,8 @@
 using RenderModes;
+using Vela.Blazor;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddScoped<VNavigationProgressService>();
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents()
     .AddInteractiveWebAssemblyComponents();

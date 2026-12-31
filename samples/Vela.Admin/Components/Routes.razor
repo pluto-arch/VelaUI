@@ -1,8 +1,9 @@
 <CascadingValue Value="VelaLocale.Chinese" IsFixed>
-    <Router AppAssembly="typeof(App).Assembly" NotFoundPage="typeof(Missing)">
+    <VNavigationProgress />
+    <Router AppAssembly="typeof(Routes).Assembly" NotFoundPage="typeof(Missing)">
         <Found Context="route">
             <CascadingValue Value="route">
-                <AuthorizeRouteView RouteData="route" DefaultLayout="typeof(MainLayout)">
+                <AuthorizeRouteView RouteData="route" DefaultLayout="typeof(PublicLayout)">
                     <NotAuthorized>
                         <main class="center">
                             <h1>无法访问此页面</h1>

@@ -1,0 +1,22 @@
+<CascadingValue Value="VelaLocale.Chinese" IsFixed>
+    <VNavigationProgress />
+    <Router AppAssembly="typeof(Routes).Assembly" NotFoundPage="typeof(Missing)">
+        <Found Context="route">
+            <CascadingValue Value="route">
+                <AuthorizeRouteView RouteData="route" DefaultLayout="typeof(PublicLayout)">
+                    <NotAuthorized Context="auth">
+                        @if (auth.User.Identity?.IsAuthenticated == true)
+                        {
+                            <Denied />
+                        }
+                        else
+                        {
+                            <RedirectToLogin />
+                        }
+                    </NotAuthorized>
+                </AuthorizeRouteView>
+                <FocusOnNavigate RouteData="route" Selector="main h1" />
+            </CascadingValue>
+        </Found>
+    </Router>
+</CascadingValue>

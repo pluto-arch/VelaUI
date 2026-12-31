@@ -1,0 +1,47 @@
+@* Program.cs
+   builder.Services.AddScoped<VNavigationProgressService>();
+*@
+@inject VNavigationProgressService Progress
+@implements IDisposable
+
+<div class="wrap">
+    <VButton Disabled="@(request is not null)" OnClick="RefreshAsync">刷新报表</VButton>
+    <VButton Variant="VVariant.Outline" Disabled="@(request is null)" OnClick="Cancel">取消</VButton>
+    <span role="status">@status</span>
+</div>
+
+@code {
+    private CancellationTokenSource? request;
+    private int completed;
+    private string status = "";
+
+    private async Task RefreshAsync()
+    {
+        if (request is not null) return;
+        using var source = new CancellationTokenSource();
+        request = source;
+        completed = 0;
+        status = "正在加载两份报表";
+        try
+        {
+            await Task.WhenAll(LoadAsync(900, source.Token), LoadAsync(2400, source.Token));
+            status = "报表已更新";
+        }
+        catch (OperationCanceledException) { status = "已取消刷新"; }
+        finally { request = null; }
+    }
+
+    private async Task LoadAsync(int milliseconds, CancellationToken token)
+    {
+        using var loading = Progress.Start();
+        await Task.Delay(milliseconds, token);
+        if (++completed == 1)
+        {
+            status = "第一份报表已完成";
+            StateHasChanged();
+        }
+    }
+
+    private void Cancel() => request?.Cancel();
+    public void Dispose() => Cancel();
+}

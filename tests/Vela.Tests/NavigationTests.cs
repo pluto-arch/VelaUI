@@ -76,6 +76,52 @@ public sealed class NavigationTests : BunitContext
     }
 
     [Fact]
+    public void ProgressFollowsPathsAndQueriesWithoutServiceRegistration()
+    {
+        SetRendererInfo(new RendererInfo("WebAssembly", true));
+        var cut = Render<VNavigationProgress>();
+        var navigation = Services.GetRequiredService<NavigationManager>();
+        navigation.NavigateTo("projects?page=2#top");
+        cut.WaitForAssertion(() => Assert.Equal("/projects?page=2", cut.Find("[role=progressbar]").GetAttribute("data-route")));
+        var renders = cut.RenderCount;
+        navigation.NavigateTo("projects?page=2#details");
+        Assert.Equal(renders, cut.RenderCount);
+        Assert.Empty(cut.FindAll(".v-spinner,[aria-valuenow],[data-busy]"));
+    }
+
+    [Fact]
+    public void ProgressWaitsForEveryLeaseAndIgnoresRepeatedDisposal()
+    {
+        Services.AddScoped<VNavigationProgressService>();
+        SetRendererInfo(new RendererInfo("Server", true));
+        var progress = Services.GetRequiredService<VNavigationProgressService>();
+        using var first = progress.Start();
+        var cut = Render<VNavigationProgress>();
+        Assert.NotNull(cut.Find("[data-busy]"));
+        using var second = progress.Start();
+        first.Dispose();
+        first.Dispose();
+        Assert.True(progress.IsBusy);
+        Services.GetRequiredService<NavigationManager>().NavigateTo("next");
+        cut.WaitForAssertion(() => Assert.NotNull(cut.Find("[data-route='/next'][data-busy]")));
+        second.Dispose();
+        Assert.False(progress.IsBusy);
+        cut.WaitForAssertion(() => Assert.Empty(cut.FindAll("[data-busy]")));
+    }
+
+    [Fact]
+    public void StaticProgressIsIdleAndBoundsConfiguration()
+    {
+        SetRendererInfo(new RendererInfo("Static", false));
+        var cut = Render<VNavigationProgress>(p => p.Add(x => x.Delay, -30).Add(x => x.MinimumDuration, -5)
+            .Add(x => x.Height, 0).Add(x => x.Label, "Switching").Add(x => x.ShowSpinner, true));
+        var bar = cut.Find("[role=progressbar][aria-label=Switching][data-delay='0'][data-minimum='0']");
+        Assert.Contains("1px", bar.GetAttribute("style"));
+        Assert.Empty(cut.FindAll("[data-route],[data-busy],[data-state]"));
+        Assert.NotNull(cut.Find(".v-spinner[aria-hidden=true]"));
+    }
+
+    [Fact]
     public void StaticShellExposesAllDestinationsWithoutInteractiveControls()
     {
         SetRendererInfo(new RendererInfo("Static", false));

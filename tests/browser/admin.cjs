@@ -3,10 +3,20 @@ const { chromium } = require('playwright');
 
 async function main() {
   const browser = await chromium.launch({executablePath:process.env.CHROME_PATH});
-  const baseURL = process.env.ADMIN_URL || 'http://127.0.0.1:5178';
+  const baseURL = process.env.ADMIN_URL || 'http://127.0.0.1:5179';
+  const mode = process.env.ADMIN_MODE || 'Server';
   const errors = [];
   const page = await browser.newPage({baseURL, viewport:{width:1360,height:910}, colorScheme:'light'});
-  page.setDefaultTimeout(5500);
+  // Hold a real server render so the indicator must start in the browser.
+  let hold;
+  if (mode === 'Server') await page.routeWebSocket(/\/_blazor\?/, client => {
+    const server = client.connectToServer();
+    server.onMessage(async message => {
+      if (hold) await hold;
+      client.send(message);
+    });
+  });
+  page.setDefaultTimeout(12000);
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', m => { if (m.type() === 'error' && !m.text().includes('404')) errors.push(m.text()); });
   const button = name => page.getByRole('button',{name,exact:true});
@@ -14,8 +24,10 @@ async function main() {
   const field = name => page.getByLabel(name,{exact:true});
   const heading = name => page.locator('main h1').filter({hasText:name}).waitFor();
   const crumbs = name => page.locator('.v-breadcrumb [aria-current=page]').filter({hasText:name}).waitFor();
-  const ready = () => page.locator('.admin .v-shell-desktop').waitFor({state:'attached'});
+  const ready = () => page.locator('[data-renderer]:not([data-renderer=Static]) .admin .v-shell-desktop').waitFor({state:'attached'});
+  const renderer = () => page.locator('[data-renderer]:has(> .admin)').getAttribute('data-renderer');
   const login = async name => {
+    await page.locator('vela-navigation-progress[data-route]').waitFor({state:'attached'});
     await button(name).click();
     await ready();
   };
@@ -34,13 +46,31 @@ async function main() {
     await audit('login');
     await login('以管理员身份进入');
     await heading('工作台');
+    if (mode === 'Auto') {
+      await page.waitForLoadState('networkidle');
+      await page.reload();
+      await ready();
+    }
+    assert.equal(await renderer(),mode === 'Server' ? 'Server' : 'WebAssembly');
     await audit('dashboard');
     const initial = await page.evaluate(()=>performance.timeOrigin);
     await button('切换侧栏').click();
     await page.locator('.v-navigation[data-compact=True]').waitFor();
     await button('组织管理').hover();
-    await link('成员管理').click();
+    let release;
+    hold = new Promise(resolve => release = resolve);
+    const progress = page.locator('.v-navigation-progress');
+    try {
+      await link('成员管理').click();
+      if (mode === 'Server') {
+        await progress.waitFor();
+        assert.equal(await progress.getAttribute('data-state'), 'running');
+        assert.equal((await progress.boundingBox()).height, 2);
+        assert.equal(await progress.evaluate(el=>getComputedStyle(el).pointerEvents), 'none');
+      }
+    } finally { hold = null; release(); }
     await crumbs('成员管理');
+    await progress.waitFor({state:'hidden'});
     assert.equal(await page.evaluate(()=>performance.timeOrigin),initial);
     assert.equal(await button('切换侧栏').getAttribute('aria-expanded'),'false');
     await button('切换侧栏').click();
@@ -120,7 +150,7 @@ async function main() {
     await page.goto('/members/999');
     await heading('成员不存在');
     const missing = await page.goto('/does-not-exist');
-    assert.equal(missing.status(),404);
+    assert.equal(missing.status(),mode === 'Wasm' ? 200 : 404);
     await heading('页面不存在');
     assert.deepEqual(errors,[]);
     console.log('Mobile drawer, logout, deep link, viewer permissions, 404 and accessibility passed');

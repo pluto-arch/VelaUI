@@ -1072,3 +1072,8 @@
 4 月	Apr
 5 月	May
 已{(enabled ? "启用" : "停用")} {selected.Length} 名成员	{(enabled ? "Enabled" : "Disabled")} {selected.Length} members
+刷新报表	Refresh reports
+正在加载两份报表	Loading two reports
+报表已更新	Reports updated
+已取消刷新	Refresh canceled
+第一份报表已完成	First report ready

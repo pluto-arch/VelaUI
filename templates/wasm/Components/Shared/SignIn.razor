@@ -1,0 +1,19 @@
+@inject DemoSession Session
+@inject NavigationManager Navigation
+
+<form @onsubmit:preventDefault>
+    <VButton OnClick="() => Login(true)" Size="VSize.Large">以管理员身份进入</VButton>
+    <VButton OnClick="() => Login(false)" Variant="VVariant.Outline" Size="VSize.Large">以只读访客身份进入</VButton>
+</form>
+
+@code {
+    [Parameter] public string? ReturnUrl { get; set; }
+
+    private async Task Login(bool admin)
+    {
+        await Session.SignInAsync(admin);
+        var home = new Uri(Navigation.BaseUri);
+        var target = Uri.TryCreate(home, ReturnUrl, out var uri) && home.IsBaseOf(uri) ? uri : home;
+        Navigation.NavigateTo(target.AbsoluteUri, forceLoad: true, replace: true);
+    }
+}

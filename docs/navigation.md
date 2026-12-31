@@ -8,7 +8,9 @@
 
 ```razor
 @using Microsoft.AspNetCore.Components.Routing
+@using Vela.Blazor
 
+<VNavigationProgress />
 <Router AppAssembly="typeof(App).Assembly">
     <Found Context="route">
         <CascadingValue Value="route">
@@ -22,6 +24,46 @@
 将 MainLayout 所在命名空间加入 `_Imports.razor`。仅部分页面使用工作区时，也可在对应页面或子目录的 `_Imports.razor` 指定 `@layout MainLayout`。避免在布局自己所在目录循环应用同一个布局。
 
 Blazor Web App 可以将交互模式放在 `Routes` 上，例如 `<Routes @rendermode="InteractiveServer" />`。布局、菜单和页面正文处于同一交互边界内，`Body` 和图标模板无需序列化。纯静态 SSR 会展开全部路由链接。
+
+## 导航进度条
+
+[VNavigationProgress](components/VNavigationProgress.md) 在页面顶部显示一条跟随主题强调色的细线。把它放在 `Router` 前或常驻布局中，全站只放一次。启用 Vela 样式并保留 Blazor 启动脚本，自动导航无需注册服务。可参考[文档站](../samples/Vela.Docs/Routes.razor)和[管理后台](../samples/Vela.Admin/Components/Routes.razor)。
+
+默认高度 2px。等候超过 120ms 才显示，显示后至少保持 300ms，再填满、淡出。它提示用户仍在等待，无法反映实际下载比例。需要显示真实百分比时使用 [VProgress](components/VProgress.md)。
+
+| 场景 | 行为 |
+| --- | --- |
+| Interactive Server、WebAssembly、Auto | 浏览器跟踪站内地址变化，路由更新传到页面后结束。仅改变锚点时保持隐藏。 |
+| 静态 SSR | 使用 `blazor.web.js` 的增强导航开始和结束事件。流式响应中的中间更新不会提前收起进度条。 |
+| 整页跳转、首次启动 | 旧页面销毁时进度会重置。首次加载 WebAssembly 运行时请使用宿主的启动提示。 |
+
+### 等待业务数据
+
+如果页面切换后还需异步查询，在 `Program.cs` 注册作用域服务。预渲染的 WebAssembly 或 Auto 应用在服务端和客户端各注册一次。
+
+```csharp
+using Vela.Blazor;
+
+builder.Services.AddScoped<VNavigationProgressService>();
+```
+
+在页面、`Router.OnNavigateAsync` 回调或其他交互式组件中为每项异步操作保留一个句柄。将取消令牌传给实际请求。
+
+```razor
+@inject VNavigationProgressService Progress
+
+<VButton OnClick="RefreshAsync">刷新</VButton>
+
+@code {
+    private async Task RefreshAsync()
+    {
+        using var loading = Progress.Start();
+        await Task.Delay(1200); // 换成实际请求
+    }
+}
+```
+
+`Start()` 返回 `IDisposable`。正常完成、取消或抛出异常时，`using` 都会释放句柄。并发任务共用一条进度条，全部释放且导航结束后才收起。`IsBusy` 只反映当前作用域中仍在执行的手动任务。页面离开时应取消不再需要的请求。见[并发和取消示例](../samples/Vela.Docs/Blocks/NavigationProgressTasks.razor)。
 
 ## 布局
 

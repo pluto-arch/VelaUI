@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json.schemastore.org/template",
+  "author": "Vela",
+  "classifications": ["Web", "Blazor", "Admin"],
+  "identity": "Vela.Blazor.Admin.Web",
+  "name": "Vela Admin · Blazor Web App",
+  "shortName": "vela-admin",
+  "sourceName": "Vela.Admin",
+  "preferNameDirectory": true,
+  "tags": { "language": "C#", "type": "project" },
+  "symbols": {
+    "interactivity": {
+      "type": "parameter",
+      "datatype": "choice",
+      "defaultValue": "Server",
+      "description": "Global interactivity for the Blazor Web App.",
+      "choices": [
+        { "choice": "Server", "description": "Interactive Server" },
+        { "choice": "Auto", "description": "Interactive Auto" },
+        { "choice": "WebAssembly", "description": "Interactive WebAssembly with a web host" }
+      ]
+    },
+    "browser": { "type": "computed", "value": "(interactivity != \"Server\")" },
+    "server": { "type": "computed", "value": "(interactivity != \"WebAssembly\")" },
+    "mode": {
+      "type": "generated",
+      "generator": "join",
+      "parameters": { "symbols": [ { "type": "const", "value": "RenderMode.Interactive" }, { "type": "ref", "value": "interactivity" } ] },
+      "replaces": "RenderMode.InteractiveServer"
+    }
+  },
+  "sources": [
+    { "source": "host" },
+    { "source": "ui", "condition": "(!browser)" },
+    { "source": "ui", "target": "Client", "condition": "(browser)" },
+    { "source": "client", "target": "Client", "condition": "(browser)" },
+    { "source": "api", "condition": "(browser)" }
+  ],
+  "primaryOutputs": [ { "path": "Vela.Admin.csproj" } ]
+}

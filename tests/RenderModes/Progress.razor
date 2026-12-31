@@ -1,0 +1,8 @@
+@page "/progress"
+@page "/progress/next"
+@inject NavigationManager Navigation
+
+<VNavigationProgress />
+<h1>@Navigation.ToBaseRelativePath(Navigation.Uri)</h1>
+<a href="progress/next">Next step</a>
+<a href="progress">First step</a>

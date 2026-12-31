@@ -51,6 +51,13 @@ internal static class GuideExport
             md.AppendLine($"[本地交互预览](http://127.0.0.1:5168/{guide.Url}) · [组件对照表](../shadcn-coverage.md)").AppendLine();
             md.AppendLine("[接入 Vela](../../README.md) 后，在 `_Imports.razor` 中引入以下命名空间。布局类见 [examples.css](../../samples/Vela.Docs/wwwroot/examples.css)。").AppendLine();
             md.AppendLine("```razor").AppendLine(GuidePage.Imports).AppendLine("```");
+            if (guide.Name == "VNavigationProgress")
+            {
+                md.AppendLine().AppendLine("在 `Routes.razor` 的 `Router` 前放置一个实例。仅跟踪路由无需注册服务。见[导航接入指南](../navigation.md#导航进度条)。").AppendLine();
+                md.AppendLine("```razor").AppendLine(GuidePage.ProgressSetup).AppendLine("```");
+                md.AppendLine().AppendLine("手动任务还需在 `Program.cs` 注册服务。").AppendLine();
+                md.AppendLine("```csharp").AppendLine(GuidePage.ProgressRegistration).AppendLine("```");
+            }
             foreach (var example in guide.Examples)
             {
                 md.AppendLine().AppendLine($"## {example.Title}").AppendLine();

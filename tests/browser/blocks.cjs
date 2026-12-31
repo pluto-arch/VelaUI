@@ -13,6 +13,14 @@ module.exports = async function blocks({page,visit,audit,shot}) {
   await page.evaluate(()=>sessionStorage.clear()).catch(()=>{});
   await visit('/blocks');
   await stage.locator('.vb-app').waitFor();
+  const instructions = page.locator('.admin-templates');
+  await instructions.locator('summary').click();
+  const commands = await instructions.locator('code').innerText();
+  assert.match(commands, /vela-admin -n BackOffice/);
+  assert.match(commands, /--interactivity Auto/);
+  assert.match(commands, /--interactivity WebAssembly/);
+  assert.match(commands, /vela-admin-wasm/);
+  await instructions.locator('summary').click();
   const [starter] = await Promise.all([page.waitForEvent('download'), page.locator('.admin-download').click()]);
   assert.equal(starter.suggestedFilename(), 'Vela.Admin.zip');
   assert.equal(await starter.failure(), null);

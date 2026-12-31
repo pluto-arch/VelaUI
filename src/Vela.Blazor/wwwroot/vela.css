@@ -420,6 +420,26 @@
   .v-progress::-webkit-progress-bar { background:var(--vela-subtle) }
   .v-progress::-webkit-progress-value { background:var(--vela-accent); border-radius:inherit; transition:width var(--vela-speed) }
   .v-progress::-moz-progress-bar { background:var(--vela-accent) }
+  .v-navigation-progress {
+    position:fixed; inset:0 0 auto; z-index:1100; pointer-events:none;
+    visibility:hidden; opacity:0; color-scheme:var(--vela-scheme); color:var(--vela-accent);
+  }
+  .v-navigation-progress::before {
+    content:""; display:block; height:100%; background:currentColor;
+    transform-origin:left; transform:scaleX(.05);
+  }
+  .v-navigation-progress:dir(rtl)::before { transform-origin:right }
+  .v-navigation-progress > .v-spinner { position:absolute; inset-block-start:12px; inset-inline-end:16px; color:inherit }
+  .v-navigation-progress:not([data-state]) > .v-spinner { animation:none }
+  .v-navigation-progress[data-state] { visibility:visible }
+  .v-navigation-progress[data-state=running] { opacity:1 }
+  .v-navigation-progress[data-state=running]::before { transform:scaleX(.9) }
+  .v-navigation-progress[data-state=finishing]::before { transform:scaleX(1) }
+  @media (prefers-reduced-motion:no-preference) {
+    .v-navigation-progress[data-state=running]::before { transition:transform 12s cubic-bezier(.04,.52,.15,1) }
+    .v-navigation-progress[data-state=finishing]::before { transition:transform 160ms ease-out }
+    .v-navigation-progress[data-state=finishing] { transition:opacity 150ms 160ms }
+  }
   .v-spinner { display:inline-block; vertical-align:middle; flex:none; width:20px; height:20px; color:var(--vela-accent); border-radius:50%; border:2px solid; border-right-color:transparent; animation:v-spin .8s linear infinite }
   .v-spinner[data-size=Small] { width:15px; height:15px }
   .v-spinner[data-size=Large] { width:28px; height:28px; border-width:3px }

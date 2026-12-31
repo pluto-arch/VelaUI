@@ -37,6 +37,22 @@
                 <a class="route-demo-link" href="workspace/projects">@L("体验 Router 与 Layout 联动 ↗", "Explore Router and Layout integration ↗")</a>
             }
         </p>
+        @if (Current.Name == "VNavigationProgress")
+        {
+            <section id="setup">
+                <h2>@L("接入路由", "Connect to the router")</h2>
+                <p>@L("把这行放到 Routes.razor 的 Router 前面。全站只需一个实例，自动跟随路由无需注册服务。", "Place this line before the Router in Routes.razor. Use one instance per app. Automatic navigation tracking needs no service registration.")</p>
+                <Code Text='@("<VNavigationProgress />")' />
+                <details class="layout-source">
+                    <summary>@L("自定义高度、延时和旋转指示器", "Customize height, timing and spinner")</summary>
+                    <Code Text="@ProgressSetup" />
+                </details>
+                <details class="layout-source">
+                    <summary>@L("手动任务 · Program.cs", "Manual tasks · Program.cs")</summary>
+                    <Code Text="@ProgressRegistration" Language="C#" />
+                </details>
+            </section>
+        }
         @foreach (var demo in Current.Examples)
         {
             <section class="lesson" id="@demo.Type.Name" @key="demo">
@@ -118,6 +134,7 @@
     </article>
     <aside class="toc" aria-label="@L("本页内容", "On this page")">
         <strong>@L("本页内容", "On this page")</strong>
+        @if (Current.Name == "VNavigationProgress") { <a href="@(Current.Url + "#setup")">@L("接入路由", "Connect to the router")</a> }
         @foreach (var demo in Current.Examples)
         {
             <a href="@($"{Current.Url}#{demo.Type.Name}")">@demo.Title</a>
@@ -130,6 +147,8 @@
 </div>
 
 @code {
+    internal const string ProgressSetup = """<VNavigationProgress Height="3" Delay="120" MinimumDuration="300" ShowSpinner />""";
+    internal const string ProgressRegistration = "builder.Services.AddScoped<VNavigationProgressService>();";
     private readonly HashSet<Type> compact = [];
     private void Toggle(Type type)
     {

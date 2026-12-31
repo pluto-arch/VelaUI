@@ -1,3 +1,4 @@
+@using Microsoft.AspNetCore.Components.Web
 <!DOCTYPE html>
 <html lang="zh-CN" data-vela-theme="system">
 <head>
@@ -7,10 +8,10 @@
     <link rel="icon" href="sail.svg" />
     <link rel="stylesheet" href="@Assets["_content/Vela.Blazor/vela.css"]" />
     <link rel="stylesheet" href="@Assets["admin.css"]" />
-    <HeadOutlet @rendermode="InteractiveServer" />
+    <HeadOutlet @rendermode="RenderMode.InteractiveServer" />
 </head>
 <body>
-    <Routes @rendermode="InteractiveServer" />
+    <Routes @rendermode="RenderMode.InteractiveServer" />
     <script src="_framework/blazor.web.js"></script>
 </body>
 </html>
