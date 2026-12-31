@@ -1,10 +1,6 @@
 name: Vela NuGet
 
 on:
-  # First private package smoke test only. Remove after the first run.
-  push:
-    branches: [main]
-    paths: ['templates/Vela.Templates.csproj']
   workflow_dispatch:
     inputs:
       publish_version:
