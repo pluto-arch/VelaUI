@@ -9,6 +9,12 @@
   "preferNameDirectory": true,
   "tags": { "language": "C#", "type": "project" },
   "symbols": {
+    "httpPort": {
+      "type": "generated",
+      "generator": "port",
+      "parameters": { "low": 5001, "high": 5300 },
+      "replaces": "5179"
+    },
     "framework": {
       "type": "parameter",
       "datatype": "choice",

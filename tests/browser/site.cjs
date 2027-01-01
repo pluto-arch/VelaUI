@@ -193,15 +193,23 @@ module.exports = async function site({page, visit, audit}) {
     await templates.getByRole('button',{name:label,exact:true}).click();
     await templates.locator('.start-modes [aria-pressed=true]').filter({hasText:label}).waitFor();
     assert.equal(await commands.nth(1).innerText(), 'dotnet new '+cli+'\ndotnet run --project MyAdmin');
+    const devHelp = templates.locator('details').filter({hasText:'Properties/launchSettings.json'});
+    assert.equal(await devHelp.count(), label === '独立 WASM' ? 0 : 1);
+    if (label === 'Server') {
+      await devHelp.locator('summary').click();
+      assert.equal(await devHelp.locator('pre').innerText(), 'dotnet run --project MyAdmin -e ASPNETCORE_ENVIRONMENT=Development');
+      await devHelp.locator('summary').click();
+    }
     await click('.NET 11');
     await commands.nth(1).filter({hasText:'--framework net11.0'}).waitFor();
     assert.equal(await commands.nth(1).innerText(), 'dotnet new '+cli+' --framework net11.0\ndotnet run --project MyAdmin');
     await click('.NET 10');
     await commands.nth(1).filter({hasText:'--framework net11.0'}).waitFor({state:'hidden'});
   }
-  await templates.locator('summary').click();
+  const manageTemplates = templates.getByText('查看或卸载已安装的模板',{exact:true});
+  await manageTemplates.click();
   await templates.getByText('dotnet new list vela-admin',{exact:true}).waitFor();
-  await templates.locator('summary').click();
+  await manageTemplates.click();
   await click('已点击 0 次');
   await button('已点击 1 次').waitFor();
   await click('静态 SSR');

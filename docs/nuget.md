@@ -47,7 +47,7 @@ dotnet run --no-restore --project artifacts/MyPortal/MyPortal.csproj
 1. `tests/verify.sh` 分别在 net10.0 和 net11.0 上运行组件测试，包括 .NET 11 新增的异步 EditContext 校验和虚拟行标识检查。
 2. `tests/nuget.sh` 通过本地源映射和隔离的全局包目录还原消费项目。`tests/check-skills.py` 检查编译和运行期选中的 DLL、每个框架的 ASP.NET Core 依赖组、六个 Skill、相对链接和示例索引。消费项目从还原包中提取示例并作为 Razor 编译。
 3. `tests/skill-tools.sh` 在临时目录安装固定版本的 [dotnet-inspect](https://www.nuget.org/packages/dotnet-inspect) 和 [dotnet-package-skills](https://www.nuget.org/packages/dotnet-package-skills)。检查包和项目发现结果，预览、安装、比对所有文件，安装后再次编译。测试不会向当前仓库写入技能。
-4. 脚本分别切换到 .NET 10、11 SDK，检查每种模板的目标框架、版本、实际还原路径和生成的 README。Server、独立 WASM 扫描根项目，Auto 和托管 WASM 扫描 Client。GitHub Actions 还会在 Chromium 中验证八个发布结果。
+4. 脚本分别切换到 .NET 10、11 SDK，检查每种模板的目标框架、版本、实际还原路径和生成的 README。Server、独立 WASM 扫描根项目，Auto 和托管 WASM 扫描 Client。GitHub Actions 在 Chromium 中验证八个发布结果，还会对六个带 Web 主机的项目执行 `dotnet run`，检查登录页样式、Blazor 脚本和交互。
 
 单独调试 Skill 时可以重用已有工具。两个变量都应是绝对路径。
 
@@ -72,6 +72,25 @@ bash tests/package.sh net11.0
 | `dotnet new vela-admin-wasm -n Dashboard` | 独立 WebAssembly 单项目。发布后将 wwwroot 部署到静态服务，应用路由回退至 index.html |
 
 全部从根项目启动。Web 模板在同一主机处理 Cookie 登录和工作区数据，没有额外的业务层、数据库项目或独立 API 项目。[浏览器交互模式](https://learn.microsoft.com/aspnet/core/blazor/components/render-modes?view=aspnetcore-10.0)需要独立的 Client 构建入口。独立 WASM 只在当前标签页中模拟登录和数据。所有模板都允许自行选择演示身份，接入生产前应替换身份提供方、数据存储并在服务端授权。
+
+### 本地登录页缺少样式或无法交互
+
+从 `0.1.0-preview.4` 开始，Web 模板会生成 `Properties/launchSettings.json`，为本地开发选择端口。使用 `dotnet run` 启动后，打开终端显示的地址。更新模板包不会修改已创建的项目。
+
+如果 `admin.css` 正常，`_content/Vela.Blazor/vela.css` 和 `_framework/blazor.web.js` 返回 404 或 500，请先检查 Web 主机启动日志中的环境。用 `0.1.0-preview.3` 模板创建的 Web 项目缺少 `Properties/launchSettings.json`。在项目目录执行 `dotnet run -e ASPNETCORE_ENVIRONMENT=Development` 可临时启用开发静态资源。要让普通的 `dotnet run` 也生效，可在主机的 `Properties/launchSettings.json` 中添加以下启动配置，然后重启进程。如果已有启动配置，只需在所用的 Project 配置中合并环境变量。
+
+```json
+{
+  "profiles": {
+    "http": {
+      "commandName": "Project",
+      "environmentVariables": { "ASPNETCORE_ENVIRONMENT": "Development" }
+    }
+  }
+}
+```
+
+本地启动配置只用于开发。生产环境部署 `dotnet publish -c Release` 输出的完整目录，保留其中的 `wwwroot`。将服务工作目录设为发布目录，或显式指定内容根目录，例如 `dotnet /srv/MyAdmin/MyAdmin.dll --contentRoot /srv/MyAdmin`。
 
 仓库维护者可用 `dotnet run --project samples/Vela.Docs -- --export-admin Vela.Admin.zip` 在本地导出完整的 Server 源码。离线模板的短名称为 `vela-admin-source`。如以前通过 ZIP 安装过同名的 `vela-admin`，请用 `dotnet new uninstall` 查看安装目录，再用 `dotnet new uninstall <旧目录的绝对路径>` 移除旧注册。
 

@@ -43,6 +43,12 @@ async function main() {
   try {
     await page.goto('/');
     await heading('登录管理后台');
+    const styles = await page.evaluate(() => Array.from(document.styleSheets)
+      .filter(sheet => sheet.href && sheet.cssRules.length)
+      .map(sheet => new URL(sheet.href).pathname));
+    assert.ok(styles.some(path => /^\/_content\/Vela\.Blazor\/vela(?:\.[\w-]+)?\.css$/.test(path)), 'Vela stylesheet missing');
+    assert.ok(styles.some(path => /^\/admin(?:\.[\w-]+)?\.css$/.test(path)), 'Admin stylesheet missing');
+    await page.waitForFunction(() => typeof window.Blazor?.start === 'function');
     await audit('login');
     if (mode === 'Wasm') {
       // Simulate disabled storage for a single attempt. A failed write must not redirect.

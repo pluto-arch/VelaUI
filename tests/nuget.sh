@@ -86,6 +86,7 @@ for major in 10 11; do
         fi
         if [[ "$mode" != Wasm ]]; then
             grep -Fq "RenderMode.Interactive$mode\"" "$mode/Components/App.razor"
+            test -s "$mode/Properties/launchSettings.json"
         fi
         grep -Fq "dotnet-package-skills install --source ${direct#*/} --dry-run" "$mode/README.md"
         grep -Fq "$target" "$mode/README.md"
@@ -98,6 +99,9 @@ for major in 10 11; do
         dotnet publish "$project" -c Release -warnaserror --no-restore -o "$work/pub-$target-$mode"
         grep -Fq "\"Vela.Blazor/$version\"" "$mode/obj/project.assets.json"
         if [[ "${VELA_TEST_BROWSER:-0}" == 1 ]]; then
+            if [[ "$mode" != Wasm ]]; then
+                bash "$repo/tests/admin-browser.sh" "$mode" "$project"
+            fi
             bash "$repo/tests/admin-browser.sh" "$mode" "$work/pub-$target-$mode"
         fi
     done

@@ -103,6 +103,14 @@
             </div>
             <p aria-live="polite">@L(mode.Description, mode.EnglishDescription)</p>
             <Code Language="Shell" Text="@($"{mode.Command}{FrameworkOption}\ndotnet run --project MyAdmin")" />
+            @if (!mode.Standalone)
+            {
+                <details>
+                    <summary>@L("本地运行时样式或 Blazor 脚本加载失败", "Styles or Blazor scripts fail to load locally")</summary>
+                    <p>@L("检查 Web 项目的 Properties/launchSettings.json。旧模板如果缺少该文件，可以用下面的命令在开发环境启动。生产部署请使用 dotnet publish 的完整输出。", "Check Properties/launchSettings.json in the web host. If an older template omitted this file, use the command below to run locally in Development. Deploy the complete output of dotnet publish to production.")</p>
+                    <Code Language="Shell" Text="dotnet run --project MyAdmin -e ASPNETCORE_ENVIRONMENT=Development" />
+                </details>
+            }
             <p>@L("在空目录中执行所选命令，打开终端显示的地址。用管理员身份编辑成员，或以访客身份查看只读页面。上线前请替换演示登录和数据存储，并在服务端校验权限。", "Run the selected commands in an empty directory and open the URL printed in the terminal. Try editing members as an admin or browsing as a viewer. Replace demo authentication and storage and enforce permissions on the server before deployment.")</p>
             <details>
                 <summary>@L("查看或卸载已安装的模板", "List or uninstall templates")</summary>
@@ -146,7 +154,7 @@
             await JS.InvokeVoidAsync("velaDemo.revealStartSection");
     }
 
-    private sealed record AdminMode(string Label, string EnglishLabel, string Command, string Description, string EnglishDescription);
+    private sealed record AdminMode(string Label, string EnglishLabel, string Command, string Description, string EnglishDescription, bool Standalone = false);
     private static readonly AdminMode[] Modes =
     [
         new("Server", "Server", "dotnet new vela-admin -n MyAdmin",
@@ -160,7 +168,7 @@
             "The Web host prerenders pages and serves data. The Client project handles interactions in the browser."),
         new("独立 WASM", "Standalone WASM", "dotnet new vela-admin-wasm -n MyAdmin",
             "独立 WebAssembly 单项目，可部署到静态站点。演示身份和数据只保存在当前标签页。",
-            "One standalone WebAssembly project for static hosting. Demo identity and data stay in the current browser tab.")
+            "One standalone WebAssembly project for static hosting. Demo identity and data stay in the current browser tab.", Standalone: true)
     ];
     private AdminMode mode = Modes[0];
     private bool net11;

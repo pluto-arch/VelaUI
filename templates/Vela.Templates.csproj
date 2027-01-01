@@ -26,6 +26,7 @@
              Exclude="$(Admin)/Components/App.razor;$(Admin)/Components/Routes.razor;$(Admin)/Components/Shared/SignIn.razor;$(Admin)/Components/Shared/SignOut.razor"
              PackagePath="content/web/ui/Components/;content/wasm/Components/" />
     <Content Include="$(Admin)/Data/Team.cs" PackagePath="content/web/ui/Data/;content/wasm/Data/" />
+    <Content Include="$(Admin)/Properties/launchSettings.json" PackagePath="content/web/host/Properties/" />
     <Content Include="$(Admin)/wwwroot/admin.css;$(Admin)/wwwroot/sail.svg" PackagePath="content/web/host/wwwroot/;content/wasm/wwwroot/" />
     <Content Include="$(Admin)/Components/Shared/SignIn.razor;$(Admin)/Components/Shared/SignOut.razor" PackagePath="content/web/ui/Components/Shared/" />
     <Content Include="$(Admin)/Components/App.razor" PackagePath="content/web/host/Components/" />

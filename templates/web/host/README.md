@@ -4,6 +4,8 @@
 
 在这个目录执行 `dotnet run`。选择演示身份后尝试成员编辑、角色筛选和主题切换。运行 `dotnet publish -c Release` 可发布整个应用。
 
+本地启动时请保留 `Properties/launchSettings.json`，打开终端输出的地址。部署时请保留完整的发布目录和其中的 `wwwroot`，并将服务工作目录设为发布目录，确保应用能加载样式和 Blazor 脚本。
+
 - 应用入口在 Program.cs，演示登录和工作区缓存在 Data/DemoWorkspace.cs。
 - 交互式页面在 Components/Pages/Manage。使用浏览器运行时时，Components 位于 Client 下，TeamEndpoints.cs 在同一 Web 主机中处理数据请求。
 - 在 Components/Layout/MainLayout.razor 添加菜单，Components/Routes.razor 管理授权、路由和进度条。

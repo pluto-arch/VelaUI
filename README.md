@@ -10,10 +10,10 @@ Vela 是支持 .NET 10 和 .NET 11 的开源 Blazor UI 组件库，提供表单�
 
 ## 快速开始
 
-当前源码版本 `0.1.0-preview.3`。在已有的 Blazor 项目中安装组件库，将 MyApp 替换为项目路径。使用 Auto 或托管 WebAssembly 时，选择编译页面的 Client 项目。
+当前源码版本 `0.1.0-preview.4`。在已有的 Blazor 项目中安装组件库，将 MyApp 替换为项目路径。使用 Auto 或托管 WebAssembly 时，选择编译页面的 Client 项目。
 
 ```sh
-dotnet add MyApp package Vela.Blazor --version 0.1.0-preview.3
+dotnet add MyApp package Vela.Blazor --version 0.1.0-preview.4
 ```
 
 在 `_Imports.razor` 中添加 `@using Vela.Blazor`，并在应用的 `<head>` 中加载样式。
@@ -55,7 +55,7 @@ dotnet add MyApp package Vela.Blazor --version 0.1.0-preview.3
 参见[快速开始中的后台模板指南](https://velaui.dotnetgeek.club/start#templates)。先安装模板包，再从下表任选一个命令创建后台项目。默认生成 .NET 10 项目。使用 .NET 11 SDK 时，在命令末尾加 `--framework net11.0` 即可切换目标框架。生成的项目引用同版组件库。源码打包和离线试用见[本地安装、验证与发布配置](docs/nuget.md)。
 
 ```sh
-dotnet new install Vela.Blazor.Templates@0.1.0-preview.3
+dotnet new install Vela.Blazor.Templates@0.1.0-preview.4
 ```
 
 | 运行模式 | 创建命令 | 生成结构 |
@@ -341,7 +341,7 @@ dotnet-package-skills install --source MyApp.csproj --dry-run
 dotnet-package-skills install --source MyApp.csproj
 ```
 
-将 MyApp.csproj 替换为直接引用 Vela.Blazor 的项目。工具会检查该项目的所有直接依赖。只需本版 Vela 时，可改用 `dotnet-package-skills install --package Vela.Blazor@0.1.0-preview.3`。参阅 [AI Agent 集成](https://velaui.dotnetgeek.club/agents) 了解六个 Skill、安装目录与验证方法。
+将 MyApp.csproj 替换为直接引用 Vela.Blazor 的项目。工具会检查该项目的所有直接依赖。只需本版 Vela 时，可改用 `dotnet-package-skills install --package Vela.Blazor@0.1.0-preview.4`。参阅 [AI Agent 集成](https://velaui.dotnetgeek.club/agents) 了解六个 Skill、安装目录与验证方法。
 
 | Skill | 适用任务 |
 | --- | --- |

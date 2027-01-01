@@ -10,10 +10,10 @@ Vela is an open-source Blazor UI library for .NET 10 and .NET 11. It includes fo
 
 ## Quick start
 
-The current source version is `0.1.0-preview.3`. To install Vela in an existing Blazor app, replace `MyApp` with the path to your project. For Interactive Auto or hosted WebAssembly, use the Client project that compiles your pages.
+The current source version is `0.1.0-preview.4`. To install Vela in an existing Blazor app, replace `MyApp` with the path to your project. For Interactive Auto or hosted WebAssembly, use the Client project that compiles your pages.
 
 ```sh
-dotnet add MyApp package Vela.Blazor --version 0.1.0-preview.3
+dotnet add MyApp package Vela.Blazor --version 0.1.0-preview.4
 ```
 
 Add `@using Vela.Blazor` to `_Imports.razor` and load the stylesheet in your app’s `<head>`.
@@ -57,7 +57,7 @@ To export the Server source for offline use, run `dotnet run --project samples/V
 Follow the [admin template guide](https://velaui.dotnetgeek.club/start#templates) or install the template package below and choose one command from the table. Projects target .NET 10 by default. With the .NET 11 SDK, append `--framework net11.0` to the creation command to target .NET 11. Generated projects reference the matching version of Vela.Blazor. See [packaging and verification](docs/nuget.md) to build and try the packages locally.
 
 ```sh
-dotnet new install Vela.Blazor.Templates@0.1.0-preview.3
+dotnet new install Vela.Blazor.Templates@0.1.0-preview.4
 ```
 
 | Render mode | Create a project | Project structure |
@@ -347,7 +347,7 @@ dotnet-package-skills install --source MyApp.csproj --dry-run
 dotnet-package-skills install --source MyApp.csproj
 ```
 
-Replace `MyApp.csproj` with the project that references `Vela.Blazor` directly. The tool checks all direct dependencies of that project. To install only the skills from this version of Vela, use `dotnet-package-skills install --package Vela.Blazor@0.1.0-preview.3`. See [coding agent integration](https://velaui.dotnetgeek.club/agents) for details on the six skills, installation paths, and verification.
+Replace `MyApp.csproj` with the project that references `Vela.Blazor` directly. The tool checks all direct dependencies of that project. To install only the skills from this version of Vela, use `dotnet-package-skills install --package Vela.Blazor@0.1.0-preview.4`. See [coding agent integration](https://velaui.dotnetgeek.club/agents) for details on the six skills, installation paths, and verification.
 
 | Skill | Tasks |
 | --- | --- |
