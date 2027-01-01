@@ -2,6 +2,9 @@
 
 **简体中文** · [English](README.en.md)
 
+[![Vela.Blazor 的 NuGet 版本](https://img.shields.io/nuget/vpre/Vela.Blazor?logo=nuget&logoColor=white&label=Vela.Blazor&color=08796a)](https://www.nuget.org/packages/Vela.Blazor)
+[![Vela.Blazor.Templates 的 NuGet 版本](https://img.shields.io/nuget/vpre/Vela.Blazor.Templates?logo=nuget&logoColor=white&label=Vela.Blazor.Templates&color=08796a)](https://www.nuget.org/packages/Vela.Blazor.Templates)
+
 [官方文档](https://velaui.dotnetgeek.club/) · [组件库](https://www.nuget.org/packages/Vela.Blazor) · [后台模板](https://www.nuget.org/packages/Vela.Blazor.Templates) · [问题反馈](https://github.com/pluto-arch/VelaUI/issues) · [MIT 许可](LICENSE)
 
 Vela 是支持 .NET 10 和 .NET 11 的开源 Blazor UI 组件库，提供表单、数据表格、导航、图表、AI 对话组件和后台项目模板。NuGet 包内包含样式、交互脚本和面向编程助手的六个 Skill。

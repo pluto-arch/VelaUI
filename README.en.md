@@ -2,6 +2,9 @@
 
 [简体中文](README.md) · **English**
 
+[![Vela.Blazor NuGet version](https://img.shields.io/nuget/vpre/Vela.Blazor?logo=nuget&logoColor=white&label=Vela.Blazor&color=08796a)](https://www.nuget.org/packages/Vela.Blazor)
+[![Vela.Blazor.Templates NuGet version](https://img.shields.io/nuget/vpre/Vela.Blazor.Templates?logo=nuget&logoColor=white&label=Vela.Blazor.Templates&color=08796a)](https://www.nuget.org/packages/Vela.Blazor.Templates)
+
 [Documentation](https://velaui.dotnetgeek.club/) · [NuGet package](https://www.nuget.org/packages/Vela.Blazor) · [Admin templates](https://www.nuget.org/packages/Vela.Blazor.Templates) · [Report an issue](https://github.com/pluto-arch/VelaUI/issues) · [MIT license](LICENSE)
 
 Vela is an open-source Blazor UI library for .NET 10 and .NET 11. It includes forms, data grids, navigation, charts, AI chat components, and admin project templates. The NuGet package ships with styles, JavaScript modules, and six skills for coding agents.
