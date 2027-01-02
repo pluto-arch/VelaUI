@@ -9,7 +9,7 @@ Vela 是支持 .NET 10 和 .NET 11 的 Blazor 组件库，提供表单、导航�
 将 MyApp 替换成 Blazor 项目的路径。在支持浏览器交互的 Blazor Web App 中，向编译页面组件的 Client 项目添加引用。
 
 ```sh
-dotnet add MyApp package Vela.Blazor --version 0.1.0-preview.4
+dotnet add MyApp package Vela.Blazor --version 0.1.0-preview.5
 ```
 
 在组件目录的 `_Imports.razor` 中添加命名空间。
@@ -49,7 +49,7 @@ dotnet-package-skills install --source MyApp.csproj --dry-run
 dotnet-package-skills install --source MyApp.csproj
 ```
 
-将 MyApp.csproj 替换为直接引用 Vela.Blazor 的项目。工具会检查该项目的所有直接依赖。只需本版 Vela 时，可改用 `dotnet-package-skills install --package Vela.Blazor@0.1.0-preview.4`。参阅 [AI Agent 集成](https://velaui.dotnetgeek.club/agents) 了解六个 Skill、安装目录与验证方法。
+将 MyApp.csproj 替换为直接引用 Vela.Blazor 的项目。工具会检查该项目的所有直接依赖。只需本版 Vela 时，可改用 `dotnet-package-skills install --package Vela.Blazor@0.1.0-preview.5`。参阅 [AI Agent 集成](https://velaui.dotnetgeek.club/agents) 了解六个 Skill、安装目录与验证方法。
 
 ## 许可
 
