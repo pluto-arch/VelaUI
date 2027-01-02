@@ -1041,8 +1041,7 @@
     background:var(--vela-surface); color:var(--vela-text); border:1px solid var(--vela-line); border-radius:var(--vela-radius); box-shadow:var(--vela-shadow)
   }
   .v-chart [data-part=canvas] button:is(:hover,:focus-visible,[aria-pressed=true]) { background:color-mix(in srgb,var(--v-series) 7%,transparent) }
-  .v-chart [data-part=canvas] button:is(:hover,:focus-visible) [data-part=tip],
-  .v-chart [data-part=canvas]:not(:has(button:is(:hover,:focus-visible))) [aria-pressed=true] [data-part=tip] { display:grid; gap:3px }
+  .v-chart [data-part=canvas] button:is(:hover,:focus-visible) [data-part=tip] { display:grid; gap:3px }
   .v-chart [data-part=canvas]:has(button:hover) button:not(:hover) [data-part=tip] { display:none }
   .v-chart [data-part=canvas] button[data-high] [data-part=tip] { top:auto; bottom:5px }
   .v-chart [data-part=canvas] button[data-dismissed] [data-part=tip] { visibility:hidden }

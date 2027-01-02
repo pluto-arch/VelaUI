@@ -91,15 +91,25 @@ module.exports = async function visual({page,visit,audit}) {
   assert.equal(await style(page.locator('#ChartArea .v-chart'),'--vela-speed'),'150ms');
   const area = page.locator('#ChartArea');
   const canvas = area.locator('[data-part=canvas]');
-  const point = canvas.getByRole('button').nth(3);
-  await point.hover();
-  await point.locator('[data-part=tip]').filter({hasText:'71%'}).waitFor();
-  await point.click();
+  for (const example of ['ChartLine','ChartCombo','ChartArea']) {
+    const plot = page.locator(`#${example} [data-part=canvas]`);
+    const target = plot.getByRole('button').nth(3);
+    await target.hover();
+    await target.locator('[data-part=tip]').waitFor();
+    await target.click();
+    await plot.locator('button[aria-pressed=true]').waitFor();
+    await page.mouse.move(0,0);
+    assert.equal(await plot.locator('[data-part=tip]:visible').count(),0,`${example} tooltip after pointer exit`);
+    assert.equal(await target.getAttribute('aria-pressed'),'true');
+  }
   await area.getByText('上次查看 · 14:00 · 71%').waitFor();
-  await page.mouse.move(0,0);
-  await point.locator('[data-part=tip]').waitFor();
+  const point = canvas.getByRole('button').nth(3);
+  await point.press('Tab');
+  await page.keyboard.press('Shift+Tab');
+  await point.locator('[data-part=tip]').filter({hasText:'71%'}).waitFor();
   await point.press('Escape');
   await point.locator('[data-part=tip]').waitFor({state:'hidden'});
+  assert.equal(await point.getAttribute('aria-pressed'),'false');
   const ring = page.locator('#ChartDonut [data-part=ring]');
   const legend = page.locator('#ChartDonut [data-part=breakdown]');
   await legend.getByRole('button').nth(1).press('Enter');
