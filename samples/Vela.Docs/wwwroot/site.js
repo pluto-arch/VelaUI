@@ -10,9 +10,12 @@ window.velaDemo = {
     return getComputedStyle(document.documentElement).colorScheme === 'dark' ||
       (document.documentElement.dataset.velaTheme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
   },
-  revealStartSection() {
+  revealSection() {
     // A cross-page Blazor navigation can reset the scroll position after the fragment changes.
     requestAnimationFrame(() => {
+      const current = document.querySelector('.bar nav a[aria-current=page]');
+      if (current && current.parentElement.scrollWidth > current.parentElement.clientWidth)
+        current.parentElement.scrollLeft = current.offsetLeft - current.parentElement.offsetLeft;
       const section = document.getElementById(location.hash.slice(1));
       if (section?.matches('.start-grid section')) section.scrollIntoView();
     });

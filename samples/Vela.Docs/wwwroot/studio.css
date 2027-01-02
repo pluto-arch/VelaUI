@@ -98,6 +98,39 @@
 #export { scroll-margin-top:20px; margin-top:36px }
 #export p,.start-grid p { line-height:1.8; margin:10px 0 16px }
 
+/* Package changelog */
+.headline .release:hover { border-color:var(--vela-accent) }
+.changelog article { margin-inline-start:6px; border-inline-start:1px solid var(--vela-line) }
+.changelog section { position:relative; margin-inline-start:28px }
+.changelog section:first-child { border-top:0; padding-top:6px }
+.change-meta,.change-meta a,.changelog dt a { display:flex; align-items:center; gap:6px }
+.change-meta { position:relative; flex-wrap:wrap; gap:8px 12px; color:var(--vela-muted); font-size:13px; margin-bottom:10px }
+.change-meta::before {
+  content:""; position:absolute; box-sizing:border-box; inset-inline-start:-34px; top:5px; width:11px; height:11px; border:2px solid var(--vela-line);
+  background:var(--vela-background); border-radius:50%; box-shadow:0 0 0 5px var(--vela-background)
+}
+.changelog section:is(:first-child,:target) .change-meta::before { background:var(--vela-accent); border-color:var(--vela-accent) }
+.change-meta a { font:600 13px/1.5 ui-monospace,monospace; color:var(--vela-text) }
+.change-meta a svg { color:var(--vela-muted) }
+.change-meta span { padding:2px 9px; border-radius:20px; background:color-mix(in srgb,var(--vela-accent) 9%,transparent); color:var(--vela-accent); font-size:12px; font-weight:550 }
+.change-meta .unlisted { background:var(--vela-subtle); color:var(--vela-muted) }
+.change-meta time { margin-inline-start:auto; font-variant-numeric:tabular-nums }
+.changelog section h2 { font-size:clamp(18px,2vw,22px); line-height:1.45 }
+.changelog dl { display:grid; grid-template-columns:max-content minmax(0,1fr); gap:12px 22px; margin:18px 0 4px; line-height:1.75 }
+.changelog dt { font-size:13px; font-weight:550 }
+.changelog dt svg { color:var(--vela-muted) }
+.changelog dd { margin:0; color:var(--vela-muted) }
+.changelog a:hover,.changelog a:hover svg { color:var(--vela-accent) }
+.changelog .toc { max-height:calc(100vh - 48px); overflow:auto; scrollbar-width:thin }
+@media(max-width:690px) {
+  .changelog section { margin-inline-start:18px }
+  .change-meta::before { inset-inline-start:-24px }
+  .change-meta time { width:100% }
+  .changelog dl { grid-template-columns:minmax(0,1fr); gap:4px }
+  .changelog dt:not(:first-child) { margin-top:8px }
+  .changelog dt a { width:fit-content }
+}
+
 /* Installation and playground */
 .start-grid { display:grid; grid-template-columns:minmax(0,1fr) 180px; gap:60px; max-width:1060px; margin-bottom:64px }
 .start-title { max-width:1060px }
@@ -154,9 +187,11 @@
 @media (max-width:1120px) {
   .bar nav { margin-left:10px; gap:16px }
 }
-@media (max-width:1020px) {
+@media (max-width:1080px) {
   #find { width:32px; padding:0; background:none; justify-content:center; color:var(--vela-text) }
   #find span,#find kbd { display:none }
+}
+@media (max-width:1020px) {
   .ds-layout { grid-template-columns:250px minmax(0,1fr) }
   .ds-controls { padding:16px }
   .ds-main .tokens,.contrast-row { grid-template-columns:minmax(0,1fr) }
@@ -167,6 +202,8 @@
 @media (max-width:840px) {
   .start-grid { grid-template-columns:minmax(0,1fr) }
   .start-grid .toc { display:none }
+}
+@media (max-width:920px) {
   .bar { height:auto; flex-wrap:wrap; padding-top:8px; gap:2px 8px }
   .bar .brand { font-size:21px; gap:6px }
   .bar nav { margin:0; order:1; width:100%; font-size:13px; overflow-x:auto; scrollbar-width:thin; gap:16px; padding:10px 2px }
@@ -284,12 +321,13 @@
 .language-switch:focus-visible { outline:2px solid var(--vela-accent); outline-offset:2px }
 html:lang(en) .filters { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin; gap:clamp(16px,1.75vw,26px) }
 html:lang(en) .filters button { flex:none; white-space:nowrap; margin-bottom:0 }
-html:lang(en) .bar nav { margin-left:10px; gap:16px }
-@media(max-width:1280px) {
+html:lang(en) .bar nav { margin-left:10px; gap:16px; font-size:13px }
+html:lang(en) #find { width:188px }
+@media(max-width:1320px) {
   html:lang(en) #find { width:32px; padding:0; background:none; justify-content:center }
   html:lang(en) #find span,html:lang(en) #find kbd { display:none }
 }
-@media(max-width:1080px) {
+@media(max-width:1150px) {
   html:lang(en) .bar { height:auto; flex-wrap:wrap; padding-top:8px; gap:2px 8px }
   html:lang(en) .bar nav { margin:0; order:1; width:100%; font-size:13px; overflow-x:auto; scrollbar-width:thin; gap:16px; padding:10px 2px }
   html:lang(en) .bar nav a { line-height:26px }

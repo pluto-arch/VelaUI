@@ -68,7 +68,7 @@ module.exports = async function site({page, visit, audit}) {
     await page.locator('#find[data-ready=true]').waitFor();
     assert.ok((await footer.textContent()).includes(docsLabel));
     const active = page.locator('header nav [aria-current=page]');
-    assert.equal(new URL(await active.getAttribute('href'),origin).pathname, path.split('?')[0]);
+    assert.equal(new URL(await active.getAttribute('href'),origin).pathname, new URL(path,origin).pathname);
     assert.ok((await page.title()).startsWith(title), await page.title());
     assert.equal(await page.evaluate(() => performance.timeOrigin), initialDocument);
   };
@@ -76,7 +76,30 @@ module.exports = async function site({page, visit, audit}) {
     await page.locator(`header nav a[href="${path.slice(1) || '/'}"]`).click();
     await checkRoute(path, ...expected);
   };
+  const checkRelease = async (version, text) => {
+    await checkRoute('/changelog#v' + version, '更新日志');
+    const section = page.locator(`.changelog section[id="v${version}"]`).filter({hasText:text});
+    await section.waitFor();
+    await page.waitForFunction(el => Math.abs(el.getBoundingClientRect().top) < 32, await section.elementHandle());
+  };
+  await page.locator('.hero a.release').click();
+  await checkRoute('/changelog','更新日志');
+  const latest = page.locator('.changelog section').first();
+  assert.equal(await latest.getAttribute('id'),'v'+build.libraryVersion);
+  await latest.getByText('最新版本',{exact:true}).waitFor();
+  for (const id of ['Vela.Blazor','Vela.Blazor.Templates']) {
+    const pkg = latest.getByRole('link',{name:id,exact:true});
+    assert.equal(await pkg.getAttribute('href'),`https://www.nuget.org/packages/${id}/${build.libraryVersion}`);
+  }
+  await page.locator('.changelog .toc a[href="changelog#v0.1.0-preview.4"]').click();
+  await checkRelease('0.1.0-preview.4', 'launchSettings.json');
+  await audit('Package changelog');
   await navigate('/start','快速开始');
+  await page.locator('#find').click();
+  await page.getByLabel('组件名称').fill('chart tooltips');
+  await page.locator('.results a[href="changelog#v0.1.0-preview.5"]').click();
+  await checkRelease('0.1.0-preview.5', 'OnSelect');
+  await navigate('/changelog','更新日志');
   await navigate('/agents','AI Agent 集成');
   await navigate('/components','VButton');
   await navigate('/blocks','页面模板');
@@ -317,7 +340,7 @@ module.exports = async function site({page, visit, audit}) {
   await page.locator('.doc-search .segmented').getByRole('button',{name:'模板'}).click();
   await page.locator('.results a').filter({hasText:'AIWorkspace'}).click();
   await page.locator('.vb-agent').waitFor();
-  for (const name of ['start','agents','design','playground','playground?name=VChat','playground?name=VDataGrid','components?name=VButton']) {
+  for (const name of ['start','agents','changelog','design','playground','playground?name=VChat','playground?name=VDataGrid','components?name=VButton']) {
     await visit('/'+name);
     for (const width of [320,390,680,691,768,841,1024]) await fit(name,width);
     if (name==='design') { await size(390); await capture('design-mobile'); }

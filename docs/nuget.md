@@ -13,6 +13,14 @@
 
 从 `0.1.0-preview.2` 开始，两包在 NuGet 元数据中声明 [MIT](../LICENSE)，随包提供许可全文、项目主页和 GitHub 源码地址。生成的后台项目包含 `VELA-LICENSE.txt`，分发时请保留。已发布的 `0.1.0-preview.1` 保留原有元数据。
 
+## 更新日志
+
+每次调整版本号时，在 [Library.Releases.cs](../samples/Vela.Docs/Library.Releases.cs) 顶部新增一条记录，保留历史版本。填写版本号、发布日期以及中英文标题，分别说明组件库和后台模板有哪些变化、已有项目是否需要迁移。如果某个包只跟随另一个包升级，写明这一点即可。
+
+文档站从这份记录生成[更新日志](https://velaui.dotnetgeek.club/changelog)、版本索引和搜索结果。两份新包的 Release Notes 会自动链接到对应的版本锚点，例如 `/changelog#v0.1.0-preview.5`。已经发布的包不会回写。
+
+运行 `bash tests/verify.sh` 检查最新版本、日期顺序、重复版本和双语说明。NuGet 工作流在上传前执行同一检查，打包测试还会核对两个包的 Release Notes 链接。发布后用同一次提交[构建文档镜像并更新站点](deploy-docs.md)，确保公开页面与 NuGet 版本一致。
+
 ## 本地打包和试用
 
 在仓库根目录执行以下命令。请并存安装 .NET 10 和 .NET 11 SDK，使用 `dotnet --list-sdks` 确认。打包使用 .NET 11 SDK。验证脚本使用 Bash、Python 3.9+ 和 unzip，浏览器测试另需 Node.js 和 Chromium。

@@ -31,6 +31,14 @@ module.exports = async function localization({page, visit, url, audit}) {
   await other.getByRole('button',{name:'Standalone WASM'}).click();
   await other.locator('#templates pre').filter({hasText:'dotnet new vela-admin-wasm'}).waitFor();
   assert.doesNotMatch(await other.locator('footer.docs-version').innerText(),/Vela\.Blazor|Commit|sha-/i);
+  await other.locator('header a[href=changelog]').click();
+  await other.getByRole('heading',{name:'Changelog',exact:true}).waitFor();
+  assert.doesNotMatch(await other.locator('main').innerText(), /[一-鿿]/);
+  await other.locator('#find').click();
+  await other.getByRole('searchbox').fill('0.1.0-preview.3');
+  await other.locator('.results a[href="changelog#v0.1.0-preview.3"]').click();
+  await other.waitForURL('**/changelog#v0.1.0-preview.3');
+  await other.locator('.changelog section[id="v0.1.0-preview.3"]').filter({hasText:'six bundled skills'}).waitFor();
   await other.locator('header a[href="agents"]').click();
   await other.getByRole('heading',{name:'AI agent setup',exact:true}).waitFor();
   await other.getByRole('button',{name:'Auto / Hosted WASM'}).click();
@@ -107,9 +115,10 @@ module.exports = async function localization({page, visit, url, audit}) {
   await page.getByRole('heading',{name:'Page templates'}).waitFor();
   await visit('/');
   assert.match(await version.textContent(), /^Docs /);
-  for (const width of [320,390,768,961,1024,1081,1161,1281,1360]) {
+  for (const width of [320,390,768,961,1024,1081,1151,1161,1281,1321,1360]) {
     await page.setViewportSize({width,height:900});
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth), width, 'English home overflow');
+    assert.ok(await page.locator('header .bar').evaluate(el => el.scrollWidth <= el.clientWidth), 'English toolbar overflow at ' + width);
     const repo = await page.locator('header .repo-link').boundingBox();
     const theme = await page.locator('[data-docs-toggle]').boundingBox();
     assert.ok(Math.abs(repo.y - theme.y) < 3, 'English toolbar wrapped at ' + width);

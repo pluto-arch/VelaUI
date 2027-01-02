@@ -72,7 +72,7 @@ su - deploy -c 'bash "$HOME/vela-docs/deploy/update-docs.sh"'
 
 在宝塔网站列表选中 `velaui.dotnetgeek.club`，把根路径反代到 `http://127.0.0.1:5168`，保留原始 Host、启用 WebSocket、关闭代理缓存。使用[完整配置示例](../deploy/nginx-vela-docs.conf)时替换根反代，保留 HTTPS 证书和续期配置。检查通过后重载。Docker 仅监听回环地址，无需开放公网端口 5168。
 
-确保 `/_framework/`、`/_content/`、`/start` 和 `/blocks` 均经过反代。保留源站的压缩和缓存响应头，避免把动态 HTML、`/version.json` 或错误页缓存为发布资源。从安装目录执行 `bash deploy/check-docs.sh https://velaui.dotnetgeek.club` 检查资源、快速开始页面和模板入口。WebAssembly 模式还会检查运行时和客户端程序集。
+确保 `/_framework/`、`/_content/`、`/start`、`/changelog` 和 `/blocks` 均经过反代。保留源站的压缩和缓存响应头，避免把动态 HTML、`/version.json` 或错误页缓存为发布资源。从安装目录执行 `bash deploy/check-docs.sh https://velaui.dotnetgeek.club` 检查资源、快速开始页面和模板入口。脚本还会按 `version.json` 中的组件库版本核对更新日志及两个 NuGet 包的链接。WebAssembly 模式还会检查运行时和客户端程序集。
 
 ## 交互模式与性能检查
 

@@ -59,6 +59,7 @@ internal static class GuideExport
     public static void Write(string destination)
     {
         DocsLanguage.Validate();
+        ValidateReleases();
         Directory.CreateDirectory(destination);
         ValidateContracts();
         foreach (var guide in Library.All)
@@ -94,6 +95,27 @@ internal static class GuideExport
             File.WriteAllText(Path.Combine(destination, guide.Name + ".md"), md.ToString().ReplaceLineEndings("\n"));
         }
         Console.WriteLine($"Exported {Library.All.Length} guides, {Library.All.Sum(g => g.Examples.Length)} examples.");
+    }
+
+    private static void ValidateReleases()
+    {
+        const string source = "samples/Vela.Docs/Library.Releases.cs";
+        var releases = Library.Releases;
+        if (releases.Length == 0 || releases[0].Version != Library.Version || !releases[0].Listed)
+            throw new InvalidOperationException($"Add bilingual notes for both packages at version {Library.Version} to the top of {source}.");
+
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var previous = DateOnly.MaxValue;
+        foreach (var release in releases)
+        {
+            if (release.Date == default || release.Date > previous || !seen.Add(release.Version) ||
+                !System.Text.RegularExpressions.Regex.IsMatch(release.Version, @"^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$"))
+                throw new InvalidOperationException($"Check the version, date and newest-first order for {release.Version} in {source}.");
+            previous = release.Date;
+            foreach (var text in new[] { release.Zh, release.En })
+                if (string.IsNullOrWhiteSpace(text.Title) || string.IsNullOrWhiteSpace(text.Components) || string.IsNullOrWhiteSpace(text.Templates))
+                    throw new InvalidOperationException($"Missing title, component or template notes for {release.Version} in {source}.");
+        }
     }
 
     internal static void ValidateContracts()

@@ -54,7 +54,7 @@ jobs:
           npm ci
           npx playwright install --with-deps chromium
 
-      - name: Verify solution, component docs and source archive
+      - name: Verify solution, bilingual package changelog, component docs and source archive
         run: |
           bash tests/verify.sh
           bash tests/admin-template.sh

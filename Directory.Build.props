@@ -8,6 +8,7 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <Copyright>Copyright (c) 2026 pluto-arch and Vela contributors</Copyright>
     <PackageProjectUrl>https://velaui.dotnetgeek.club/</PackageProjectUrl>
+    <PackageReleaseNotes>$(PackageProjectUrl)changelog#v$(Version)</PackageReleaseNotes>
     <RepositoryUrl>https://github.com/pluto-arch/VelaUI</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
   </PropertyGroup>

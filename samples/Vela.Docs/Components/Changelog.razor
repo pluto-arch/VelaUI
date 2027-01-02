@@ -1,0 +1,59 @@
+<div class="page-title start-title">
+    <div>
+        <h1>@L("更新日志", "Changelog")</h1>
+        <p>@L("查看组件库和后台模板的版本变化与升级说明。", "Changes and upgrade notes for the component library and admin templates.")</p>
+    </div>
+    <a class="browse" href="start">@L("安装与使用", "Installation") <Icon Name="arrow" /></a>
+</div>
+<div class="start-grid changelog">
+    <article>
+        @foreach (var release in Library.Releases)
+        {
+            var text = release.Text;
+            <section id="@release.Anchor" @key="release.Version">
+                <div class="change-meta">
+                    <a href="@release.Url" title="@L("此版本的永久链接", "Permalink to this release")">@release.Anchor <Icon Name="anchor" Size="14" /></a>
+                    @if (release.Version == Library.Version)
+                    {
+                        <span>@L("最新版本", "Latest")</span>
+                    }
+                    else if (!release.Listed)
+                    {
+                        <span class="unlisted">@L("已取消列出", "Unlisted")</span>
+                    }
+                    <time datetime="@release.Date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)">
+                        @release.Date.ToString(L("yyyy 年 M 月 d 日", "MMM d, yyyy"))
+                    </time>
+                </div>
+                <h2>@text.Title</h2>
+                <dl>
+                    <dt>@PackageLink("Vela.Blazor", release)</dt>
+                    <dd>@text.Components</dd>
+                    <dt>@PackageLink("Vela.Blazor.Templates", release)</dt>
+                    <dd>@text.Templates</dd>
+                </dl>
+            </section>
+        }
+    </article>
+    <nav class="toc" aria-label="@L("按版本跳转", "Jump to version")">
+        <strong>@L("版本索引", "Versions")</strong>
+        @foreach (var release in Library.Releases)
+        {
+            <a href="@release.Url">@release.Version</a>
+        }
+    </nav>
+</div>
+
+@code {
+    private static RenderFragment PackageLink(string package, PackageRelease release) => @<text>
+        @if (release.Listed)
+        {
+            <a href="@($"https://www.nuget.org/packages/{package}/{release.Version}")" target="_blank" rel="noopener noreferrer"
+               title="@L("在 NuGet 上查看此版本", "View this version on NuGet")">@package <Icon Name="external" Size="13" /></a>
+        }
+        else
+        {
+            @package
+        }
+    </text>;
+}

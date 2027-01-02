@@ -21,6 +21,7 @@ for package in "$ui" "$templates"; do
     unzip -p "$feed/$package" '*.nuspec' > "$work/package.nuspec"
     grep -Fq '<license type="expression">MIT</license>' "$work/package.nuspec"
     grep -Fq '<projectUrl>https://velaui.dotnetgeek.club/</projectUrl>' "$work/package.nuspec"
+    grep -Fq "<releaseNotes>https://velaui.dotnetgeek.club/changelog#v$version</releaseNotes>" "$work/package.nuspec"
     grep -Fq 'url="https://github.com/pluto-arch/VelaUI"' "$work/package.nuspec"
 done
 unzip -p "$feed/$ui" README.md | cmp - src/Vela.Blazor/README.md

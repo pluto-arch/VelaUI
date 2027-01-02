@@ -5,8 +5,10 @@
 @page "/start"
 @page "/agents"
 @page "/playground"
+@page "/changelog"
 @inject DocsAppearance Appearance
 @inject NavigationManager Navigation
+@inject IJSRuntime JS
 
 <PageTitle>@PageName · Vela for Blazor</PageTitle>
 <a class="skip" href="@(Navigation.Uri.Split('#')[0] + "#main")">@L("跳到正文", "Skip to content")</a>
@@ -27,6 +29,7 @@
             <a href="blocks" aria-current="@(Page == "blocks" ? "page" : null)">@L("模板", "Templates")</a>
             <a href="design" aria-current="@(Page == "design" ? "page" : null)">@L("设计系统", "Design system")</a>
             <a href="playground" aria-current="@(Page == "playground" ? "page" : null)">Playground</a>
+            <a href="changelog" aria-current="@(Page == "changelog" ? "page" : null)">@L("更新日志", "Changelog")</a>
         </nav>
         <button type="button" id="find" data-ready="@(Appearance.Ready ? "true" : "false")" aria-label="@L("搜索组件", "Search components")" @onclick="Search">
             <Icon Name="search" /><span>@L("搜索文档…", "Search docs…")</span><kbd>⌘ K</kbd>
@@ -45,7 +48,7 @@
         <section class="hero">
             <Sea/>
             <div class="headline">
-                <span class="release"><i></i>v@(Library.Version)</span>
+                <a class="release" href="changelog" title="@L("查看更新日志", "View changelog")"><i></i>v@(Library.Version)<Icon Name="arrow" Size="13"/></a>
                 <h1>Vela for Blazor<span>.</span></h1>
                 <p>@L("为开发者与 AI Agent 打造的现代极简 Blazor 组件库。", "A minimal Blazor component library for developers and AI agents.")</p>
                 <div class="actions">
@@ -106,6 +109,7 @@
     }
     else if (Page == "agents") { <Agents /> }
     else if (Page == "start") { <Start /> }
+    else if (Page == "changelog") { <Changelog /> }
     else if (Page == "playground")
     {
         <Playground Current="active" Example="@Example" @key="(active.Name, Example)">@PaletteControl</Playground>
@@ -164,6 +168,7 @@
     {
         "components" => $"{active.Name} {active.Title}", "design" => L("设计系统", "Design system"), "start" => L("快速开始", "Get started"),
         "agents" => L("AI Agent 集成", "AI agent setup"),
+        "changelog" => L("更新日志", "Changelog"),
         "blocks" => DocsLanguage.Templates.FirstOrDefault(x => x.Key == Selected)?.Title ?? L("页面模板", "Page templates"),
         "playground" => $"Playground · {active.Name}", _ => L("概览", "Overview")
     };
@@ -193,9 +198,12 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!firstRender || Appearance.Ready) return;
+        if (!firstRender) return;
         try
         {
+            if (Page == "changelog" || (Page == "start" && Navigation.ToAbsoluteUri(Navigation.Uri).Fragment.Length > 1))
+                await JS.InvokeVoidAsync("velaDemo.revealSection");
+            if (Appearance.Ready) return;
             await Appearance.InitializeAsync();
             StateHasChanged();
         }

@@ -1,5 +1,5 @@
 <VDialog Title="@L("搜索组件", "Search components")" @bind-Open="open" Class="doc-search">
-    <input class="v-input" type="search" aria-label="@L("组件名称", "Component name")" placeholder="@L("搜索组件、参数、示例和模板", "Search components, parameters, examples and templates")"
+    <input class="v-input" type="search" aria-label="@L("组件名称", "Component name")" placeholder="@L("搜索组件、参数、示例、模板和版本", "Search components, parameters, examples, templates and versions")"
            autocomplete="off" @bind="term" @bind:event="oninput" autofocus />
     <div class="segmented">
         @foreach (var name in Categories)
@@ -54,6 +54,12 @@
             "设计系统 定制主题 配色 圆角 design system theme tokens colors radius CSS");
         yield return new("Playground", L("在线试验", "Online playground"), L("指南", "Guides"), "playground",
             "编辑 预览 代码 在线演练 Edit Preview Code Try online");
+        yield return new(L("更新日志", "Changelog"), L("版本与升级说明", "Releases and upgrades"), L("指南", "Guides"), "changelog",
+            "更新日志 版本记录 升级说明 changelog release notes NuGet");
+        foreach (var release in Library.Releases)
+            yield return new(release.Anchor, release.Text.Title, L("指南", "Guides"), release.Url,
+                $"更新日志 changelog Vela.Blazor Vela.Blazor.Templates {release.Zh.Components} {release.Zh.Templates} {release.En.Components} {release.En.Templates}",
+                IsEnglish ? release.Zh.Title : release.En.Title);
         foreach (var (g, other) in DocsLanguage.Guides.Zip(DocsLanguage.OtherGuides))
         {
             yield return new(g.Name, g.Title, L("组件", "Components"), g.Url,
